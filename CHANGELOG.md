@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.2 - 2026-12-24
+
+- The blog has category links, a wide card for the newest article, reading times and a "Read the article" button.
+- Descriptions in the page header of the blog, its categories and Careers.
+- Devsign Core plugin 1.3.1: a setting for the blog description.
+
 ## 2.1.1 - 2026-12-24
 
 - Earlier designs are back without the decorative Devsign logo: hero, header, client logos, About, Solutions, Services, Technology, closing banner, contact form, working process, CEO message and core values.

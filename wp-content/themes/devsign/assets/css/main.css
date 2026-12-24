@@ -563,13 +563,37 @@ a.label:hover{border-color:var(--green)}
 .entry-content .btn{margin-top:30px}
 .entry-image{border-radius:var(--round)}
 .post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.post-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:var(--round);transition:border-color .2s}
-.post-card:is(:hover,:focus-within){border-color:var(--primary)}
-.post-card__media img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.post-card__body{display:grid;gap:10px;padding:24px 26px 28px}
-.post-card__date{font-size:15px;font-weight:600;color:var(--blue-ink)}
-.post-card__title{font-size:25px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.post-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff;transition:border-color .3s,box-shadow .3s}
+.post-card:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--green) 65%,#fff);box-shadow:0 24px 44px -30px rgba(0,42,55,.4)}
+.post-card__media{overflow:hidden}
+.post-card__media img{display:block;width:100%;height:100%;aspect-ratio:16/10;object-fit:cover}
+.post-card__body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:24px 26px 26px}
+.post-card__topic{position:relative;z-index:1;margin-bottom:14px;font:700 14px/1.6 var(--display);color:var(--green-ink)}
+.post-card__topic:hover{text-decoration:underline;text-underline-offset:4px}
+.post-card__title{font-size:24px;line-height:1.22;letter-spacing:-.02em;overflow-wrap:anywhere}
 .post-card__title a::after{content:"";position:absolute;inset:0}
+.post-card__text{margin-top:12px}
+.post-card__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;width:100%;margin-top:auto;padding-top:24px}
+.post-card__meta{display:flex;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.post-card__meta span::before{content:"·";margin-inline:8px}
+.post-card__more{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:1px solid #b9cad3;border-radius:50px;font-weight:600;font-size:16px;line-height:1.4;color:var(--dark);transition:background-color .3s,border-color .3s}
+.post-card__more .ds-icon{font-size:13px}
+.post-card:is(:hover,:focus-within) .post-card__more{border-color:var(--green);background:var(--green)}
+.post-card--lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.post-card--lead .post-card__body{justify-content:center;padding:clamp(26px,3.6vw,52px)}
+.post-card--lead .post-card__title{font-size:clamp(26px,2.7vw,38px);line-height:1.14;letter-spacing:-.03em}
+.post-card--lead .post-card__text{margin-top:16px;font-size:18px}
+.post-card--lead .post-card__foot{margin-top:0;padding-top:30px}
+
+/* Blog topics */
+.topics{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;margin-bottom:clamp(26px,3vw,40px)}
+.topics__title{font-size:clamp(22px,1.9vw,27px);letter-spacing:-.02em}
+.topics__list{display:flex;flex-wrap:wrap;gap:10px}
+.topic{display:inline-flex;align-items:center;gap:10px;padding:8px 10px 8px 18px;border:1px solid var(--line);border-radius:50px;background:#fff;font-weight:600;font-size:16px;color:var(--dark);transition:border-color .3s}
+.topic:hover{border-color:var(--green)}
+.topic__count{display:grid;place-items:center;min-width:26px;height:26px;padding-inline:7px;border-radius:50px;background:var(--tile);font-size:14px;line-height:1;color:var(--muted)}
+.topic[aria-current]{border-color:var(--dark);background:var(--dark);color:#fff}
+.topic[aria-current] .topic__count{background:rgba(255,255,255,.16);color:#fff}
 .pagination .nav-links{display:flex;justify-content:center;gap:8px;margin-top:50px}
 .pagination .page-numbers{display:grid;place-items:center;min-width:44px;height:44px;border-radius:var(--round-s);background:var(--tile)}
 .pagination :is(.current,a:hover){background:var(--dark);color:#fff}
@@ -673,6 +697,8 @@ a.label:hover{border-color:var(--green)}
 	.ceo__ring{inset:-16px}
 	.ceo__mark{width:58px;height:58px;font-size:19px}
 	.svc-grid,.link-cards,.post-grid{grid-template-columns:minmax(0,1fr)}
+	.post-card--lead{grid-template-columns:minmax(0,1fr)}
+	.post-card--lead .post-card__body{padding:24px 22px 26px}
 	.sol-grid{grid-template-columns:minmax(0,1fr);gap:14px}
 	.sol-card__icon{width:60px;height:60px;margin-bottom:22px;border-radius:18px}
 	.sol-card__icon img{width:34px;height:34px}
