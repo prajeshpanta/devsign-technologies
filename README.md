@@ -28,7 +28,7 @@ WordPress core, uploads, the database and `wp-config.php` are not in this reposi
 ## Working on the site
 
 1. Create a branch from `main`, for example `fix/contact-form`.
-2. Commit, push and open a pull request. The checks run by themselves.
+2. Commit and push. The checks run by themselves. Then open a pull request.
 3. Merge when they pass.
 
 Run the same checks locally with `bash bin/check.sh`.
