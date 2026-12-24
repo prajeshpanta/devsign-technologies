@@ -1,0 +1,70 @@
+name: Deploy
+
+# Started by hand only. Copies the plugin and theme to the chosen server; nothing else is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+      ref:
+        description: Tag to deploy, e.g. v2.0.1 (an older tag rolls back)
+        required: true
+      dry_run:
+        description: Only list what would change
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      WP_PATH: ${{ secrets.WP_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Check settings and PHP syntax
+        run: |
+          for name in SSH_HOST SSH_PORT SSH_USER WP_PATH; do
+            [ -n "${!name}" ] || { echo "::error::Secret $name is missing for this environment"; exit 1; }
+          done
+          find wp-content -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+
+      - name: Copy the plugin and theme
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ssh_cmd="ssh -i $HOME/.ssh/id_deploy -p $SSH_PORT -o IdentitiesOnly=yes"
+          # Stop unless the path really is a WordPress site.
+          $ssh_cmd "$SSH_USER@$SSH_HOST" "test -d '$WP_PATH/wp-content/plugins' && test -d '$WP_PATH/wp-content/themes'" \
+            || { echo "::error::WP_PATH is not a WordPress folder, or the server refused the connection"; exit 1; }
+          options=(-rlz --checksum --delete-after --itemize-changes)
+          if [ "$DRY_RUN" = "true" ]; then options+=(--dry-run); fi
+          for folder in plugins/devsign-core themes/devsign; do
+            rsync "${options[@]}" -e "$ssh_cmd" "wp-content/$folder/" "$SSH_USER@$SSH_HOST:$WP_PATH/wp-content/$folder/"
+          done
