@@ -14,16 +14,14 @@ $photo = devsign_image( devsign_option( 'quote_photo' ), 'medium_large', array( 
 ?>
 <section class="section ceo" id="ceo-message" aria-labelledby="ceo-title">
 	<div class="container">
-		<div class="section-head section-head--center" data-reveal><div>
-			<?php devsign_eyebrow( devsign_option( 'ceo_eyebrow' ), devsign_option( 'ceo_icon' ) ); ?>
+		<div class="section-head section-head--center"><div>
+			<?php devsign_section_eyebrow( 'ceo' ); ?>
 			<h2 class="headline" id="ceo-title"><?php echo devsign_heading( devsign_option( 'ceo_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 		</div></div>
-		<figure class="ceo__card<?php echo $photo ? '' : ' ceo__card--text'; ?>" data-reveal>
+		<figure class="ceo__card<?php echo $photo ? '' : ' ceo__card--text'; ?>">
 			<?php if ( $photo ) : ?>
 				<div class="ceo__portrait">
-					<span class="ceo__ring" aria-hidden="true"></span>
-					<div class="ceo__photo"><?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-					<span class="ceo__mark" aria-hidden="true"><?php echo devsign_icon( 'quote-left' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+					<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</div>
 			<?php endif; ?>
 			<div class="ceo__copy">

@@ -8,8 +8,6 @@
 get_header();
 devsign_page_hero(
 	array(
-		'badge' => devsign_option( 'services_eyebrow' ),
-		'icon'  => devsign_option( 'services_icon' ),
 		'title' => devsign_option( 'services_heading' ),
 		'text'  => devsign_option( 'services_text' ),
 		'label' => devsign_option( 'services_label1' ),
@@ -18,10 +16,10 @@ devsign_page_hero(
 );
 ?>
 <div class="container page-body">
-	<ul class="service-cards service-cards--light">
+	<ul class="service-list">
 		<?php
-		foreach ( devsign_items( 'ds_service' ) as $i => $item ) {
-			get_template_part( 'template-parts/service-card', null, array( 'post' => $item, 'number' => $i + 1 ) );
+		foreach ( devsign_items( 'ds_service' ) as $item ) {
+			get_template_part( 'template-parts/service-row', null, array( 'post' => $item ) );
 		}
 		?>
 	</ul>

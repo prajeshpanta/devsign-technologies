@@ -16,12 +16,11 @@ devsign_page_hero( array( 'title' => devsign_option( 'careers_heading' ), 'text'
 			while ( have_posts() ) :
 				the_post();
 				?>
-				<li class="job" data-reveal>
+				<li class="job">
 					<div>
 						<h2 class="job__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
 						<?php get_template_part( 'template-parts/job-meta' ); ?>
 					</div>
-					<?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</li>
 			<?php endwhile; ?>
 		</ul>

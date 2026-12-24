@@ -10,8 +10,8 @@ defined( 'ABSPATH' ) || exit;
 $logo = static function ( $title, $file, $height ) {
 	return array( 'title' => $title, 'image' => $file, 'meta' => array( 'height' => $height ) );
 };
-$step = static function ( $title, $text, $icon, $color ) {
-	return array( 'title' => $title, 'excerpt' => $text, 'meta' => compact( 'icon', 'color' ) );
+$step = static function ( $title, $text ) {
+	return array( 'title' => $title, 'excerpt' => $text );
 };
 $faq = static function ( $title, $content ) {
 	return array( 'title' => $title, 'content' => $content );
@@ -20,29 +20,29 @@ $card = static function ( $title, $image, $excerpt, $content = '' ) {
 	return array( 'title' => $title, 'image' => $image, 'excerpt' => $excerpt, 'content' => $content );
 };
 $pages   = require __DIR__ . '/services.php';
-$service = static function ( $title, $image, $art, $excerpt ) use ( $card, $pages ) {
+$service = static function ( $title, $image, $page, $excerpt ) use ( $card, $pages ) {
 	$content = '';
-	foreach ( $pages[ $art ]['content'] as $text ) {
+	foreach ( $pages[ $page ]['content'] as $text ) {
 		$content .= "<!-- wp:paragraph -->\n<p>" . esc_html( $text ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 	}
-	return array( 'meta' => array( 'art' => $art ) + $pages[ $art ]['meta'] ) + $card( $title, $image, $excerpt, trim( $content ) );
+	return array( 'meta' => $pages[ $page ]['meta'] ) + $card( $title, $image, $excerpt, trim( $content ) );
 };
 
 return array(
 	'items'           => array(
 		'ds_service'  => array(
-			$service( 'Custom Software Development', 'service-website.png', 'software', 'We build tailored software solutions that simplify complex operations, automate workflows, and help businesses work smarter, faster, and more efficiently.' ),
-			$service( 'Mobile App Development', 'service-developer.png', 'mobile', 'We create intuitive, high-performance mobile apps that connect businesses with their customers and turn ideas into engaging digital experiences.' ),
-			$service( 'UI/UX Design & Audit', 'service-layout.png', 'design', 'We design and audit digital experiences to improve usability, clarity, and engagement helping businesses create products users love and trust.' ),
-			$service( 'AI Development', 'service-ai.png', 'ai', 'We develop practical AI-powered solutions that streamline operations, solve complex challenges, and unlock new opportunities for your business.' ),
-			$service( 'eCommerce Store', 'service-shopping-online.png', 'shop', 'We help businesses grow online with strategic digital marketing that builds visibility, engages the right audience, and drives meaningful results.' ),
-			$service( 'WordPress CMS', 'service-website.png', 'cms', 'From business websites and blogs to e-commerce platforms and custom solutions, we create fast, responsive, secure, and easy-to-manage WordPress experiences tailored to your needs.' ),
+			$service( 'Custom Software Development', 'service-website.png', 'software', 'Software built for your own processes, so your team spends less time on manual work.' ),
+			$service( 'Mobile App Development', 'service-developer.png', 'mobile', 'Mobile apps that let your customers reach and use your business from their phones.' ),
+			$service( 'UI/UX Design & Audit', 'service-layout.png', 'design', 'We design new products and review existing ones, so people can use them without help.' ),
+			$service( 'AI Development', 'service-ai.png', 'ai', 'AI tools for everyday tasks such as answering questions, sorting requests and preparing reports.' ),
+			$service( 'eCommerce Store', 'service-shopping-online.png', 'shop', 'Online stores where customers can find, order and pay for your products.' ),
+			$service( 'WordPress CMS', 'service-website.png', 'cms', 'Business websites, blogs and shops on WordPress that your own team can update.' ),
 		),
 		'ds_solution' => array(
-			$card( 'Startup', 'solution-startup.svg', 'We extend our support to emerging startups with proper consulting, training, and by offering affordable technical solutions that will help them streamline their business operations.' ),
-			$card( 'SMEs', 'solution-business.svg', 'We help SMEs modernize their business with practical technology solutions that streamline operations, improve efficiency, and support sustainable growth.' ),
-			$card( 'Corporate Business', 'solution-corporate.svg', 'We help corporate businesses leverage technology to optimize operations, strengthen their digital presence, and build scalable solutions that support long-term growth.' ),
-			$card( 'Government', 'solution-government.svg', 'We help government organizations modernize public services with secure, scalable, and accessible digital solutions that improve efficiency, transparency, and citizen experiences.' ),
+			$card( 'Startup', 'solution-startup.svg', 'Consulting, training and affordable technical help for new businesses.' ),
+			$card( 'SMEs', 'solution-business.svg', 'Practical tools that replace manual work and make daily operations easier.' ),
+			$card( 'Corporate Business', 'solution-corporate.svg', 'Larger systems that connect departments and can grow with the company.' ),
+			$card( 'Government', 'solution-government.svg', 'Secure and accessible digital services for public offices and citizens.' ),
 		),
 		'ds_client'   => array(
 			$logo( 'AllSafeIT', 'client-allsafeit.webp', 44 ),
@@ -71,11 +71,11 @@ return array(
 			$logo( 'Figma', 'tech-figma.webp', 50 ),
 		),
 		'ds_step'     => array(
-			$step( 'Discuss', 'We listen to your goals, study your needs, and research your market and audience.', 'line-users-round', 'green' ),
-			$step( 'Deliver', 'We create a strategy, explore creative ideas and plan the best approach for your project.', 'line-lightbulb', 'blue' ),
-			$step( 'Discover', 'Our team brings the plan to life with clean design, solid development and the latest technologies.', 'line-laptop-minimal', 'blue' ),
-			$step( 'Design', 'We test everything, make sure it’s perfect, and launch it smoothly for your users.', 'line-monitor-code', 'blue' ),
-			$step( 'Development', 'We provide ongoing support, updates and help you scale for long success.', 'line-rocket', 'green' ),
+			$step( 'Discuss', 'We listen to your goals, study your needs and look at your market.' ),
+			$step( 'Plan', 'We plan the project and choose the approach with you.' ),
+			$step( 'Build', 'We design the screens and build the product.' ),
+			$step( 'Test and Launch', 'We test everything, fix what we find and launch.' ),
+			$step( 'Support', 'We keep the product updated and help when you need us.' ),
 		),
 		'ds_faq'      => array(
 			$faq( 'What services does Devsign Technologies offer?', 'Devsign Technologies provides complete software and digital solutions, including custom software development, website development, mobile app development, UI/UX design, digital marketing, graphic design, branding, e-commerce solutions, and AI-powered business solutions.' ),
@@ -94,7 +94,6 @@ return array(
 	'images'          => array(
 		'about_image1' => array( 'about-1.jpg', 'Developer working on a laptop' ),
 		'about_image2' => array( 'about-2.jpg', 'Devsign at WordCamp Nepal' ),
-		'about_image3' => array( 'about-3.jpg', 'Devsign Academy sign on a meeting table' ),
 		'about_image4' => array( 'about-4.jpg', 'Team member giving a presentation about design' ),
 		'quote_photo'  => array( 'dipendra-sir.jpeg', 'Dipendra Sunwar' ),
 		'footer_logo'  => array( 'logo-white.svg', 'Devsign Technologies' ),

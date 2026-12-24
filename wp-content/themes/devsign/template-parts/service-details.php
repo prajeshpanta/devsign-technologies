@@ -24,13 +24,13 @@ $email    = devsign_option( 'email' );
 <?php if ( $content || devsign_meta( 'intro_heading' ) ) : ?>
 	<section class="section svc-intro">
 		<div class="container svc-intro__grid">
-			<div class="svc-intro__head" data-reveal>
+			<div class="svc-intro__head">
 				<?php
-				devsign_eyebrow( devsign_option( 'svc_intro_eyebrow' ), devsign_option( 'svc_intro_icon' ) );
+				devsign_section_eyebrow( 'svc_intro' );
 				$heading( devsign_meta( 'intro_heading' ) );
 				?>
 			</div>
-			<div class="svc-intro__body" data-reveal>
+			<div class="svc-intro__body">
 				<div class="entry-content"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput -- filtered post content. ?></div>
 				<?php if ( $fit ) : ?>
 					<div class="svc-fit">
@@ -50,13 +50,13 @@ $email    = devsign_option( 'email' );
 <?php if ( $features ) : ?>
 	<section class="section svc-features">
 		<div class="container">
-			<div class="section-head section-head--center" data-reveal><div>
+			<div class="section-head section-head--center"><div>
 				<?php
-				devsign_eyebrow( devsign_option( 'svc_features_eyebrow' ), devsign_option( 'svc_features_icon' ) );
+				devsign_section_eyebrow( 'svc_features' );
 				$heading( devsign_meta( 'features_heading' ) );
 				?>
 			</div></div>
-			<ul class="svc-grid" data-reveal>
+			<ul class="svc-grid">
 				<?php foreach ( $features as $row ) : ?>
 					<li class="svc-cell">
 						<span class="svc-cell__icon"><?php echo devsign_icon( $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
@@ -70,29 +70,28 @@ $email    = devsign_option( 'email' );
 <?php endif; ?>
 
 <?php if ( $changes ) : ?>
-	<section class="panel svc-changes">
-		<div class="panel__inner">
-			<div class="section-head section-head--center" data-reveal><div>
+	<section class="section section--tint svc-changes">
+		<div class="container">
+			<div class="section-head section-head--center"><div>
 				<?php
-				devsign_eyebrow( devsign_option( 'svc_changes_eyebrow' ), devsign_option( 'svc_changes_icon' ) );
+				devsign_section_eyebrow( 'svc_changes' );
 				$heading( devsign_meta( 'changes_heading' ) );
 				?>
 			</div></div>
-			<div class="compare" style="--rows:<?php echo count( $changes ) + 1; ?>" data-reveal>
+			<div class="compare" style="--rows:<?php echo count( $changes ) + 1; ?>">
 				<div class="compare__side">
 					<h3 class="compare__title"><?php echo esc_html( devsign_option( 'svc_before' ) ); ?></h3>
 					<ul>
 						<?php foreach ( $changes as $row ) : ?>
-							<li><span class="compare__dot"></span><?php echo esc_html( $row['before'] ); ?></li>
+							<li><?php echo esc_html( $row['before'] ); ?></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
 				<div class="compare__side compare__side--after">
-					<svg class="compare__mark" viewBox="0 0 201 178" aria-hidden="true" focusable="false"><path d="M14 0H141.500L201 93.500 134.500 178Z"/><path d="M67 80 134.500 178H0Z"/></svg>
 					<h3 class="compare__title"><?php echo esc_html( devsign_option( 'svc_after' ) ); ?></h3>
 					<ul>
 						<?php foreach ( $changes as $row ) : ?>
-							<li><span class="compare__dot"><?php echo devsign_icon( 'circle-check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php echo esc_html( $row['after'] ); ?></li>
+							<li><?php echo esc_html( $row['after'] ); ?></li>
 						<?php endforeach; ?>
 					</ul>
 				</div>
@@ -105,20 +104,20 @@ $email    = devsign_option( 'email' );
 	<section class="section svc-receive">
 		<div class="container svc-receive__grid">
 			<div>
-				<div data-reveal>
+				<div>
 					<?php
-					devsign_eyebrow( devsign_option( 'svc_receive_eyebrow' ), devsign_option( 'svc_receive_icon' ) );
+					devsign_section_eyebrow( 'svc_receive' );
 					$heading( devsign_option( 'svc_receive_heading' ) );
 					?>
 				</div>
-				<ol class="svc-list" data-reveal>
+				<ol class="svc-list">
 					<?php foreach ( $receive as $row ) : ?>
 						<li><?php echo esc_html( $row['text'] ); ?></li>
 					<?php endforeach; ?>
 				</ol>
 			</div>
 			<?php if ( $tech ) : ?>
-				<div class="svc-tech" data-reveal>
+				<div class="svc-tech">
 					<h3 class="svc-tech__title"><?php echo esc_html( devsign_option( 'svc_tech_title' ) ); ?></h3>
 					<ul>
 						<?php
@@ -142,14 +141,14 @@ $email    = devsign_option( 'email' );
 <?php if ( $faqs ) : ?>
 	<section class="section faq svc-faq" id="faq">
 		<div class="container faq__grid">
-			<div class="faq__intro" data-reveal>
+			<div class="faq__intro">
 				<?php
-				devsign_eyebrow( devsign_option( 'faq_eyebrow' ), devsign_option( 'faq_icon' ) );
+				devsign_section_eyebrow( 'faq' );
 				$heading( devsign_option( 'svc_faq_heading' ) );
 				?>
 				<div class="faq__text"><?php echo devsign_kses( devsign_option( 'svc_faq_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 				<p class="faq__note"><?php echo esc_html( devsign_option( 'faq_note' ) ); ?></p>
-				<?php devsign_button( devsign_option( 'faq_label' ), $email ? 'mailto:' . $email : devsign_meeting_url(), array( 'class' => 'btn--brand', 'icon' => 'mail-outline' ) ); ?>
+				<?php devsign_button( devsign_option( 'faq_label' ), $email ? 'mailto:' . $email : devsign_meeting_url(), array( 'class' => 'btn--line' ) ); ?>
 			</div>
 			<?php
 			devsign_accordion(
