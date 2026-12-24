@@ -10,9 +10,7 @@ the_post();
 devsign_page_hero(
 	array(
 		'badge' => devsign_option( 'contact_badge' ),
-		'icon'  => devsign_option( 'contact_icon' ),
 		'title' => devsign_option( 'contact_heading' ),
-		'mark'  => devsign_option( 'contact_mark' ),
 		'text'  => devsign_option( 'contact_text' ),
 		'label' => devsign_plain( devsign_option( 'form_heading' ) ),
 		'url'   => '#contact-form',
@@ -22,8 +20,7 @@ devsign_page_hero(
 <div class="section contact-details">
 	<ul class="container contact-cards">
 		<?php foreach ( (array) devsign_option( 'contact_cards' ) as $card ) : ?>
-			<li class="contact-card contact-card--<?php echo esc_attr( $card['color'] ); ?>" data-reveal>
-				<span class="contact-card__icon"><?php echo devsign_icon( $card['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<li class="contact-card">
 				<h2 class="contact-card__title"><?php echo esc_html( $card['title'] ); ?></h2>
 				<p class="contact-card__text"><?php echo esc_html( $card['text'] ); ?></p>
 				<?php

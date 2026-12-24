@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Pill button with a round icon.
+ * Button.
  *
  * @param string $label Label.
  * @param string $url   URL.
@@ -18,7 +18,7 @@ function devsign_button( $label, $url, $args = array() ) {
 	if ( '' === (string) $label || '' === (string) $url ) {
 		return;
 	}
-	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => 'arrow-up-right' ) );
+	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => '' ) );
 	printf(
 		'<a class="btn %s" href="%s"%s><span>%s</span>%s</a>',
 		esc_attr( $args['class'] ),
@@ -225,24 +225,23 @@ function devsign_floating_buttons() {
 }
 
 /**
- * Eyebrow: the small pill with an icon above a heading.
+ * Small line of text above a heading.
  *
- * @param string $text  Text.
- * @param string $icon  Icon name.
- * @param string $tag   HTML tag.
- * @param string $class Extra class.
+ * @param string $text Text.
  */
-function devsign_eyebrow( $text, $icon = '', $tag = 'p', $class = '' ) {
-	if ( '' === (string) $text ) {
-		return;
+function devsign_eyebrow( $text ) {
+	echo '' === (string) $text ? '' : '<p class="eyebrow">' . esc_html( $text ) . '</p>';
+}
+
+/**
+ * Small title of a section, when these are switched on in Site Settings.
+ *
+ * @param string $key Settings prefix.
+ */
+function devsign_section_eyebrow( $key ) {
+	if ( devsign_option( 'eyebrows_show' ) ) {
+		devsign_eyebrow( devsign_option( $key . '_eyebrow' ) );
 	}
-	printf(
-		'<%1$s class="%2$s">%3$s<span>%4$s</span></%1$s>',
-		tag_escape( $tag ),
-		esc_attr( trim( 'eyebrow ' . $class ) ),
-		$icon ? devsign_icon( $icon ) : '', // phpcs:ignore WordPress.Security.EscapeOutput
-		esc_html( $text )
-	);
 }
 
 /**
@@ -253,8 +252,8 @@ function devsign_eyebrow( $text, $icon = '', $tag = 'p', $class = '' ) {
  */
 function devsign_section_head( $key, $center = false ) {
 	$text = devsign_option( $key . '_text' );
-	echo '<div class="section-head' . ( $center ? ' section-head--center' : '' ) . '" data-reveal><div>';
-	devsign_eyebrow( devsign_option( $key . '_eyebrow' ), devsign_option( $key . '_icon' ) );
+	echo '<div class="section-head' . ( $center ? ' section-head--center' : '' ) . '"><div>';
+	devsign_section_eyebrow( $key );
 	echo '<h2 class="headline">' . devsign_heading( devsign_option( $key . '_heading' ) ) . '</h2></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $text ) {
 		echo '<div class="section-head__text">' . devsign_kses( $text ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -284,20 +283,20 @@ function devsign_accordion( $items ) {
 /**
  * Page introduction used by all inner pages.
  *
- * @param array $args badge, icon, title, mark, text, parent (label => URL), label, url, class, crumbs, stats (number, suffix, label).
+ * @param array $args badge, title, text, parent (label => URL), label, url, class, crumbs, stats (number, suffix, label).
  */
 function devsign_page_hero( $args ) {
-	$args = wp_parse_args( $args, array( 'badge' => '', 'icon' => '', 'title' => '', 'mark' => '', 'text' => '', 'parent' => array(), 'label' => '', 'url' => '', 'class' => '', 'crumbs' => true, 'stats' => array() ) );
+	$args = wp_parse_args( $args, array( 'badge' => '', 'title' => '', 'text' => '', 'parent' => array(), 'label' => '', 'url' => '', 'class' => '', 'crumbs' => true, 'stats' => array() ) );
 	echo '<header class="page-hero ' . esc_attr( $args['class'] ) . '"><div class="container">';
 	if ( $args['crumbs'] ) {
 		echo '<nav class="crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'devsign' ) . '"><ol>';
 		foreach ( array( __( 'Home', 'devsign' ) => home_url( '/' ) ) + $args['parent'] as $label => $url ) {
 			echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>';
 		}
-		echo '<li aria-current="page">' . esc_html( devsign_plain( trim( $args['title'] . ' ' . $args['mark'] ) ) ) . '</li></ol></nav>';
+		echo '<li aria-current="page">' . esc_html( devsign_plain( $args['title'] ) ) . '</li></ol></nav>';
 	}
-	devsign_eyebrow( $args['badge'], $args['icon'] );
-	echo '<h1 class="page-hero__title">' . devsign_heading( $args['title'] ) . ( $args['mark'] ? ' <em>' . esc_html( $args['mark'] ) . '</em>' : '' ) . '</h1>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	devsign_eyebrow( $args['badge'] );
+	echo '<h1 class="page-hero__title">' . devsign_heading( $args['title'] ) . '</h1>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $args['text'] ) {
 		echo '<div class="page-hero__text">' . devsign_kses( $args['text'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
@@ -305,7 +304,7 @@ function devsign_page_hero( $args ) {
 	if ( $args['stats'] ) {
 		echo '<ul class="hero-stats">';
 		foreach ( $args['stats'] as $stat ) {
-			printf( '<li><strong><span data-count="%1$s">%1$s</span>%2$s</strong><span>%3$s</span></li>', esc_attr( $stat['number'] ), esc_html( $stat['suffix'] ), esc_html( $stat['label'] ) );
+			printf( '<li><strong>%1$s%2$s</strong><span>%3$s</span></li>', esc_html( $stat['number'] ), esc_html( $stat['suffix'] ), esc_html( $stat['label'] ) );
 		}
 		echo '</ul>';
 	}

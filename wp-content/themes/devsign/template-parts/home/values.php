@@ -15,7 +15,7 @@ if ( ! $items ) {
 		<?php devsign_section_head( 'values', true ); ?>
 		<ul class="values__list">
 			<?php foreach ( $items as $item ) : ?>
-				<li class="value" data-reveal>
+				<li class="value">
 					<span class="value__icon" aria-hidden="true"><?php echo devsign_icon( $item['icon'] ?? '' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 					<h3 class="value__title"><?php echo esc_html( $item['title'] ); ?></h3>
 					<?php if ( ! empty( $item['text'] ) ) : ?>

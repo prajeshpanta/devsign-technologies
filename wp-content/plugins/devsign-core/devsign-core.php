@@ -3,7 +3,7 @@
  * Plugin Name:       Devsign Core
  * Plugin URI:        https://devsigntechnologies.com/
  * Description:       Content engine for the Devsign Technologies website: services, solutions, technologies, clients, process steps, FAQs, careers, site settings, icon library and contact form leads.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Devsign Technologies
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEVSIGN_CORE_VERSION', '1.1.0' );
+define( 'DEVSIGN_CORE_VERSION', '1.2.0' );
 define( 'DEVSIGN_CORE_FILE', __FILE__ );
 define( 'DEVSIGN_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEVSIGN_CORE_URL', plugin_dir_url( __FILE__ ) );

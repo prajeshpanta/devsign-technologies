@@ -61,214 +61,36 @@
 	 * @param {AbortSignal} signal Aborted when the visitor leaves the page.
 	 */
 	const startPage = function ( signal ) {
-		/* Animated heading. The static heading stays available to assistive technology. */
+		/* The last part of the heading is typed: each phrase once, then the last one stays. The static heading stays available to assistive technology. */
 		const title = document.querySelector( '[data-typed]' );
 		if ( title && ! reduced ) {
 			let words = [];
 			try { words = JSON.parse( title.dataset.typed ) || []; } catch ( e ) { words = []; }
-			if ( words.length ) {
+			if ( words.length > 1 ) {
 				const target = title.querySelector( '[data-typed-word]' );
+				let word = 0, length = Array.from( words[ 0 ] ).length, deleting = true;
+				target.textContent = words[ 0 ];
 				title.querySelector( '.hero__typed' ).hidden = false;
 				title.classList.add( 'is-typing' );
-				let word = 0, length = 0, deleting = false;
 				const tick = function () {
 					if ( signal.aborted ) { return; }
 					const chars = Array.from( words[ word ] );
 					length += deleting ? -1 : 1;
 					target.textContent = chars.slice( 0, length ).join( '' );
-					let delay = deleting ? 30 : 55;
+					let delay = deleting ? 25 : 55;
 					if ( ! deleting && length >= chars.length ) {
-						if ( 1 === words.length ) { return; }
+						if ( word === words.length - 1 ) { return; }
 						deleting = true;
-						delay = 1500;
+						delay = 2200;
 					} else if ( deleting && length <= 0 ) {
 						deleting = false;
-						word = ( word + 1 ) % words.length;
-						delay = 300;
+						word++;
+						delay = 250;
 					}
 					window.setTimeout( tick, delay );
 				};
-				window.setTimeout( tick, 500 );
+				window.setTimeout( tick, 3000 );
 			}
-		}
-
-		/* Hero example: tabs play one after another in an endless loop. It waits only while the pointer or keyboard focus is on the card. */
-		const flow = document.querySelector( '[data-flow]' );
-		if ( flow ) {
-			const tabs = Array.from( flow.querySelectorAll( '[role="tab"]' ) );
-			const panels = Array.from( flow.querySelectorAll( '.flow__panel' ) );
-			const loops = ! reduced && panels.length > 1;
-			let current = 0, timer = 0, due = 0, hovered = false, focused = false;
-			const schedule = function () {
-				window.clearTimeout( timer );
-				if ( ! loops || hovered || focused || signal.aborted ) { return; }
-				timer = window.setTimeout( function () { show( ( current + 1 ) % panels.length ); }, Math.max( 1200, due - Date.now() ) );
-			};
-			const show = function ( index ) {
-				current = index;
-				tabs.forEach( function ( tab, i ) {
-					tab.setAttribute( 'aria-selected', String( i === index ) );
-					tab.tabIndex = i === index ? 0 : -1;
-				} );
-				panels.forEach( function ( panel, i ) { panel.classList.toggle( 'is-active', i === index ); } );
-				// Every step and the result appear first, then a pause to read them.
-				due = Date.now() + 4200 + panels[ index ].querySelectorAll( '.flow__step' ).length * 750;
-				schedule();
-			};
-			tabs.forEach( function ( tab, i ) {
-				tab.addEventListener( 'click', function () { show( i ); } );
-				tab.addEventListener( 'keydown', function ( e ) {
-					const last = tabs.length - 1;
-					const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i ? i - 1 : last, Home: 0, End: last }[ e.key ];
-					if ( undefined === next ) { return; }
-					e.preventDefault();
-					show( next );
-					tabs[ next ].focus();
-				} );
-			} );
-			flow.addEventListener( 'pointerenter', function ( e ) { hovered = 'mouse' === e.pointerType; schedule(); } );
-			flow.addEventListener( 'pointerleave', function () { hovered = false; schedule(); } );
-			// Only keyboard focus waits: a clicked tab keeps focus after the mouse has left.
-			flow.addEventListener( 'focusin', function ( e ) { focused = e.target.matches( ':focus-visible' ); schedule(); } );
-			flow.addEventListener( 'focusout', function () { focused = false; schedule(); } );
-			if ( loops && 'IntersectionObserver' in window ) {
-				const seen = new IntersectionObserver( function ( entries ) {
-					if ( ! entries[ 0 ].isIntersecting ) { return; }
-					seen.disconnect();
-					flow.classList.add( 'is-live' );
-					show( current );
-				}, { threshold: 0.25 } );
-				seen.observe( flow );
-			}
-		}
-
-		/* Counters */
-		const counters = document.querySelectorAll( '[data-count]' );
-		if ( counters.length && ! reduced && 'IntersectionObserver' in window ) {
-			const observer = new IntersectionObserver( function ( entries ) {
-				entries.forEach( function ( entry ) {
-					if ( ! entry.isIntersecting ) { return; }
-					observer.unobserve( entry.target );
-					const el = entry.target;
-					const end = parseFloat( el.dataset.count );
-					if ( ! isFinite( end ) ) { return; }
-					const decimals = ( el.dataset.count.split( '.' )[ 1 ] || '' ).length;
-					let start = null;
-					const step = function ( now ) {
-						start = start || now;
-						const p = Math.min( 1, ( now - start ) / 1000 );
-						el.textContent = ( end * p ).toFixed( decimals );
-						if ( p < 1 ) { window.requestAnimationFrame( step ); }
-					};
-					window.requestAnimationFrame( step );
-				} );
-			}, { threshold: 0.4 } );
-			counters.forEach( function ( el ) { observer.observe( el ); } );
-		}
-
-		/* Blocks rise into place. Neighbours follow one another. */
-		const blocks = document.querySelectorAll( '[data-reveal]' );
-		if ( blocks.length && ! reduced ) {
-			if ( 'IntersectionObserver' in window ) {
-				const arrive = new IntersectionObserver( function ( entries ) {
-					let n = 0;
-					entries.forEach( function ( entry ) {
-						if ( ! entry.isIntersecting ) { return; }
-						arrive.unobserve( entry.target );
-						entry.target.style.setProperty( '--d', Math.min( n++, 4 ) * 0.08 + 's' );
-						entry.target.classList.add( 'is-arriving', 'is-in' );
-					} );
-				}, { rootMargin: '0px 0px -8% 0px' } );
-				blocks.forEach( function ( el ) { arrive.observe( el ); } );
-			} else {
-				blocks.forEach( function ( el ) { el.classList.add( 'is-in' ); } );
-			}
-		}
-
-		/* Phones have no pointer: the solution card in the middle of the screen is highlighted instead */
-		const solutions = document.querySelectorAll( '.sol-card' );
-		if ( solutions.length && 'IntersectionObserver' in window && window.matchMedia( '(hover: none) and (max-width: 767px)' ).matches ) {
-			const middle = new IntersectionObserver( function ( entries ) {
-				entries.forEach( function ( entry ) {
-					if ( ! entry.isIntersecting ) { return; }
-					solutions.forEach( function ( card ) { card.classList.toggle( 'is-active', card === entry.target ); } );
-				} );
-			}, { rootMargin: '-45% 0px -54% 0px' } );
-			solutions.forEach( function ( card ) { middle.observe( card ); } );
-		}
-
-		/* The About introduction fills in word by word while scrolling */
-		const statement = document.querySelector( '[data-fill]' );
-		if ( ! reduced && statement ) {
-			const words = [];
-			const walker = document.createTreeWalker( statement, NodeFilter.SHOW_TEXT );
-			const texts = [];
-			while ( walker.nextNode() ) { texts.push( walker.currentNode ); }
-			texts.forEach( function ( node ) {
-				const parts = document.createDocumentFragment();
-				node.textContent.split( /(\s+)/ ).forEach( function ( part ) {
-					if ( ! part.trim() ) { parts.append( part ); return; }
-					const span = document.createElement( 'span' );
-					span.className = 'fill-word';
-					span.textContent = part;
-					words.push( span );
-					parts.append( span );
-				} );
-				node.replaceWith( parts );
-			} );
-			statement.querySelectorAll( 'em' ).forEach( function ( em ) {
-				const total = em.textContent.length;
-				let done = 0;
-				em.querySelectorAll( '.fill-word' ).forEach( function ( word ) {
-					word.style.setProperty( '--from', ( 100 * done / total ).toFixed( 1 ) + '%' );
-					done += word.textContent.length + 1;
-					word.style.setProperty( '--to', Math.min( 100, 100 * done / total ).toFixed( 1 ) + '%' );
-				} );
-			} );
-			const clamp = function ( n ) { return Math.max( 0, Math.min( 1, n ) ); };
-			let queued = false;
-			const draw = function () {
-				queued = false;
-				const view = window.innerHeight;
-				const box = statement.getBoundingClientRect();
-				// From the headline entering the lower part of the screen until its end reaches the middle.
-				const progress = clamp( ( view * 0.88 - box.top ) / ( box.height + view * 0.3 ) );
-				words.forEach( function ( word, i ) { word.style.setProperty( '--o', ( 0.16 + 0.84 * clamp( progress * ( words.length + 4 ) - i ) ).toFixed( 2 ) ); } );
-			};
-			const queue = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( draw ); } };
-			window.addEventListener( 'scroll', queue, { passive: true, signal: signal } );
-			window.addEventListener( 'resize', queue, { signal: signal } );
-			draw();
-		}
-
-		/* The photo mark assembles when seen, then its layers lean gently towards the mouse */
-		const stage = document.querySelector( '[data-stage]' );
-		if ( stage && ! reduced ) {
-			if ( 'IntersectionObserver' in window ) {
-				const seen = new IntersectionObserver( function ( entries ) {
-					if ( entries[ 0 ].isIntersecting ) { seen.disconnect(); stage.classList.add( 'is-in' ); }
-				}, { threshold: 0.3 } );
-				seen.observe( stage );
-			} else {
-				stage.classList.add( 'is-in' );
-			}
-			stage.addEventListener( 'pointermove', function ( e ) {
-				if ( 'mouse' !== e.pointerType ) { return; }
-				const box = stage.getBoundingClientRect();
-				stage.style.setProperty( '--mx', ( ( e.clientX - box.left ) / box.width * 2 - 1 ).toFixed( 2 ) );
-				stage.style.setProperty( '--my', ( ( e.clientY - box.top ) / box.height * 2 - 1 ).toFixed( 2 ) );
-			}, { passive: true } );
-			stage.addEventListener( 'pointerleave', function () { stage.style.setProperty( '--mx', 0 ); stage.style.setProperty( '--my', 0 ); } );
-		}
-
-		/* Hero: a soft light follows the mouse */
-		const glow = document.querySelector( '[data-glow]' );
-		if ( glow && ! reduced && window.matchMedia( '(hover: hover)' ).matches ) {
-			glow.addEventListener( 'pointermove', function ( e ) {
-				const box = glow.getBoundingClientRect();
-				glow.style.setProperty( '--x', e.clientX - box.left + 'px' );
-				glow.style.setProperty( '--y', e.clientY - box.top + 'px' );
-			}, { passive: true } );
 		}
 
 		/* Contact form */
@@ -319,14 +141,10 @@
 
 	const progress = document.createElement( 'div' );
 	progress.className = 'page-progress';
-	const mark = document.createElement( 'div' );
-	mark.className = 'page-mark';
-	mark.setAttribute( 'aria-hidden', 'true' );
-	mark.innerHTML = '<svg viewBox="0 0 201 178"><path fill="#50d16c" d="M14 0H141.500L201 93.500 134.500 178Z"/><path fill="#46a9ec" d="M67 80 134.500 178H0Z"/></svg>';
 	const announcer = document.createElement( 'p' );
 	announcer.className = 'screen-reader-text';
 	announcer.setAttribute( 'role', 'status' );
-	document.body.append( progress, mark, announcer );
+	document.body.append( progress, announcer );
 
 	const get = function ( url ) {
 		const known = cache.get( url );
@@ -448,11 +266,9 @@
 		const mine = ++visit;
 		const returning = undefined !== back;
 		const slow = window.setTimeout( function () { progress.classList.add( 'is-loading' ); root.setAttribute( 'aria-busy', 'true' ); }, 120 );
-		const slower = window.setTimeout( function () { mark.classList.add( 'is-loading' ); }, 450 );
 		const done = function () {
 			window.clearTimeout( slow );
-			window.clearTimeout( slower );
-			if ( mine === visit ) { mark.classList.remove( 'is-loading' ); progress.classList.remove( 'is-loading' ); root.removeAttribute( 'aria-busy' ); }
+			if ( mine === visit ) { progress.classList.remove( 'is-loading' ); root.removeAttribute( 'aria-busy' ); }
 		};
 		const reload = function () { if ( returning ) { window.location.reload(); } else { window.location.assign( url.href ); } };
 		return get( strip( url ) ).then( function ( result ) {
