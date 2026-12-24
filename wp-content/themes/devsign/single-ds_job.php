@@ -14,7 +14,7 @@ while ( have_posts() ) :
 	if ( ! $apply ) {
 		$apply = 'mailto:' . devsign_option( 'email' ) . '?subject=' . rawurlencode( wp_strip_all_tags( get_the_title() ) );
 	}
-	devsign_page_hero( array( 'badge' => devsign_option( 'careers_heading' ), 'icon' => 'briefcase', 'parent' => array( devsign_option( 'careers_heading' ) => get_post_type_archive_link( 'ds_job' ) ), 'title' => get_the_title() ) );
+	devsign_page_hero( array( 'badge' => devsign_plain( devsign_option( 'careers_heading' ) ), 'icon' => devsign_option( 'careers_icon' ), 'badge_url' => get_post_type_archive_link( 'ds_job' ), 'title' => get_the_title() ) );
 	?>
 	<article class="container entry-content entry-content--page">
 		<?php

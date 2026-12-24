@@ -12,7 +12,7 @@ if ( ! $items ) {
 ?>
 <section class="section clients" id="clients">
 	<div class="container">
-		<?php devsign_section_head( 'clients', true ); ?>
+		<?php devsign_section_head( 'clients', true, true ); ?>
 		<?php
 		devsign_marquee(
 			$items,

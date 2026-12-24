@@ -14,7 +14,7 @@ if ( is_search() ) {
 } else {
 	$devsign_title = get_option( 'page_for_posts' ) ? get_the_title( get_option( 'page_for_posts' ) ) : __( 'Blog', 'devsign' );
 }
-devsign_page_hero( array( 'title' => $devsign_title, 'text' => is_archive() ? get_the_archive_description() : '' ) );
+devsign_page_hero( array( 'badge' => is_search() ? __( 'Search', 'devsign' ) : __( 'Articles', 'devsign' ), 'icon' => 'message', 'title' => $devsign_title, 'text' => is_archive() ? get_the_archive_description() : '' ) );
 ?>
 <div class="container page-body">
 	<?php if ( have_posts() ) : ?>

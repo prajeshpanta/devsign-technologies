@@ -1,28 +1,22 @@
 <?php
 /**
- * About: two photos beside the introduction and the figures.
+ * About: three photos beside the introduction and the counters.
  *
  * @package Devsign
  */
 
-// The About page already shows the figures at the top, and "More about us" would lead to itself.
+// The About page already shows "About Us" and the counters at the top, and its first button would lead to itself.
 $is_about = is_page_template( 'page-templates/about.php' );
 $stats    = $is_about ? array() : (array) devsign_option( 'about_stats' );
-$photos   = array_filter(
-	array_map(
-		static function ( $key ) {
-			return devsign_image( devsign_option( $key ), 'large', array( 'sizes' => '(max-width:991px) 45vw, 300px' ) );
-		},
-		array( 'about_image2', 'about_image4' )
-	)
-);
-$label    = devsign_option( $is_about ? 'about_label2' : 'about_label1' );
-$url      = devsign_url( devsign_option( $is_about ? 'about_url2' : 'about_url1' ) );
+$photos   = '';
+foreach ( array( 'about_image2', 'about_image1', 'about_image4' ) as $i => $key ) {
+	$photos .= devsign_image( devsign_option( $key ), 'full', array( 'class' => 'about__photo', 'sizes' => $i ? '(max-width:991px) 45vw, 290px' : '(max-width:991px) 90vw, 590px' ) );
+}
 ?>
 <section class="section about" id="about">
 	<div class="container about__grid<?php echo $photos ? '' : ' about__grid--text'; ?>">
 		<div class="about__copy">
-			<?php devsign_section_eyebrow( 'about' ); ?>
+			<?php devsign_label( devsign_option( $is_about ? 'hero_tagline' : 'about_eyebrow' ), devsign_option( $is_about ? 'hero_tagline_icon' : 'about_icon' ) ); ?>
 			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'about_title' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<p class="about__statement"><?php echo devsign_heading( devsign_option( 'about_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<div class="about__text"><?php echo devsign_kses( devsign_option( 'about_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
@@ -30,16 +24,24 @@ $url      = devsign_url( devsign_option( $is_about ? 'about_url2' : 'about_url1'
 			<ul class="about__stats">
 				<?php foreach ( $stats as $stat ) : ?>
 					<li>
-						<strong class="about__number"><?php echo esc_html( $stat['number'] . $stat['suffix'] ); ?></strong>
+						<?php if ( ! empty( $stat['icon'] ) ) : ?>
+							<span class="about__stat-icon"><?php echo devsign_icon( $stat['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+						<?php endif; ?>
+						<strong class="about__number"><span data-count="<?php echo esc_attr( $stat['number'] ); ?>"><?php echo esc_html( $stat['number'] ); ?></span><?php echo esc_html( $stat['suffix'] ); ?></strong>
 						<span class="about__label"><?php echo esc_html( $stat['label'] ); ?></span>
 					</li>
 				<?php endforeach; ?>
 			</ul>
 			<?php endif; ?>
-			<?php devsign_button( $label, $url, array( 'class' => 'btn--line' ) ); ?>
+			<div class="about__buttons">
+				<?php
+				if ( ! $is_about ) {
+					devsign_button( devsign_option( 'about_label1' ), devsign_url( devsign_option( 'about_url1' ) ), array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) );
+				}
+				devsign_button( devsign_option( 'about_label2' ), devsign_url( devsign_option( 'about_url2' ) ), array( 'class' => 'btn--line' ) );
+				?>
+			</div>
 		</div>
-		<?php if ( $photos ) : ?>
-			<div class="about__photos about__photos--<?php echo count( $photos ); ?>"><?php echo implode( '', $photos ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-		<?php endif; ?>
+		<?php echo $photos ? '<div class="about__photos">' . $photos . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	</div>
 </section>

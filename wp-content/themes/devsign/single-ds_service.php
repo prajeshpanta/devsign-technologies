@@ -21,11 +21,13 @@ while ( have_posts() ) :
 	$same    = trim( html_entity_decode( wp_strip_all_tags( $content ), ENT_QUOTES, 'UTF-8' ) ) === html_entity_decode( wp_strip_all_tags( $excerpt ), ENT_QUOTES, 'UTF-8' );
 	devsign_page_hero(
 		array(
-			'parent' => array( __( 'Services', 'devsign' ) => get_post_type_archive_link( 'ds_service' ) ),
-			'title'  => get_the_title(),
-			'text'   => $excerpt,
-			'label'  => devsign_option( 'services_label1' ),
-			'url'    => devsign_meeting_url(),
+			'badge'     => __( 'Our Services', 'devsign' ),
+			'icon'      => devsign_option( 'services_icon' ),
+			'badge_url' => get_post_type_archive_link( 'ds_service' ),
+			'title'     => get_the_title(),
+			'text'      => $excerpt,
+			'label'     => devsign_option( 'services_label1' ),
+			'url'       => devsign_meeting_url(),
 		)
 	);
 	$image = devsign_image( devsign_meta( 'art_image' ), 'large', array( 'class' => 'service-photo__image', 'sizes' => '(max-width:1300px) 92vw, 1240px' ) );

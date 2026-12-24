@@ -1,6 +1,6 @@
 <?php
 /**
- * Closing banner.
+ * Closing banner, with technology logos circling a code icon.
  * Shown once per page: above the FAQ, or above the footer on pages without one.
  * On the services pages only when switched on in Site Settings.
  *
@@ -15,13 +15,25 @@ if ( $is_service && ! devsign_option( 'services_cta' ) ) {
 	return;
 }
 do_action( 'devsign_cta' );
+$logos = array_slice( array_values( array_filter( devsign_items( 'ds_tech' ), 'has_post_thumbnail' ) ), 1, 7 );
+$rings = array_filter( array( array_slice( $logos, 0, 2 ), array_slice( $logos, 2, 2 ), array_slice( $logos, 4, 3 ) ) );
 ?>
 <section class="cta panel<?php echo empty( $args['panel'] ) ? ' cta--end' : ''; ?>">
-	<div class="cta__inner">
-		<div class="cta__copy">
+	<div class="panel__inner cta__grid">
+		<div class="cta__copy" data-reveal>
 			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'cta_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<div class="cta__text"><?php echo devsign_kses( devsign_option( 'cta_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+			<?php devsign_button( devsign_option( 'cta_label' ), devsign_meeting_url(), array( 'class' => 'btn--brand btn--large', 'icon' => 'arrow-up-right' ) ); ?>
 		</div>
-		<?php devsign_button( devsign_option( 'cta_label' ), devsign_meeting_url(), array( 'class' => 'btn--brand btn--large' ) ); ?>
+		<div class="orbit" aria-hidden="true">
+			<?php foreach ( $rings as $n => $ring ) : ?>
+				<div class="orbit__ring orbit__ring--<?php echo (int) $n + 1; ?>">
+					<?php foreach ( $ring as $i => $item ) : ?>
+						<span class="orbit__arm" style="--a:<?php echo (int) round( 360 / count( $ring ) * $i + $n * 50 ); ?>deg"><span class="orbit__logo"><?php echo devsign_logo_image( $item ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></span>
+					<?php endforeach; ?>
+				</div>
+			<?php endforeach; ?>
+			<span class="orbit__core"><?php echo devsign_icon( 'code' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+		</div>
 	</div>
 </section>

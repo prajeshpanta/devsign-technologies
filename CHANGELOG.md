@@ -2,6 +2,14 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.1 - 2026-12-24
+
+- Earlier designs are back without the decorative Devsign logo: hero, header, client logos, About, Solutions, Services, Technology, closing banner, contact form, working process, CEO message and core values.
+- The FAQ is centred, and its email button is gone.
+- "Why Choose Devsign?" is a grid of simple cards with solid icons.
+- Every page header has the same centred design and headline size; the breadcrumb links are gone.
+- Devsign Core plugin 1.3.0: settings for the restored parts, section icons and the colour of process steps.
+
 ## 2.1.0 - 2026-12-24
 
 - Calmer design: one photo in the hero, flat colours, one button style, no decorative logos, glows, illustrations or scroll effects.

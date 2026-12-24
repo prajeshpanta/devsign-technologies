@@ -71,6 +71,7 @@ function devsign_color_css() {
 		'green'       => 'color_green',
 		'eyebrow'     => 'color_eyebrow',
 		'tagline'     => 'hero_tagline_color',
+		'word-from'   => 'hero_word_from',
 		'word-to'     => 'hero_word_to',
 		'dark'        => 'color_dark',
 		'header-bg'   => 'header_bg',

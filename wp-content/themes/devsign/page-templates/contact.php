@@ -10,6 +10,7 @@ the_post();
 devsign_page_hero(
 	array(
 		'badge' => devsign_option( 'contact_badge' ),
+		'icon'  => devsign_option( 'contact_icon' ),
 		'title' => devsign_option( 'contact_heading' ),
 		'text'  => devsign_option( 'contact_text' ),
 		'label' => devsign_plain( devsign_option( 'form_heading' ) ),

@@ -234,6 +234,21 @@ function devsign_eyebrow( $text ) {
 }
 
 /**
+ * Small title in a rounded label with an icon.
+ *
+ * @param string $text Text.
+ * @param string $icon Icon name.
+ * @param string $url  Optional link.
+ */
+function devsign_label( $text, $icon, $url = '' ) {
+	if ( '' === (string) $text ) {
+		return;
+	}
+	$inner = devsign_icon( $icon ) . '<span>' . esc_html( $text ) . '</span>';
+	echo $url ? '<a class="label" href="' . esc_url( $url ) . '">' . $inner . '</a>' : '<p class="label">' . $inner . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+
+/**
  * Small title of a section, when these are switched on in Site Settings.
  *
  * @param string $key Settings prefix.
@@ -249,11 +264,16 @@ function devsign_section_eyebrow( $key ) {
  *
  * @param string $key    Settings prefix, e.g. "services" for services_heading.
  * @param bool   $center Centre everything.
+ * @param bool   $label  Always show the small title, in its rounded label.
  */
-function devsign_section_head( $key, $center = false ) {
+function devsign_section_head( $key, $center = false, $label = false ) {
 	$text = devsign_option( $key . '_text' );
 	echo '<div class="section-head' . ( $center ? ' section-head--center' : '' ) . '"><div>';
-	devsign_section_eyebrow( $key );
+	if ( $label ) {
+		devsign_label( devsign_option( $key . '_eyebrow' ), devsign_option( $key . '_icon' ) );
+	} else {
+		devsign_section_eyebrow( $key );
+	}
 	echo '<h2 class="headline">' . devsign_heading( devsign_option( $key . '_heading' ) ) . '</h2></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $text ) {
 		echo '<div class="section-head__text">' . devsign_kses( $text ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -281,30 +301,28 @@ function devsign_accordion( $items ) {
 }
 
 /**
- * Page introduction used by all inner pages.
+ * Page header: label with icon, headline, text and button, all centred.
  *
- * @param array $args badge, title, text, parent (label => URL), label, url, class, crumbs, stats (number, suffix, label).
+ * @param array $args badge, icon, badge_url, title, text, label, url, stats (number, suffix, label).
  */
 function devsign_page_hero( $args ) {
-	$args = wp_parse_args( $args, array( 'badge' => '', 'title' => '', 'text' => '', 'parent' => array(), 'label' => '', 'url' => '', 'class' => '', 'crumbs' => true, 'stats' => array() ) );
-	echo '<header class="page-hero ' . esc_attr( $args['class'] ) . '"><div class="container">';
-	if ( $args['crumbs'] ) {
-		echo '<nav class="crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'devsign' ) . '"><ol>';
-		foreach ( array( __( 'Home', 'devsign' ) => home_url( '/' ) ) + $args['parent'] as $label => $url ) {
-			echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a></li>';
-		}
-		echo '<li aria-current="page">' . esc_html( devsign_plain( $args['title'] ) ) . '</li></ol></nav>';
+	$args = wp_parse_args( $args, array( 'badge' => '', 'icon' => '', 'badge_url' => '', 'title' => '', 'text' => '', 'label' => '', 'url' => '', 'stats' => array() ) );
+	echo '<header class="page-hero"><div class="container">';
+	devsign_label( $args['badge'], $args['icon'], $args['badge_url'] );
+	// Page and post titles carry no *stars*, so their last word gets the brand colours.
+	$title = $args['title'];
+	if ( ! preg_match( '/[*<]/', $title ) ) {
+		$title = preg_replace( '/(\S+)\s*$/u', '*$1*', $title );
 	}
-	devsign_eyebrow( $args['badge'] );
-	echo '<h1 class="page-hero__title">' . devsign_heading( $args['title'] ) . '</h1>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<h1 class="page-hero__title">' . devsign_heading( $title ) . '</h1>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $args['text'] ) {
 		echo '<div class="page-hero__text">' . devsign_kses( $args['text'] ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-	devsign_button( $args['label'], $args['url'], array( 'class' => 'btn--brand' ) );
+	devsign_button( $args['label'], $args['url'], array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) );
 	if ( $args['stats'] ) {
 		echo '<ul class="hero-stats">';
 		foreach ( $args['stats'] as $stat ) {
-			printf( '<li><strong>%1$s%2$s</strong><span>%3$s</span></li>', esc_html( $stat['number'] ), esc_html( $stat['suffix'] ), esc_html( $stat['label'] ) );
+			printf( '<li><strong><span data-count="%1$s">%1$s</span>%2$s</strong><span>%3$s</span></li>', esc_attr( $stat['number'] ), esc_html( $stat['suffix'] ), esc_html( $stat['label'] ) );
 		}
 		echo '</ul>';
 	}
