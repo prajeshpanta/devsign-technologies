@@ -238,13 +238,13 @@ function devsign_kses( $text ) {
 }
 
 /**
- * Heading markup. Stars around words, used for colours by earlier versions, are left out.
+ * Heading markup. Words between *stars* become <em>, which the theme colours in some sections.
  *
  * @param string $text Heading.
  * @return string Safe HTML.
  */
 function devsign_heading( $text ) {
-	return preg_replace( '/\*([^*]+)\*/', '$1', devsign_kses( $text ) );
+	return preg_replace( '/\*([^*]+)\*/', '<em>$1</em>', devsign_kses( $text ) );
 }
 
 /**

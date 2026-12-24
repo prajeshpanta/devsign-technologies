@@ -25,7 +25,7 @@ $service = static function ( $title, $image, $page, $excerpt ) use ( $card, $pag
 	foreach ( $pages[ $page ]['content'] as $text ) {
 		$content .= "<!-- wp:paragraph -->\n<p>" . esc_html( $text ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 	}
-	return array( 'meta' => $pages[ $page ]['meta'] ) + $card( $title, $image, $excerpt, trim( $content ) );
+	return array( 'meta' => array( 'art' => $page ) + $pages[ $page ]['meta'] ) + $card( $title, $image, $excerpt, trim( $content ) );
 };
 
 return array(

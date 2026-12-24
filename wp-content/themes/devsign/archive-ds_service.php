@@ -8,6 +8,8 @@
 get_header();
 devsign_page_hero(
 	array(
+		'badge' => devsign_option( 'services_eyebrow' ),
+		'icon'  => devsign_option( 'services_icon' ),
 		'title' => devsign_option( 'services_heading' ),
 		'text'  => devsign_option( 'services_text' ),
 		'label' => devsign_option( 'services_label1' ),

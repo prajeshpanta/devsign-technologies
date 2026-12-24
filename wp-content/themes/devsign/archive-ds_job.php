@@ -7,7 +7,7 @@
 
 get_header();
 $devsign_open = have_posts();
-devsign_page_hero( array( 'title' => devsign_option( 'careers_heading' ), 'text' => $devsign_open ? devsign_option( 'careers_text' ) : '' ) );
+devsign_page_hero( array( 'badge' => devsign_option( 'careers_eyebrow' ), 'icon' => devsign_option( 'careers_icon' ), 'title' => devsign_option( 'careers_heading' ), 'text' => $devsign_open ? devsign_option( 'careers_text' ) : '' ) );
 ?>
 <div class="container page-body">
 	<?php if ( $devsign_open ) : ?>

@@ -19,7 +19,6 @@ $changes  = $rows( 'changes' );
 $receive  = $rows( 'deliverables' );
 $tech     = array_filter( array_map( 'trim', explode( ',', (string) devsign_meta( 'tech' ) ) ) );
 $faqs     = $rows( 'faqs' );
-$email    = devsign_option( 'email' );
 ?>
 <?php if ( $content || devsign_meta( 'intro_heading' ) ) : ?>
 	<section class="section svc-intro">
@@ -140,15 +139,13 @@ $email    = devsign_option( 'email' );
 
 <?php if ( $faqs ) : ?>
 	<section class="section faq svc-faq" id="faq">
-		<div class="container faq__grid">
-			<div class="faq__intro">
+		<div class="container">
+			<div class="section-head section-head--center">
 				<?php
-				devsign_section_eyebrow( 'faq' );
+				devsign_label( devsign_option( 'faq_eyebrow' ), devsign_option( 'faq_icon' ) );
 				$heading( devsign_option( 'svc_faq_heading' ) );
 				?>
-				<div class="faq__text"><?php echo devsign_kses( devsign_option( 'svc_faq_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-				<p class="faq__note"><?php echo esc_html( devsign_option( 'faq_note' ) ); ?></p>
-				<?php devsign_button( devsign_option( 'faq_label' ), $email ? 'mailto:' . $email : devsign_meeting_url(), array( 'class' => 'btn--line' ) ); ?>
+				<div class="section-head__text"><?php echo devsign_kses( devsign_option( 'svc_faq_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			</div>
 			<?php
 			devsign_accordion(

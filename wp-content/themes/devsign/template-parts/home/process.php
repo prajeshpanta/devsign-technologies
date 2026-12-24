@@ -1,6 +1,6 @@
 <?php
 /**
- * Working process: numbered steps in the order of the Process Steps list.
+ * Working process. Numbers and the animated diagram follow the step order.
  *
  * @package Devsign
  */
@@ -9,20 +9,26 @@ $items = devsign_items( 'ds_step' );
 if ( ! $items ) {
 	return;
 }
-$photo = devsign_image( devsign_option( 'process_image' ), 'large', array( 'class' => 'process__photo' ) );
+$custom = devsign_image( devsign_option( 'process_image' ), 'large', array( 'alt' => '' ) );
 ?>
-<section class="section section--tint process" id="process">
-	<div class="container process__grid">
+<section class="panel process" id="process">
+	<div class="panel__inner process__grid">
 		<div class="process__intro">
-			<?php
-			devsign_section_head( 'process' );
-			echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput
-			?>
+			<?php devsign_section_head( 'process', false, true ); ?>
+			<div class="process__diagram" aria-hidden="true">
+				<?php
+				if ( $custom ) {
+					echo $custom; // phpcs:ignore WordPress.Security.EscapeOutput
+				} else {
+					get_template_part( 'template-parts/process-diagram', null, array( 'steps' => $items ) );
+				}
+				?>
+			</div>
 		</div>
 		<ol class="steps">
 			<?php foreach ( $items as $i => $item ) : ?>
-				<li class="step">
-					<span class="step__number" aria-hidden="true"><?php echo (int) $i + 1; ?></span>
+				<li class="step" data-reveal>
+					<span class="step__number step__number--<?php echo esc_attr( devsign_meta( 'color', $item->ID ) ); ?>" aria-hidden="true"><?php echo esc_html( zeroise( $i + 1, 2 ) ); ?></span>
 					<h3 class="step__title"><?php echo esc_html( get_the_title( $item ) ); ?></h3>
 					<p class="step__text"><?php echo devsign_kses( $item->post_excerpt ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				</li>

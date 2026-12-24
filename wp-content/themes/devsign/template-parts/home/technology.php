@@ -12,7 +12,7 @@ if ( ! $items ) {
 ?>
 <section class="section technology" id="technology">
 	<div class="container">
-		<?php devsign_section_head( 'tech', true ); ?>
+		<?php devsign_section_head( 'tech', true, true ); ?>
 		<ul class="tech-grid">
 			<?php
 			foreach ( $items as $item ) :

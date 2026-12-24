@@ -61,36 +61,121 @@
 	 * @param {AbortSignal} signal Aborted when the visitor leaves the page.
 	 */
 	const startPage = function ( signal ) {
-		/* The last part of the heading is typed: each phrase once, then the last one stays. The static heading stays available to assistive technology. */
+		/* Animated heading. The static heading stays available to assistive technology. */
 		const title = document.querySelector( '[data-typed]' );
 		if ( title && ! reduced ) {
 			let words = [];
 			try { words = JSON.parse( title.dataset.typed ) || []; } catch ( e ) { words = []; }
-			if ( words.length > 1 ) {
+			if ( words.length ) {
 				const target = title.querySelector( '[data-typed-word]' );
-				let word = 0, length = Array.from( words[ 0 ] ).length, deleting = true;
-				target.textContent = words[ 0 ];
 				title.querySelector( '.hero__typed' ).hidden = false;
 				title.classList.add( 'is-typing' );
+				let word = 0, length = 0, deleting = false;
 				const tick = function () {
 					if ( signal.aborted ) { return; }
 					const chars = Array.from( words[ word ] );
 					length += deleting ? -1 : 1;
 					target.textContent = chars.slice( 0, length ).join( '' );
-					let delay = deleting ? 25 : 55;
+					let delay = deleting ? 30 : 55;
 					if ( ! deleting && length >= chars.length ) {
-						if ( word === words.length - 1 ) { return; }
+						if ( 1 === words.length ) { return; }
 						deleting = true;
-						delay = 2200;
+						delay = 1500;
 					} else if ( deleting && length <= 0 ) {
 						deleting = false;
-						word++;
-						delay = 250;
+						word = ( word + 1 ) % words.length;
+						delay = 300;
 					}
 					window.setTimeout( tick, delay );
 				};
-				window.setTimeout( tick, 3000 );
+				window.setTimeout( tick, 500 );
 			}
+		}
+
+		/* Hero example: tabs play one after another in an endless loop. It waits only while the pointer or keyboard focus is on the card. */
+		const flow = document.querySelector( '[data-flow]' );
+		if ( flow ) {
+			const tabs = Array.from( flow.querySelectorAll( '[role="tab"]' ) );
+			const panels = Array.from( flow.querySelectorAll( '.flow__panel' ) );
+			const loops = ! reduced && panels.length > 1;
+			let current = 0, timer = 0, due = 0, hovered = false, focused = false;
+			const schedule = function () {
+				window.clearTimeout( timer );
+				if ( ! loops || hovered || focused || signal.aborted ) { return; }
+				timer = window.setTimeout( function () { show( ( current + 1 ) % panels.length ); }, Math.max( 1200, due - Date.now() ) );
+			};
+			const show = function ( index ) {
+				current = index;
+				tabs.forEach( function ( tab, i ) {
+					tab.setAttribute( 'aria-selected', String( i === index ) );
+					tab.tabIndex = i === index ? 0 : -1;
+				} );
+				panels.forEach( function ( panel, i ) { panel.classList.toggle( 'is-active', i === index ); } );
+				// Every step and the result appear first, then a pause to read them.
+				due = Date.now() + 4200 + panels[ index ].querySelectorAll( '.flow__step' ).length * 750;
+				schedule();
+			};
+			tabs.forEach( function ( tab, i ) {
+				tab.addEventListener( 'click', function () { show( i ); } );
+				tab.addEventListener( 'keydown', function ( e ) {
+					const last = tabs.length - 1;
+					const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i ? i - 1 : last, Home: 0, End: last }[ e.key ];
+					if ( undefined === next ) { return; }
+					e.preventDefault();
+					show( next );
+					tabs[ next ].focus();
+				} );
+			} );
+			flow.addEventListener( 'pointerenter', function ( e ) { hovered = 'mouse' === e.pointerType; schedule(); } );
+			flow.addEventListener( 'pointerleave', function () { hovered = false; schedule(); } );
+			// Only keyboard focus waits: a clicked tab keeps focus after the mouse has left.
+			flow.addEventListener( 'focusin', function ( e ) { focused = e.target.matches( ':focus-visible' ); schedule(); } );
+			flow.addEventListener( 'focusout', function () { focused = false; schedule(); } );
+			if ( loops && 'IntersectionObserver' in window ) {
+				const seen = new IntersectionObserver( function ( entries ) {
+					if ( ! entries[ 0 ].isIntersecting ) { return; }
+					seen.disconnect();
+					flow.classList.add( 'is-live' );
+					show( current );
+				}, { threshold: 0.25 } );
+				seen.observe( flow );
+			}
+		}
+
+		/* Counters */
+		const counters = document.querySelectorAll( '[data-count]' );
+		if ( counters.length && ! reduced && 'IntersectionObserver' in window ) {
+			const observer = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) { return; }
+					observer.unobserve( entry.target );
+					const el = entry.target;
+					const end = parseFloat( el.dataset.count );
+					if ( ! isFinite( end ) ) { return; }
+					const decimals = ( el.dataset.count.split( '.' )[ 1 ] || '' ).length;
+					let start = null;
+					const step = function ( now ) {
+						start = start || now;
+						const p = Math.min( 1, ( now - start ) / 1000 );
+						el.textContent = ( end * p ).toFixed( decimals );
+						if ( p < 1 ) { window.requestAnimationFrame( step ); }
+					};
+					window.requestAnimationFrame( step );
+				} );
+			}, { threshold: 0.4 } );
+			counters.forEach( function ( el ) { observer.observe( el ); } );
+		}
+
+		/* Phones have no pointer: the solution card in the middle of the screen is highlighted instead */
+		const solutions = document.querySelectorAll( '.sol-card' );
+		if ( solutions.length && 'IntersectionObserver' in window && window.matchMedia( '(hover: none) and (max-width: 767px)' ).matches ) {
+			const middle = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) { return; }
+					solutions.forEach( function ( card ) { card.classList.toggle( 'is-active', card === entry.target ); } );
+				} );
+			}, { rootMargin: '-45% 0px -54% 0px' } );
+			solutions.forEach( function ( card ) { middle.observe( card ); } );
 		}
 
 		/* Contact form */
