@@ -1,0 +1,631 @@
+<?php
+/**
+ * Single source of truth for post types, their fields and the site settings.
+ *
+ * @package DevsignCore
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Post type definitions.
+ *
+ * @return array<string,array>
+ */
+function devsign_post_types() {
+	return array(
+		'ds_service'  => array(
+			'one'      => __( 'Service', 'devsign-core' ),
+			'many'     => __( 'Services', 'devsign-core' ),
+			'icon'     => 'dashicons-screenoptions',
+			'supports' => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes', 'revisions' ),
+			'public'   => true,
+			'slug'     => 'services',
+			'hint'     => __( 'Excerpt = card text. Featured image = card icon (or pick a library icon below). Content = the service page.', 'devsign-core' ),
+		),
+		'ds_solution' => array(
+			'one'      => __( 'Solution', 'devsign-core' ),
+			'many'     => __( 'Solutions', 'devsign-core' ),
+			'icon'     => 'dashicons-building',
+			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Shown in the "Smart Digital Solutions" section. Excerpt = card text. Featured image = icon.', 'devsign-core' ),
+		),
+		'ds_tech'     => array(
+			'one'      => __( 'Technology', 'devsign-core' ),
+			'many'     => __( 'Technologies', 'devsign-core' ),
+			'icon'     => 'dashicons-editor-code',
+			'supports' => array( 'title', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Featured image = logo.', 'devsign-core' ),
+		),
+		'ds_client'   => array(
+			'one'      => __( 'Client', 'devsign-core' ),
+			'many'     => __( 'Clients', 'devsign-core' ),
+			'icon'     => 'dashicons-groups',
+			'supports' => array( 'title', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Featured image = logo, shown in the "Trusted by" strip.', 'devsign-core' ),
+		),
+		'ds_step'     => array(
+			'one'      => __( 'Process Step', 'devsign-core' ),
+			'many'     => __( 'Process Steps', 'devsign-core' ),
+			'icon'     => 'dashicons-randomize',
+			'supports' => array( 'title', 'excerpt', 'page-attributes' ),
+			'hint'     => __( 'Numbers and the diagram are generated automatically from the order of the steps.', 'devsign-core' ),
+		),
+		'ds_faq'      => array(
+			'one'      => __( 'FAQ', 'devsign-core' ),
+			'many'     => __( 'FAQs', 'devsign-core' ),
+			'icon'     => 'dashicons-editor-help',
+			'supports' => array( 'title', 'editor', 'page-attributes' ),
+			'hint'     => __( 'Title = question, content = answer.', 'devsign-core' ),
+		),
+		'ds_job'      => array(
+			'one'      => __( 'Job Opening', 'devsign-core' ),
+			'many'     => __( 'Careers', 'devsign-core' ),
+			'icon'     => 'dashicons-id-alt',
+			'supports' => array( 'title', 'editor', 'excerpt', 'page-attributes', 'revisions' ),
+			'public'   => true,
+			'slug'     => 'careers',
+			'hint'     => __( 'Openings disappear from the Careers page after their deadline.', 'devsign-core' ),
+		),
+	);
+}
+
+/**
+ * Meta box fields per post type.
+ *
+ * @return array<string,array>
+ */
+function devsign_meta_schema() {
+	$icon = array(
+		'type'  => 'icon',
+		'label' => __( 'Library icon', 'devsign-core' ),
+		'help'  => __( 'Used when no featured image is set.', 'devsign-core' ),
+	);
+	$link = array(
+		'type'  => 'url',
+		'label' => __( 'Link (optional)', 'devsign-core' ),
+	);
+	$size = array(
+		'type'    => 'number',
+		'label'   => __( 'Logo height (px)', 'devsign-core' ),
+		'default' => 44,
+	);
+	return array(
+		'ds_service'  => array(
+			'art'       => array(
+				'type'    => 'select',
+				'label'   => __( 'Card illustration', 'devsign-core' ),
+				'default' => '',
+				'options' => array(
+					''         => __( 'None (large icon)', 'devsign-core' ),
+					'software' => __( 'Custom software', 'devsign-core' ),
+					'mobile'   => __( 'Mobile app', 'devsign-core' ),
+					'design'   => __( 'UI/UX design', 'devsign-core' ),
+					'ai'       => __( 'Artificial intelligence', 'devsign-core' ),
+					'shop'     => __( 'Online store', 'devsign-core' ),
+					'cms'      => __( 'Website and CMS', 'devsign-core' ),
+				),
+			),
+			'art_image' => array( 'type' => 'image', 'label' => __( 'Own illustration', 'devsign-core' ), 'help' => __( 'Optional. Replaces the illustration above. Wide images work best (1200 × 640).', 'devsign-core' ) ),
+			'icon'      => $icon,
+			'intro_heading'    => array( 'type' => 'text', 'label' => __( 'Page: overview heading', 'devsign-core' ), 'help' => __( 'The text beside it is the content in the editor above. Words between *stars* get the brand colours. Every part of the page is hidden when its fields are empty.', 'devsign-core' ) ),
+			'fit'              => array( 'type' => 'repeater', 'label' => __( 'Page: a good fit when…', 'devsign-core' ), 'fields' => array( 'text' => array( 'type' => 'text', 'label' => __( 'Text', 'devsign-core' ) ) ) ),
+			'features_heading' => array( 'type' => 'text', 'label' => __( 'Page: what is included, heading', 'devsign-core' ) ),
+			'features'         => array(
+				'type'   => 'repeater',
+				'label'  => __( 'Page: what is included', 'devsign-core' ),
+				'help'   => __( 'Six (or three) items fill the rows evenly.', 'devsign-core' ),
+				'fields' => array(
+					'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon', 'devsign-core' ) ),
+					'title' => array( 'type' => 'text', 'label' => __( 'Title', 'devsign-core' ) ),
+					'text'  => array( 'type' => 'textarea', 'rows' => 2, 'label' => __( 'Text', 'devsign-core' ) ),
+				),
+			),
+			'changes_heading'  => array( 'type' => 'text', 'label' => __( 'Page: before and after, heading', 'devsign-core' ) ),
+			'changes'          => array(
+				'type'   => 'repeater',
+				'label'  => __( 'Page: before and after', 'devsign-core' ),
+				'fields' => array(
+					'before' => array( 'type' => 'text', 'label' => __( 'Before', 'devsign-core' ) ),
+					'after'  => array( 'type' => 'text', 'label' => __( 'After', 'devsign-core' ) ),
+				),
+			),
+			'deliverables'     => array( 'type' => 'repeater', 'label' => __( 'Page: what the client receives', 'devsign-core' ), 'fields' => array( 'text' => array( 'type' => 'text', 'label' => __( 'Text', 'devsign-core' ) ) ) ),
+			'tech'             => array( 'type' => 'text', 'label' => __( 'Page: technologies', 'devsign-core' ), 'help' => __( 'Names separated by commas. A name from the Technologies list is shown with its logo.', 'devsign-core' ) ),
+			'faqs'             => array(
+				'type'   => 'repeater',
+				'label'  => __( 'Page: questions', 'devsign-core' ),
+				'fields' => array(
+					'question' => array( 'type' => 'text', 'label' => __( 'Question', 'devsign-core' ) ),
+					'answer'   => array( 'type' => 'textarea', 'label' => __( 'Answer', 'devsign-core' ) ),
+				),
+			),
+		),
+		'ds_solution' => array(
+			'icon'  => $icon,
+			'label' => array( 'type' => 'text', 'label' => __( 'Button label', 'devsign-core' ), 'default' => 'Get Started' ),
+			'url'   => array( 'type' => 'url', 'label' => __( 'Button link', 'devsign-core' ), 'help' => __( 'Leave empty to use the meeting link from Site Settings.', 'devsign-core' ) ),
+		),
+		'ds_tech'     => array(
+			'height' => $size,
+			'url'    => $link,
+		),
+		'ds_client'   => array( 'height' => $size, 'url' => $link ),
+		'ds_step'     => array(
+			'icon'  => array( 'type' => 'icon', 'label' => __( 'Diagram icon', 'devsign-core' ), 'default' => 'line-lightbulb' ),
+			'color' => array(
+				'type'    => 'select',
+				'label'   => __( 'Number colour', 'devsign-core' ),
+				'default' => 'blue',
+				'options' => array( 'blue' => __( 'Blue', 'devsign-core' ), 'green' => __( 'Green', 'devsign-core' ) ),
+			),
+		),
+		'ds_job'      => array(
+			'location' => array( 'type' => 'text', 'label' => __( 'Location', 'devsign-core' ) ),
+			'type'     => array( 'type' => 'text', 'label' => __( 'Employment type', 'devsign-core' ), 'help' => __( 'e.g. Full-time, Internship', 'devsign-core' ) ),
+			'deadline' => array( 'type' => 'date', 'label' => __( 'Apply before', 'devsign-core' ) ),
+			'apply'    => array( 'type' => 'url', 'label' => __( 'Application link', 'devsign-core' ), 'help' => __( 'Leave empty to use the site email address.', 'devsign-core' ) ),
+		),
+	);
+}
+
+/**
+ * Home page sections that can be reordered or hidden.
+ *
+ * @return array<string,string>
+ */
+function devsign_home_sections() {
+	return array(
+		'hero'       => __( 'Hero', 'devsign-core' ),
+		'clients'    => __( 'Trusted by (client logos)', 'devsign-core' ),
+		'about'      => __( 'About & stats', 'devsign-core' ),
+		'solutions'  => __( 'Solutions', 'devsign-core' ),
+		'services'   => __( 'Services', 'devsign-core' ),
+		'technology' => __( 'Technology', 'devsign-core' ),
+		'process'    => __( 'Working process', 'devsign-core' ),
+		'faq'        => __( 'FAQ', 'devsign-core' ),
+		'contact'    => __( 'Contact form', 'devsign-core' ),
+	);
+}
+
+/**
+ * Settings, grouped in tabs.
+ *
+ * @return array<string,array>
+ */
+function devsign_settings_schema() {
+	static $schema = null;
+	if ( null !== $schema ) {
+		return $schema;
+	}
+	$text  = static function ( $label, $default = '', $help = '' ) {
+		return array( 'type' => 'text', 'label' => $label, 'default' => $default, 'help' => $help );
+	};
+	$area  = static function ( $label, $default = '', $help = '' ) {
+		return array( 'type' => 'textarea', 'label' => $label, 'default' => $default, 'help' => $help );
+	};
+	$url   = static function ( $label, $default = '', $help = '' ) {
+		return array( 'type' => 'url', 'label' => $label, 'default' => $default, 'help' => $help );
+	};
+	$color = static function ( $label, $default ) {
+		return array( 'type' => 'color', 'label' => $label, 'default' => $default );
+	};
+	$image = static function ( $label, $help = '' ) {
+		return array( 'type' => 'image', 'label' => $label, 'default' => 0, 'help' => $help );
+	};
+	$icon  = static function () {
+		return array( 'type' => 'icon', 'label' => __( 'Icon', 'devsign-core' ) );
+	};
+	$pick  = static function ( $label, $default ) {
+		return array( 'type' => 'icon', 'label' => $label, 'default' => $default );
+	};
+	$toggle = static function ( $label, $default = 1, $help = '' ) {
+		return array( 'type' => 'toggle', 'label' => $label, 'default' => $default, 'help' => $help );
+	};
+	$social = static function ( $label, $default ) use ( $icon, $text, $url ) {
+		return array(
+			'type'    => 'repeater',
+			'label'   => $label,
+			'default' => $default,
+			'help'    => __( 'Icons without a link are shown but not clickable.', 'devsign-core' ),
+			'fields'  => array( 'icon' => $icon(), 'label' => $text( __( 'Name', 'devsign-core' ) ), 'url' => $url( __( 'Link', 'devsign-core' ) ) ),
+		);
+	};
+	$sections = array();
+	foreach ( array_keys( devsign_home_sections() ) as $key ) {
+		$sections[] = array( 'section' => $key, 'show' => 1 );
+	}
+	$html_help = __( 'You can use <b>, <em>, <br> and <a>.', 'devsign-core' );
+
+	$schema = array(
+		'general'  => array(
+			'label'  => __( 'General', 'devsign-core' ),
+			'fields' => array(
+				'home_sections' => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Home page sections', 'devsign-core' ),
+					'help'    => __( 'Drag to reorder, untick to hide.', 'devsign-core' ),
+					'default' => $sections,
+					'keep_empty' => true,
+					'fields'  => array(
+						'section' => array( 'type' => 'select', 'label' => __( 'Section', 'devsign-core' ), 'options' => devsign_home_sections() ),
+						'show'    => array( 'type' => 'toggle', 'label' => __( 'Visible', 'devsign-core' ), 'default' => 1 ),
+					),
+				),
+				'meeting_url'   => $url( __( 'Meeting link', 'devsign-core' ), '/contact-us/', __( 'Used by every "Schedule a Meeting" / "Start a Project" button without its own link. A booking page such as Calendly works too.', 'devsign-core' ) ),
+				'loader_show'   => $toggle( __( 'Show the logo while the website loads', 'devsign-core' ), 1, __( 'Uses the light logo from the Footer tab.', 'devsign-core' ) ),
+				'color_primary' => $color( __( 'Primary blue', 'devsign-core' ), '#47a9ec' ),
+				'color_accent'  => $color( __( 'Button blue', 'devsign-core' ), '#03a9f4' ),
+				'color_green'   => $color( __( 'Brand green', 'devsign-core' ), '#50d070' ),
+				'color_eyebrow' => $color( __( 'Small section titles', 'devsign-core' ), '#14a800' ),
+				'color_dark'    => $color( __( 'Dark navy', 'devsign-core' ), '#002a37' ),
+			),
+		),
+		'header'   => array(
+			'label'  => __( 'Header', 'devsign-core' ),
+			'menus'  => true,
+			'fields' => array(
+				'header_logo'       => $image( __( 'Logo', 'devsign-core' ), __( 'Leave empty to choose automatically: the light footer logo on a dark header, the main logo on a light one.', 'devsign-core' ) ),
+				'header_logo_width' => array( 'type' => 'number', 'label' => __( 'Logo width (px)', 'devsign-core' ), 'default' => 150 ),
+				'header_sticky'     => $toggle( __( 'Stay visible while scrolling', 'devsign-core' ) ),
+				'header_services'   => $toggle( __( 'List the services under the Services menu item', 'devsign-core' ) ),
+				'header_cta'        => $toggle( __( 'Show button', 'devsign-core' ) ),
+				'header_label'      => $text( __( 'Button label', 'devsign-core' ), 'Schedule a Meeting' ),
+				'header_url'        => $url( __( 'Button link', 'devsign-core' ), '', __( 'Leave empty to use the meeting link from the General tab.', 'devsign-core' ) ),
+				'header_icon'       => array( 'type' => 'icon', 'label' => __( 'Button icon', 'devsign-core' ), 'default' => 'arrow-up-right' ),
+				'header_bg'         => $color( __( 'Background', 'devsign-core' ), '#01212c' ),
+				'header_text'       => $color( __( 'Menu text', 'devsign-core' ), '#dbe7ec' ),
+				'header_hover'      => $color( __( 'Menu hover and current page', 'devsign-core' ), '#50d070' ),
+				'header_btn_from'   => $color( __( 'Button gradient: start', 'devsign-core' ), '#47a9ec' ),
+				'header_btn_to'     => $color( __( 'Button gradient: end', 'devsign-core' ), '#50d070' ),
+			),
+		),
+		'hero'     => array(
+			'label'  => __( 'Hero', 'devsign-core' ),
+			'fields' => array(
+				'hero_tagline' => $text( __( 'Tagline', 'devsign-core' ), 'Your Trusted Digital Transformation Partner', __( 'Also shown on the About page.', 'devsign-core' ) ),
+				'hero_tagline_icon' => $pick( __( 'Tagline icon', 'devsign-core' ), 'rocket' ),
+				'hero_tagline_color' => $color( __( 'Tagline colour', 'devsign-core' ), '#50d070' ),
+				'hero_heading' => $text( __( 'Heading (fixed part)', 'devsign-core' ), 'Empowering The Businesses Through' ),
+				'hero_typed'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Heading (animated words)', 'devsign-core' ),
+					'default' => array( array( 'text' => 'AI-Driven Solutions' ), array( 'text' => 'Digital Solutions' ), array( 'text' => 'Smart Technology' ) ),
+					'fields'  => array( 'text' => $text( __( 'Text', 'devsign-core' ) ) ),
+				),
+				'hero_word_from' => $color( __( 'Animated words: first colour', 'devsign-core' ), '#46a9ec' ),
+				'hero_word_to' => $color( __( 'Animated words: second colour', 'devsign-core' ), '#52d16d' ),
+				'hero_lead'        => $area( __( 'Introduction', 'devsign-core' ), 'We design, build and support custom software, AI automation, and web and mobile apps that bring your orders, records and approvals into one place. Your team spends its day on customers, not on copying data.', $html_help ),
+				'hero_cta_label'   => $text( __( 'Main button label', 'devsign-core' ), 'Discuss your project' ),
+				'hero_cta_url'     => $url( __( 'Main button link', 'devsign-core' ), '', __( 'Leave empty to use the meeting link.', 'devsign-core' ) ),
+				'hero_cta2_label'  => $text( __( 'Second button label', 'devsign-core' ), 'See what we build' ),
+				'hero_cta2_url'    => $url( __( 'Second button link', 'devsign-core' ), '/services/' ),
+				'hero_marquee'     => $toggle( __( 'Show the moving technology strip', 'devsign-core' ) ),
+				'hero_flow_note'   => $text( __( 'Example: note', 'devsign-core' ), 'How we work: example project', __( 'Tells visitors that the card shows an example, not a real customer.', 'devsign-core' ) ),
+				'hero_flows'       => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Example projects', 'devsign-core' ),
+					'help'    => __( 'Each example is one tab. Three or four short steps work best.', 'devsign-core' ),
+					'default' => array(
+						array( 'tab' => 'Software', 'icon' => 'laptop-code', 'channel' => 'Custom software', 'message' => 'We run everything on spreadsheets. Can you build us one system?', 'steps' => "We discuss your goals and needs\nWe plan and design the system\nWe develop and test it\nWe launch it and support you", 'result' => 'One system, built for your business.' ),
+						array( 'tab' => 'Mobile App', 'icon' => 'mobile-screen', 'channel' => 'Mobile app', 'message' => 'We want our customers to book our services from their phones.', 'steps' => "We learn what customers need\nWe design every screen with you\nWe build and test the app\nWe launch it and keep improving", 'result' => 'Your service, in your customer’s hand.' ),
+						array( 'tab' => 'AI Solutions', 'icon' => 'robot', 'channel' => 'AI solution', 'message' => 'Our team answers the same questions every day. Can AI help?', 'steps' => "We find the right tasks for AI\nWe build an assistant for you\nWe test it with your team\nWe connect it to your website", 'result' => 'Faster replies, less repeated work.' ),
+					),
+					'fields'  => array(
+						'tab'     => $text( __( 'Tab name', 'devsign-core' ) ),
+						'icon'    => $icon(),
+						'channel' => $text( __( 'Where it comes from', 'devsign-core' ) ),
+						'message' => $text( __( 'Message', 'devsign-core' ) ),
+						'steps'   => array( 'rows' => 4 ) + $area( __( 'Steps (one per line)', 'devsign-core' ) ),
+						'result'  => $text( __( 'Result', 'devsign-core' ) ),
+					),
+				),
+			),
+		),
+		'about'    => array(
+			'label'  => __( 'About', 'devsign-core' ),
+			'fields' => array(
+				'about_eyebrow' => $text( __( 'Small title', 'devsign-core' ), 'About Us' ),
+				'about_icon' => $pick( __( 'Small title icon', 'devsign-core' ), 'users' ),
+				'about_page_title' => $text( __( 'About page: headline', 'devsign-core' ), 'Turning Ideas Into *Digital Products*', __( 'Shown at the top of the About page with the text below and the counters.', 'devsign-core' ) ),
+				'about_page_text'  => $area( __( 'About page: text', 'devsign-core' ), 'Devsign Technologies is a complete software and digital solutions company helping businesses transform ideas into meaningful digital products.' ),
+				'about_title'   => $text( __( 'Heading', 'devsign-core' ), 'Who Is *Devsign Technologies*?', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'about_heading' => $area( __( 'Introduction', 'devsign-core' ), 'Devsign Technologies is a *software development and digital transformation company* committed to helping businesses innovate, grow, and stay competitive in an increasingly digital world.' ),
+				'about_text'    => $area( __( 'Text', 'devsign-core' ), 'We build scalable digital solutions from websites and mobile apps to custom software and AI-powered products. We combine strategy, design, and technology to help startups, SMEs, enterprises, and organisations grow.', $html_help ),
+				'about_label1'  => $text( __( 'First button label', 'devsign-core' ), 'Explore More' ),
+				'about_url1'    => $url( __( 'First button link', 'devsign-core' ), '/about-us/' ),
+				'about_label2'  => $text( __( 'Second button label', 'devsign-core' ), 'View Our Products' ),
+				'about_url2'    => $url( __( 'Second button link', 'devsign-core' ), '/services/' ),
+				'about_stats'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Counters', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'calendar-days', 'number' => 10, 'suffix' => '+', 'label' => 'Years of Experience since 2016 and continue' ),
+						array( 'icon' => 'users', 'number' => 8, 'suffix' => '+', 'label' => 'Expert Devs and Designer team and growing' ),
+						array( 'icon' => 'award', 'number' => 580, 'suffix' => '+', 'label' => 'Project Completed with 5 Stars Rating' ),
+					),
+					'fields'  => array(
+						'icon'   => $icon(),
+						'number' => array( 'type' => 'number', 'label' => __( 'Number', 'devsign-core' ) ),
+						'suffix' => $text( __( 'Suffix', 'devsign-core' ), '+' ),
+						'label'  => $text( __( 'Label', 'devsign-core' ) ),
+					),
+				),
+				'about_image1'  => $image( __( 'Photo: in the blue triangle', 'devsign-core' ), __( 'Square images work best (600 × 600).', 'devsign-core' ) ),
+				'about_image2'  => $image( __( 'Photo: in the green arrow (main)', 'devsign-core' ) ),
+				'about_image3'  => $image( __( 'Photo: small, right', 'devsign-core' ) ),
+				'about_image4'  => $image( __( 'Photo: small, left', 'devsign-core' ) ),
+				'about_badge'   => $text( __( 'Round badge text', 'devsign-core' ), '#1 Software company since 2016 at Chitwan, Nepal' ),
+				'about_badge_url' => $url( __( 'Round badge link', 'devsign-core' ), '/about-us/' ),
+				'ceo_eyebrow'   => $text( __( 'CEO message (About page): small title', 'devsign-core' ), 'Leadership' ),
+				'ceo_icon'      => $pick( __( 'CEO message: small title icon', 'devsign-core' ), 'user-tie' ),
+				'ceo_heading'   => $text( __( 'CEO message: heading', 'devsign-core' ), 'Message from *Our CEO*' ),
+				'quote_text'    => $area( __( 'CEO message: opening sentence', 'devsign-core' ), 'Technology is not just about code. It is about solving real problems, creating meaningful experiences, and driving growth for businesses and communities.' ),
+				'ceo_message'   => array( 'rows' => 9 ) + $area( __( 'CEO message: text', 'devsign-core' ), "Thank you for visiting Devsign Technologies. Since 2016, we have worked with one simple idea: listen first, then build. Behind every website, app or system there are people with work to do, and our job is to make that work easier.\n\nThat is why we begin with your goals, not with the technology. We explain our advice in plain words, keep you involved at every step, and stay by your side after launch.\n\nEvery project we take on is a partnership built on trust, innovation, and a shared vision for a better digital future. I look forward to hearing about yours.", __( 'Leave an empty line between paragraphs.', 'devsign-core' ) ),
+				'quote_name'    => $text( __( 'CEO message: name', 'devsign-core' ), 'Dipendra Sunwar' ),
+				'quote_role'    => $text( __( 'CEO message: role', 'devsign-core' ), 'CEO/Founder, Devsign Technologies' ),
+				'quote_photo'   => $image( __( 'CEO message: photo', 'devsign-core' ) ),
+				'values_eyebrow' => $text( __( 'Core values (About page): small title', 'devsign-core' ), 'What We Stand For' ),
+				'values_icon'    => $pick( __( 'Core values: small title icon', 'devsign-core' ), 'star' ),
+				'values_heading' => $text( __( 'Core values: heading', 'devsign-core' ), 'Our Core *Values*' ),
+				'values_text'    => $area( __( 'Core values: text', 'devsign-core' ), 'The principles behind how we think, build, and work with every client.' ),
+				'values_items'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Core values: list', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'line-lightbulb', 'title' => 'Innovation', 'text' => 'Always exploring better ways to solve problems.', 'more' => 'We stay curious, question the usual way of doing things and test new ideas early. When a simpler or smarter approach exists, we want to find it for you.' ),
+						array( 'icon' => 'line-gem', 'title' => 'Quality', 'text' => 'Delivering solutions built with care and precision.', 'more' => 'Every screen, feature and line of code gets our full attention. We review and test our work as we go, so you can rely on it every day.' ),
+						array( 'icon' => 'line-heart-handshake', 'title' => 'Collaboration', 'text' => 'Growing through meaningful partnerships.', 'more' => 'We work with you, not just for you. Your knowledge of your business and our technical skills come together from the first talk to launch.' ),
+						array( 'icon' => 'line-shield-check', 'title' => 'Integrity', 'text' => 'Building relationships through transparency and trust.', 'more' => 'We speak openly about scope, cost and timing, and tell you early when something needs to change. You always know where your project stands and why we recommend what we do.' ),
+						array( 'icon' => 'line-sprout', 'title' => 'Continuous Growth', 'text' => 'Learning, adapting, and improving.', 'more' => 'Technology keeps moving, and so do we. We keep building our skills, listen to feedback and carry the lessons from each project into the next one, so our work keeps getting better.' ),
+					),
+					'fields'  => array(
+						'icon'  => $icon(),
+						'title' => $text( __( 'Title', 'devsign-core' ) ),
+						'text'  => $text( __( 'Main sentence', 'devsign-core' ) ),
+						'more'  => $area( __( 'Explanation', 'devsign-core' ) ),
+					),
+				),
+				'why_eyebrow' => $text( __( 'Why choose us (About page): small title', 'devsign-core' ), 'Your Technology Partner' ),
+				'why_icon'    => $pick( __( 'Why choose us: small title icon', 'devsign-core' ), 'circle-check' ),
+				'why_heading' => $text( __( 'Why choose us: heading', 'devsign-core' ), 'Why Choose *Devsign*?' ),
+				'why_text'    => $area( __( 'Why choose us: text', 'devsign-core' ), 'A good technology partner understands your business first. Here is what you can expect when you work with us.' ),
+				'why_items'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Why choose us: list', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'line-target', 'title' => 'Business-focused solutions', 'text' => 'We start with what your business needs to achieve, then choose the features and technology that move you towards it.', 'steps' => "Your goal\nThe right solution\nA useful result" ),
+						array( 'icon' => 'line-users-round', 'title' => 'Experienced development and design team', 'text' => 'Developers and designers work side by side, so your product works well and feels easy to use.', 'steps' => '' ),
+						array( 'icon' => 'line-layers', 'title' => 'Modern technology stack', 'text' => 'We choose proven, current tools that keep your product fast, secure and ready for what comes next.', 'steps' => '' ),
+						array( 'icon' => 'line-scaling', 'title' => 'Scalable and maintainable products', 'text' => 'Clean structure and organised code make it simpler to add features as your business grows.', 'steps' => '' ),
+						array( 'icon' => 'line-message-circle', 'title' => 'Client-focused collaboration', 'text' => 'You see progress, share feedback and take part in decisions, all in plain language.', 'steps' => '' ),
+						array( 'icon' => 'line-life-buoy', 'title' => 'Long-term technical support', 'text' => 'Launch day is not the end. We stay available to fix issues, keep things up to date and plan improvements with you.', 'steps' => "Launch\nCare and updates\nNew improvements" ),
+					),
+					'fields'  => array(
+						'icon'  => $icon(),
+						'title' => $text( __( 'Title', 'devsign-core' ) ),
+						'text'  => $area( __( 'Text', 'devsign-core' ) ),
+						'steps' => $area( __( 'Steps', 'devsign-core' ), '', __( 'One per line. Shown on the wide cards only (first and last).', 'devsign-core' ) ),
+					),
+				),
+			),
+		),
+		'sections' => array(
+			'label'  => __( 'Section titles', 'devsign-core' ),
+			'fields' => array(
+				'cta_show'          => $toggle( __( 'Closing banner: show', 'devsign-core' ), 1, __( 'Appears above the FAQ, or above the footer on pages without an FAQ. In every heading, words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'cta_bg'            => $color( __( 'Closing banner: background', 'devsign-core' ), '#01212c' ),
+				'cta_heading'       => $text( __( 'Closing banner: heading', 'devsign-core' ), 'Let’s Build What Your Business *Needs Next*' ),
+				'cta_text'          => $area( __( 'Closing banner: text', 'devsign-core' ), 'Tell us about the work you want to make easier. We will listen, ask the right questions and suggest a clear way forward.' ),
+				'cta_label'         => $text( __( 'Closing banner: button label', 'devsign-core' ), 'Start a Project' ),
+				'clients_eyebrow'   => $text( __( 'Trusted by: small title', 'devsign-core' ), 'Our Trusted Partners' ),
+				'clients_icon' => $pick( __( 'Trusted by: small title icon', 'devsign-core' ), 'handshake' ),
+				'clients_heading'   => $text( __( 'Trusted by: heading', 'devsign-core' ), 'Trusted by Businesses and Organisations *Since 2016*' ),
+				'clients_text'      => $area( __( 'Trusted by: text', 'devsign-core' ), 'We design, build and support software, websites and mobile apps for clients who count on us to keep their work moving.' ),
+				'tech_eyebrow'      => $text( __( 'Technology: small title', 'devsign-core' ), 'Our Tech Stack' ),
+				'tech_icon'         => $pick( __( 'Technology: small title icon', 'devsign-core' ), 'code' ),
+				'tech_heading'      => $text( __( 'Technology: heading', 'devsign-core' ), 'Technology *We Use*' ),
+				'tech_text'         => $area( __( 'Technology: text', 'devsign-core' ), 'We use modern, reliable technologies to build secure, scalable, and future-ready digital solutions tailored to your business needs.' ),
+				'solutions_eyebrow' => $text( __( 'Solutions: small title', 'devsign-core' ), 'Our Solutions' ),
+				'solutions_icon'    => $pick( __( 'Solutions: small title icon', 'devsign-core' ), 'lightbulb' ),
+				'solutions_heading' => $text( __( 'Solutions: heading', 'devsign-core' ), 'Smart Digital Solutions for *Every Business*' ),
+				'solutions_text'    => $area( __( 'Solutions: text', 'devsign-core' ), 'From infrastructure to maintenance, we take care of the technology behind your business—so you can focus on growing it.' ),
+				'services_eyebrow'  => $text( __( 'Services: small title', 'devsign-core' ), 'We Offer' ),
+				'services_icon' => $pick( __( 'Services: small title icon', 'devsign-core' ), 'laptop-code' ),
+				'services_heading'  => $text( __( 'Services: heading', 'devsign-core' ), 'Custom Software *Development Services*' ),
+				'services_text'     => $area( __( 'Services: text', 'devsign-core' ), 'We create solutions that solve business problems, meet requirements, respond to market needs, and transform internal operations.' ),
+				'services_count'    => array( 'type' => 'number', 'label' => __( 'Services: how many on the home page', 'devsign-core' ), 'default' => 4, 'help' => __( 'The first ones in the Services list are shown. 0 shows all.', 'devsign-core' ) ),
+				'services_label1'   => $text( __( 'Single service page: button label', 'devsign-core' ), 'Schedule a Meeting' ),
+				'services_process'  => $toggle( __( 'Services pages: show the working process', 'devsign-core' ), 0 ),
+				'services_cta'      => $toggle( __( 'Services pages: show the closing banner', 'devsign-core' ), 0 ),
+				'svc_intro_eyebrow' => $text( __( 'Single service page, overview: small title', 'devsign-core' ), 'Overview' ),
+				'svc_intro_icon'    => $pick( __( 'Single service page, overview: small title icon', 'devsign-core' ), 'lightbulb' ),
+				'svc_fit_title'     => $text( __( 'Single service page, overview: list title', 'devsign-core' ), 'A good fit when' ),
+				'svc_features_eyebrow' => $text( __( 'Single service page, included: small title', 'devsign-core' ), 'What’s Included' ),
+				'svc_features_icon' => $pick( __( 'Single service page, included: small title icon', 'devsign-core' ), 'gear' ),
+				'svc_changes_eyebrow' => $text( __( 'Single service page, before and after: small title', 'devsign-core' ), 'The Difference' ),
+				'svc_changes_icon'  => $pick( __( 'Single service page, before and after: small title icon', 'devsign-core' ), 'rocket' ),
+				'svc_before'        => $text( __( 'Single service page: title of the first column', 'devsign-core' ), 'Before' ),
+				'svc_after'         => $text( __( 'Single service page: title of the second column', 'devsign-core' ), 'What we work towards' ),
+				'svc_receive_eyebrow' => $text( __( 'Single service page, results: small title', 'devsign-core' ), 'What You Get' ),
+				'svc_receive_icon'  => $pick( __( 'Single service page, results: small title icon', 'devsign-core' ), 'circle-check' ),
+				'svc_receive_heading' => $text( __( 'Single service page, results: heading', 'devsign-core' ), 'In Your Hands *at the End*' ),
+				'svc_tech_title'    => $text( __( 'Single service page: technologies title', 'devsign-core' ), 'Technologies we use for this' ),
+				'svc_faq_heading'   => $text( __( 'Single service page: questions heading', 'devsign-core' ), 'Good *to Know*' ),
+				'svc_faq_text'      => $area( __( 'Single service page: questions text', 'devsign-core' ), 'Short answers about this service, before we talk in person.' ),
+				'services_label2'   => $text( __( 'Services: button label', 'devsign-core' ), 'Explore More' ),
+				'process_eyebrow'   => $text( __( 'Process: small title', 'devsign-core' ), 'Our Working Process' ),
+				'process_icon' => $pick( __( 'Process: small title icon', 'devsign-core' ), 'gear' ),
+				'process_heading'   => $text( __( 'Process: heading', 'devsign-core' ), 'From Idea to *Impact*' ),
+				'process_text'      => $area( __( 'Process: text', 'devsign-core' ), "We follow a simple, clear process to turn your ideas into powerful digital solutions. Here's how we work." ),
+				'process_image'     => $image( __( 'Process: custom image', 'devsign-core' ), __( 'Optional. Replaces the automatic animated diagram.', 'devsign-core' ) ),
+				'faq_eyebrow'       => $text( __( 'FAQ: small title', 'devsign-core' ), 'Got Questions? We’ve Got Answers.' ),
+				'faq_icon' => $pick( __( 'FAQ: small title icon', 'devsign-core' ), 'circle-question' ),
+				'faq_heading'       => $text( __( 'FAQ: heading', 'devsign-core' ), 'Frequently Asked *Questions*' ),
+				'faq_text'          => $area( __( 'FAQ: text', 'devsign-core' ), 'Find answers to common questions about our services, development process, pricing, and working with Devsign Technologies.' ),
+				'faq_note'          => $text( __( 'FAQ: note above button', 'devsign-core' ), 'Still have questions?' ),
+				'faq_label'         => $text( __( 'FAQ: button label', 'devsign-core' ), 'Email Us Directly' ),
+				'careers_heading'   => $text( __( 'Careers: heading', 'devsign-core' ), 'Careers' ),
+				'careers_text'      => $area( __( 'Careers: text', 'devsign-core' ), 'See the current openings at Devsign Technologies.' ),
+				'careers_empty'     => $area( __( 'Careers: text without openings', 'devsign-core' ), 'There are no open positions at the moment. Please check back later.' ),
+			),
+		),
+		'contact'  => array(
+			'label'  => __( 'Contact', 'devsign-core' ),
+			'fields' => array(
+				'email'            => array( 'type' => 'email', 'label' => __( 'Email', 'devsign-core' ), 'default' => 'hello@devsigntechnologies.com', 'help' => __( 'Used in the footer and by "Email Us Directly".', 'devsign-core' ) ),
+				'phone'            => $text( __( 'Phone', 'devsign-core' ), '+977 9802910012', __( 'Used in the footer and by the floating call and WhatsApp buttons.', 'devsign-core' ) ),
+				'contact_badge'    => $text( __( 'Page badge', 'devsign-core' ), 'Get In Touch' ),
+				'contact_icon' => $pick( __( 'Page badge icon', 'devsign-core' ), 'envelope' ),
+				'contact_heading'  => $text( __( 'Page heading', 'devsign-core' ), "Let's Start a" ),
+				'contact_mark'     => $text( __( 'Page heading (gradient part)', 'devsign-core' ), 'Conversation' ),
+				'contact_text'     => $area( __( 'Page introduction', 'devsign-core' ), 'Have questions about our courses, need career advice, or want to explore partnership opportunities? Our team is ready to help you take the next step.' ),
+				'contact_cards'    => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Contact cards', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'envelope', 'color' => 'green', 'title' => 'Email Us', 'text' => 'Our friendly team is here to help.', 'value' => 'devsign.technologies@gmail.com', 'url' => 'mailto:devsign.technologies@gmail.com', 'social' => 0 ),
+						array( 'icon' => 'phone', 'color' => 'blue', 'title' => 'Call Us', 'text' => 'Sun-Fri from 9am to 6pm.', 'value' => '+977 9802910012', 'url' => 'tel:+9779802910012', 'social' => 0 ),
+						array( 'icon' => 'location-dot', 'color' => 'green', 'title' => 'Visit Us', 'text' => 'Come say hello at our office.', 'value' => 'Dursanchar road, Chaubiskoti, Chitwan, Nepal', 'url' => '', 'social' => 0 ),
+						array( 'icon' => 'globe', 'color' => 'blue', 'title' => 'Social Media', 'text' => 'Connect with us online.', 'value' => '', 'url' => '', 'social' => 1 ),
+					),
+					'fields'  => array(
+						'icon'   => $icon(),
+						'color'  => array( 'type' => 'select', 'label' => __( 'Colour', 'devsign-core' ), 'options' => array( 'green' => __( 'Green', 'devsign-core' ), 'blue' => __( 'Blue', 'devsign-core' ) ) ),
+						'title'  => $text( __( 'Title', 'devsign-core' ) ),
+						'text'   => $text( __( 'Text', 'devsign-core' ) ),
+						'value'  => $text( __( 'Value', 'devsign-core' ) ),
+						'url'    => $url( __( 'Link', 'devsign-core' ), '', __( 'mailto:, tel: or a map URL.', 'devsign-core' ) ),
+						'social' => array( 'type' => 'toggle', 'label' => __( 'Show social icons', 'devsign-core' ) ),
+					),
+				),
+				'contact_social'   => $social(
+					__( 'Social icons (contact card)', 'devsign-core' ),
+					array(
+						array( 'icon' => 'brand-square-facebook', 'label' => 'Facebook', 'url' => 'https://www.facebook.com/devsigntechnologies/' ),
+						array( 'icon' => 'brand-whatsapp', 'label' => 'WhatsApp', 'url' => 'https://wa.me/9779802910012' ),
+						array( 'icon' => 'brand-tiktok', 'label' => 'TikTok', 'url' => '' ),
+						array( 'icon' => 'brand-instagram', 'label' => 'Instagram', 'url' => 'https://www.instagram.com/devsigntechnologies/' ),
+					)
+				),
+				'form_heading'     => $text( __( 'Form: heading', 'devsign-core' ), 'Send us a *Message*' ),
+				'form_text'        => $area( __( 'Form: text', 'devsign-core' ), 'Fill out the form and our team will get back to you within 24 hours. We look forward to hearing from you!' ),
+				'form_points'      => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Form: highlights', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'circle-check', 'title' => 'Expert Support', 'text' => 'Get help from industry professionals.' ),
+						array( 'icon' => 'circle-check', 'title' => 'Quick Response', 'text' => 'We reply to all inquiries promptly.' ),
+					),
+					'fields'  => array( 'icon' => $icon(), 'title' => $text( __( 'Title', 'devsign-core' ) ), 'text' => $text( __( 'Text', 'devsign-core' ) ) ),
+				),
+				'form_subjects'    => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Form: subjects', 'devsign-core' ),
+					'default' => array( array( 'text' => 'General Inquiry' ), array( 'text' => 'Course Information' ), array( 'text' => 'Technical Support' ), array( 'text' => 'Partnership Opportunity' ) ),
+					'fields'  => array( 'text' => $text( __( 'Subject', 'devsign-core' ) ) ),
+				),
+				'form_button'      => $text( __( 'Form: button label', 'devsign-core' ), 'Send' ),
+				'form_success'     => $text( __( 'Form: success message', 'devsign-core' ), 'Thank you! Your message has been sent.' ),
+				'form_recipient'   => array( 'type' => 'email', 'label' => __( 'Form: send notifications to', 'devsign-core' ), 'default' => '', 'help' => __( 'Leave empty to use the administrator email. Every message is also stored under Messages.', 'devsign-core' ) ),
+			),
+		),
+		'footer'   => array(
+			'label'  => __( 'Footer', 'devsign-core' ),
+			'menus'  => true,
+			'fields' => array(
+				'footer_logo'       => $image( __( 'Logo', 'devsign-core' ), __( 'A white or light logo works best on the dark background.', 'devsign-core' ) ),
+				'footer_logo_width' => array( 'type' => 'number', 'label' => __( 'Logo width (px)', 'devsign-core' ), 'default' => 210 ),
+				'footer_text'       => $area( __( 'About text', 'devsign-core' ), 'Devsign Technologies is a complete software and digital solutions company helping businesses transform ideas into meaningful digital products.', $html_help ),
+				'footer_contacts'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Contact lines', 'devsign-core' ),
+					'help'    => __( 'Email and phone lines follow the Contact tab automatically.', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'envelope', 'source' => 'email', 'text' => '', 'url' => '' ),
+						array( 'icon' => 'phone', 'source' => 'phone', 'text' => '', 'url' => '' ),
+						array( 'icon' => 'location-dot', 'source' => 'custom', 'text' => 'Dursanchar road, Chaubiskoti, Chitwan', 'url' => 'https://www.google.com/maps/search/?api=1&query=Devsign+Academy+IT+Training+Center+Bharatpur' ),
+					),
+					'fields'  => array(
+						'icon'   => $icon(),
+						'source' => array(
+							'type'    => 'select',
+							'label'   => __( 'Shows', 'devsign-core' ),
+							'options' => array(
+								'custom' => __( 'Own text', 'devsign-core' ),
+								'email'  => __( 'Site email', 'devsign-core' ),
+								'phone'  => __( 'Site phone', 'devsign-core' ),
+							),
+						),
+						'text'   => $text( __( 'Own text', 'devsign-core' ) ),
+						'url'    => $url( __( 'Link (optional)', 'devsign-core' ) ),
+					),
+				),
+				'footer_social'     => array( 'help' => __( 'Icons without a link are hidden.', 'devsign-core' ) ) + $social(
+					__( 'Social icons', 'devsign-core' ),
+					array(
+						array( 'icon' => 'brand-facebook-f', 'label' => 'Facebook', 'url' => 'https://www.facebook.com/devsigntechnologies/' ),
+						array( 'icon' => 'brand-instagram', 'label' => 'Instagram', 'url' => 'https://www.instagram.com/devsigntechnologies/' ),
+						array( 'icon' => 'brand-linkedin', 'label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/devsign-technologies/' ),
+						array( 'icon' => 'brand-x-twitter', 'label' => 'X', 'url' => '' ),
+					)
+				),
+				'footer_map_show'   => $toggle( __( 'Show map', 'devsign-core' ) ),
+				'footer_map_title'  => $text( __( 'Map heading', 'devsign-core' ), 'Our Location' ),
+				'footer_map'        => array(
+					'type'    => 'map',
+					'label'   => __( 'Map location', 'devsign-core' ),
+					'default' => 'Devsign Academy IT Training Center, Bharatpur',
+					'help'    => __( 'Type the place name or address as you would search it in Google Maps, or paste the code from Google Maps → Share → Embed a map.', 'devsign-core' ),
+				),
+				'footer_map_gray'   => $toggle( __( 'Grey map (colour on hover)', 'devsign-core' ) ),
+				'footer_copyright'  => $text( __( 'Copyright', 'devsign-core' ), '© {year} Devsign Technologies. All rights reserved.', __( '{year} becomes the current year.', 'devsign-core' ) ),
+				'footer_bg'         => $color( __( 'Background', 'devsign-core' ), '#1f2937' ),
+				'footer_glow'       => $color( __( 'Gradient colour', 'devsign-core' ), '#10b981' ),
+				'float_buttons'     => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Floating buttons', 'devsign-core' ),
+					'help'    => __( 'Shown at the bottom right of every page. Call and WhatsApp use the phone number from the Contact tab.', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'phone', 'source' => 'phone', 'label' => 'Call us', 'url' => '', 'color' => '#2b7fff' ),
+						array( 'icon' => 'brand-whatsapp', 'source' => 'whatsapp', 'label' => 'Chat on WhatsApp', 'url' => '', 'color' => '#25d366' ),
+					),
+					'fields'  => array(
+						'icon'   => $icon(),
+						'source' => array(
+							'type'    => 'select',
+							'label'   => __( 'Action', 'devsign-core' ),
+							'options' => array(
+								'custom'   => __( 'Own link', 'devsign-core' ),
+								'phone'    => __( 'Call', 'devsign-core' ),
+								'whatsapp' => __( 'WhatsApp', 'devsign-core' ),
+								'email'    => __( 'Email', 'devsign-core' ),
+							),
+						),
+						'label'  => $text( __( 'Name', 'devsign-core' ) ),
+						'url'    => $url( __( 'Own link', 'devsign-core' ) ),
+						'color'  => $color( __( 'Colour', 'devsign-core' ), '#2b7fff' ),
+					),
+				),
+				'float_top'         => $toggle( __( 'Show "back to top" button', 'devsign-core' ) ),
+			),
+		),
+	);
+	return $schema;
+}
+
+/**
+ * All settings fields as a flat list.
+ *
+ * @return array<string,array>
+ */
+function devsign_settings_fields() {
+	static $flat = null;
+	if ( null === $flat ) {
+		$flat = array();
+		foreach ( devsign_settings_schema() as $tab ) {
+			$flat += $tab['fields'];
+		}
+	}
+	return $flat;
+}
