@@ -27,6 +27,8 @@ add_action(
 			$description = devsign_option( 'services_text' );
 		} elseif ( is_post_type_archive( 'ds_job' ) ) {
 			$description = devsign_option( 'careers_text' );
+		} elseif ( is_home() && ! is_front_page() ) {
+			$description = devsign_option( 'blog_text' );
 		}
 		$description = devsign_plain( $description );
 		if ( $description ) {

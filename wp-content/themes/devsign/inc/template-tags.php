@@ -389,3 +389,60 @@ function devsign_pagination() {
 		)
 	);
 }
+
+/**
+ * Blog topics with at least one article, without the WordPress default "Uncategorized".
+ *
+ * @return WP_Term[]
+ */
+function devsign_topic_list() {
+	return array_filter(
+		get_categories(),
+		static function ( $term ) {
+			return 'uncategorized' !== $term->slug;
+		}
+	);
+}
+
+/**
+ * First topic of the current article.
+ *
+ * @return WP_Term|null
+ */
+function devsign_post_topic() {
+	foreach ( (array) get_the_category() as $term ) {
+		if ( 'uncategorized' !== $term->slug ) {
+			return $term;
+		}
+	}
+	return null;
+}
+
+/**
+ * Minutes needed to read the current article, at about 200 words a minute.
+ *
+ * @return int
+ */
+function devsign_reading_time() {
+	return max( 1, (int) round( count( preg_split( '/\s+/u', trim( wp_strip_all_tags( get_the_content() ) ) ) ) / 200 ) );
+}
+
+/**
+ * Links to the blog topics, with the number of articles in each.
+ */
+function devsign_topics() {
+	$topics = devsign_topic_list();
+	if ( ! $topics ) {
+		return;
+	}
+	$blog  = get_option( 'page_for_posts' ) ? get_permalink( get_option( 'page_for_posts' ) ) : home_url( '/' );
+	$links = array( array( __( 'All articles', 'devsign' ), $blog, wp_count_posts()->publish, is_home() ) );
+	foreach ( $topics as $term ) {
+		$links[] = array( $term->name, get_category_link( $term ), $term->count, is_category( $term->term_id ) );
+	}
+	echo '<nav class="topics" aria-labelledby="topics-title"><h2 class="topics__title" id="topics-title">' . esc_html__( 'What would you like to read about?', 'devsign' ) . '</h2><ul class="topics__list">';
+	foreach ( $links as $link ) {
+		printf( '<li><a class="topic" href="%s"%s>%s <span class="topic__count">%d</span></a></li>', esc_url( $link[1] ), $link[3] ? ' aria-current="page"' : '', esc_html( $link[0] ), (int) $link[2] );
+	}
+	echo '</ul></nav>';
+}
