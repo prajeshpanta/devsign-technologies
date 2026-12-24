@@ -4,6 +4,10 @@
 !/.gitattributes
 !/.editorconfig
 !/README.md
+!/CHANGELOG.md
+!/.github/
+!/bin/
+!/docs/
 !/wp-content/
 
 /wp-content/*
@@ -15,6 +19,7 @@
 !/wp-content/themes/devsign/
 
 # Never commit
+/build/
 *.log
 *.sql
 *.zip
