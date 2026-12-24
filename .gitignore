@@ -1,0 +1,28 @@
+# Ignore everything, then allow only our own code
+/*
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/README.md
+!/wp-content/
+
+/wp-content/*
+!/wp-content/plugins/
+/wp-content/plugins/*
+!/wp-content/plugins/devsign-core/
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/devsign/
+
+# Never commit
+*.log
+*.sql
+*.zip
+.env
+.env.*
+.DS_Store
+Thumbs.db
+node_modules/
+vendor/
+.vscode/
+.idea/
