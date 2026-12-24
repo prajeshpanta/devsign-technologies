@@ -1,0 +1,4 @@
+@font-face{font-family:Urbanist;src:url(../fonts/urbanist-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+body{font:500 18px/1.65 Urbanist,system-ui,sans-serif;color:#262525}
+h1,h2,h3,h4,h5,h6{color:#002a37;font-weight:700;line-height:1.4}
+a{color:#2d6c96}

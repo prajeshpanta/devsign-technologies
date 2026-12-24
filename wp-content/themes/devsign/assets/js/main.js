@@ -1,0 +1,557 @@
+( function () {
+	'use strict';
+	const reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	/* The logo screen leaves when the page and its fonts are ready: after a short moment at least, and never later than 2.5 seconds */
+	const loader = document.querySelector( '.loader' );
+	if ( loader ) {
+		const wait = function ( ms ) { return new Promise( function ( resolve ) { window.setTimeout( resolve, ms ); } ); };
+		// Two frames later the logo is on the screen for certain, also when the browser starts slowly.
+		const painted = new Promise( function ( resolve ) { window.requestAnimationFrame( function () { window.requestAnimationFrame( resolve ); } ); } ).then( function () {
+			const paint = performance.getEntriesByName( 'first-contentful-paint' )[ 0 ];
+			return wait( Math.max( 0, 800 - ( paint ? performance.now() - paint.startTime : 0 ) ) );
+		} );
+		Promise.race( [ Promise.all( [ document.fonts ? document.fonts.ready : 0, painted ] ), wait( 2500 ) ] ).then( function () {
+			loader.classList.add( 'is-done' );
+			window.setTimeout( function () { loader.remove(); }, 450 );
+		} );
+	}
+
+	/* On phones the admin bar scrolls away; the header then moves up */
+	const header = document.querySelector( '.site-header--sticky' );
+	if ( header ) {
+		const onScroll = function () { header.classList.toggle( 'is-scrolled', window.scrollY > 20 ); };
+		window.addEventListener( 'scroll', onScroll, { passive: true } );
+		onScroll();
+	}
+
+	/* Mobile navigation */
+	const toggle = document.querySelector( '.nav-toggle' );
+	const nav = document.getElementById( 'site-nav' );
+	if ( toggle && nav ) {
+		const setOpen = function ( open ) {
+			nav.classList.toggle( 'is-open', open );
+			toggle.setAttribute( 'aria-expanded', String( open ) );
+			document.documentElement.classList.toggle( 'nav-open', open );
+		};
+		const isOpen = function () { return nav.classList.contains( 'is-open' ); };
+		toggle.addEventListener( 'click', function () { setOpen( ! isOpen() ); } );
+		nav.addEventListener( 'click', function ( e ) { if ( e.target.closest( 'a' ) ) { setOpen( false ); } } );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( 'Escape' === e.key && isOpen() ) { setOpen( false ); toggle.focus(); }
+		} );
+		nav.addEventListener( 'focusout', function ( e ) {
+			if ( isOpen() && e.relatedTarget && ! nav.contains( e.relatedTarget ) && e.relatedTarget !== toggle ) { setOpen( false ); }
+		} );
+		window.matchMedia( '(min-width: 992px)' ).addEventListener( 'change', function () { setOpen( false ); } );
+	}
+
+	/* Back to top */
+	const toTop = document.querySelector( '[data-to-top]' );
+	if ( toTop ) {
+		const update = function () { toTop.classList.toggle( 'is-visible', window.scrollY > 400 ); };
+		window.addEventListener( 'scroll', update, { passive: true } );
+		toTop.addEventListener( 'click', function () { window.scrollTo( { top: 0, behavior: reduced ? 'auto' : 'smooth' } ); } );
+		update();
+	}
+
+	/**
+	 * Everything that belongs to the content of one page. Runs again after each page change.
+	 *
+	 * @param {AbortSignal} signal Aborted when the visitor leaves the page.
+	 */
+	const startPage = function ( signal ) {
+		/* Animated heading. The static heading stays available to assistive technology. */
+		const title = document.querySelector( '[data-typed]' );
+		if ( title && ! reduced ) {
+			let words = [];
+			try { words = JSON.parse( title.dataset.typed ) || []; } catch ( e ) { words = []; }
+			if ( words.length ) {
+				const target = title.querySelector( '[data-typed-word]' );
+				title.querySelector( '.hero__typed' ).hidden = false;
+				title.classList.add( 'is-typing' );
+				let word = 0, length = 0, deleting = false;
+				const tick = function () {
+					if ( signal.aborted ) { return; }
+					const chars = Array.from( words[ word ] );
+					length += deleting ? -1 : 1;
+					target.textContent = chars.slice( 0, length ).join( '' );
+					let delay = deleting ? 30 : 55;
+					if ( ! deleting && length >= chars.length ) {
+						if ( 1 === words.length ) { return; }
+						deleting = true;
+						delay = 1500;
+					} else if ( deleting && length <= 0 ) {
+						deleting = false;
+						word = ( word + 1 ) % words.length;
+						delay = 300;
+					}
+					window.setTimeout( tick, delay );
+				};
+				window.setTimeout( tick, 500 );
+			}
+		}
+
+		/* Hero example: tabs play one after another in an endless loop. It waits only while the pointer or keyboard focus is on the card. */
+		const flow = document.querySelector( '[data-flow]' );
+		if ( flow ) {
+			const tabs = Array.from( flow.querySelectorAll( '[role="tab"]' ) );
+			const panels = Array.from( flow.querySelectorAll( '.flow__panel' ) );
+			const loops = ! reduced && panels.length > 1;
+			let current = 0, timer = 0, due = 0, hovered = false, focused = false;
+			const schedule = function () {
+				window.clearTimeout( timer );
+				if ( ! loops || hovered || focused || signal.aborted ) { return; }
+				timer = window.setTimeout( function () { show( ( current + 1 ) % panels.length ); }, Math.max( 1200, due - Date.now() ) );
+			};
+			const show = function ( index ) {
+				current = index;
+				tabs.forEach( function ( tab, i ) {
+					tab.setAttribute( 'aria-selected', String( i === index ) );
+					tab.tabIndex = i === index ? 0 : -1;
+				} );
+				panels.forEach( function ( panel, i ) { panel.classList.toggle( 'is-active', i === index ); } );
+				// Every step and the result appear first, then a pause to read them.
+				due = Date.now() + 4200 + panels[ index ].querySelectorAll( '.flow__step' ).length * 750;
+				schedule();
+			};
+			tabs.forEach( function ( tab, i ) {
+				tab.addEventListener( 'click', function () { show( i ); } );
+				tab.addEventListener( 'keydown', function ( e ) {
+					const last = tabs.length - 1;
+					const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i ? i - 1 : last, Home: 0, End: last }[ e.key ];
+					if ( undefined === next ) { return; }
+					e.preventDefault();
+					show( next );
+					tabs[ next ].focus();
+				} );
+			} );
+			flow.addEventListener( 'pointerenter', function ( e ) { hovered = 'mouse' === e.pointerType; schedule(); } );
+			flow.addEventListener( 'pointerleave', function () { hovered = false; schedule(); } );
+			// Only keyboard focus waits: a clicked tab keeps focus after the mouse has left.
+			flow.addEventListener( 'focusin', function ( e ) { focused = e.target.matches( ':focus-visible' ); schedule(); } );
+			flow.addEventListener( 'focusout', function () { focused = false; schedule(); } );
+			if ( loops && 'IntersectionObserver' in window ) {
+				const seen = new IntersectionObserver( function ( entries ) {
+					if ( ! entries[ 0 ].isIntersecting ) { return; }
+					seen.disconnect();
+					flow.classList.add( 'is-live' );
+					show( current );
+				}, { threshold: 0.25 } );
+				seen.observe( flow );
+			}
+		}
+
+		/* Counters */
+		const counters = document.querySelectorAll( '[data-count]' );
+		if ( counters.length && ! reduced && 'IntersectionObserver' in window ) {
+			const observer = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) { return; }
+					observer.unobserve( entry.target );
+					const el = entry.target;
+					const end = parseFloat( el.dataset.count );
+					if ( ! isFinite( end ) ) { return; }
+					const decimals = ( el.dataset.count.split( '.' )[ 1 ] || '' ).length;
+					let start = null;
+					const step = function ( now ) {
+						start = start || now;
+						const p = Math.min( 1, ( now - start ) / 1000 );
+						el.textContent = ( end * p ).toFixed( decimals );
+						if ( p < 1 ) { window.requestAnimationFrame( step ); }
+					};
+					window.requestAnimationFrame( step );
+				} );
+			}, { threshold: 0.4 } );
+			counters.forEach( function ( el ) { observer.observe( el ); } );
+		}
+
+		/* Blocks rise into place. Neighbours follow one another. */
+		const blocks = document.querySelectorAll( '[data-reveal]' );
+		if ( blocks.length && ! reduced ) {
+			if ( 'IntersectionObserver' in window ) {
+				const arrive = new IntersectionObserver( function ( entries ) {
+					let n = 0;
+					entries.forEach( function ( entry ) {
+						if ( ! entry.isIntersecting ) { return; }
+						arrive.unobserve( entry.target );
+						entry.target.style.setProperty( '--d', Math.min( n++, 4 ) * 0.08 + 's' );
+						entry.target.classList.add( 'is-arriving', 'is-in' );
+					} );
+				}, { rootMargin: '0px 0px -8% 0px' } );
+				blocks.forEach( function ( el ) { arrive.observe( el ); } );
+			} else {
+				blocks.forEach( function ( el ) { el.classList.add( 'is-in' ); } );
+			}
+		}
+
+		/* Phones have no pointer: the solution card in the middle of the screen is highlighted instead */
+		const solutions = document.querySelectorAll( '.sol-card' );
+		if ( solutions.length && 'IntersectionObserver' in window && window.matchMedia( '(hover: none) and (max-width: 767px)' ).matches ) {
+			const middle = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) { return; }
+					solutions.forEach( function ( card ) { card.classList.toggle( 'is-active', card === entry.target ); } );
+				} );
+			}, { rootMargin: '-45% 0px -54% 0px' } );
+			solutions.forEach( function ( card ) { middle.observe( card ); } );
+		}
+
+		/* The About introduction fills in word by word while scrolling */
+		const statement = document.querySelector( '[data-fill]' );
+		if ( ! reduced && statement ) {
+			const words = [];
+			const walker = document.createTreeWalker( statement, NodeFilter.SHOW_TEXT );
+			const texts = [];
+			while ( walker.nextNode() ) { texts.push( walker.currentNode ); }
+			texts.forEach( function ( node ) {
+				const parts = document.createDocumentFragment();
+				node.textContent.split( /(\s+)/ ).forEach( function ( part ) {
+					if ( ! part.trim() ) { parts.append( part ); return; }
+					const span = document.createElement( 'span' );
+					span.className = 'fill-word';
+					span.textContent = part;
+					words.push( span );
+					parts.append( span );
+				} );
+				node.replaceWith( parts );
+			} );
+			statement.querySelectorAll( 'em' ).forEach( function ( em ) {
+				const total = em.textContent.length;
+				let done = 0;
+				em.querySelectorAll( '.fill-word' ).forEach( function ( word ) {
+					word.style.setProperty( '--from', ( 100 * done / total ).toFixed( 1 ) + '%' );
+					done += word.textContent.length + 1;
+					word.style.setProperty( '--to', Math.min( 100, 100 * done / total ).toFixed( 1 ) + '%' );
+				} );
+			} );
+			const clamp = function ( n ) { return Math.max( 0, Math.min( 1, n ) ); };
+			let queued = false;
+			const draw = function () {
+				queued = false;
+				const view = window.innerHeight;
+				const box = statement.getBoundingClientRect();
+				// From the headline entering the lower part of the screen until its end reaches the middle.
+				const progress = clamp( ( view * 0.88 - box.top ) / ( box.height + view * 0.3 ) );
+				words.forEach( function ( word, i ) { word.style.setProperty( '--o', ( 0.16 + 0.84 * clamp( progress * ( words.length + 4 ) - i ) ).toFixed( 2 ) ); } );
+			};
+			const queue = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( draw ); } };
+			window.addEventListener( 'scroll', queue, { passive: true, signal: signal } );
+			window.addEventListener( 'resize', queue, { signal: signal } );
+			draw();
+		}
+
+		/* The photo mark assembles when seen, then its layers lean gently towards the mouse */
+		const stage = document.querySelector( '[data-stage]' );
+		if ( stage && ! reduced ) {
+			if ( 'IntersectionObserver' in window ) {
+				const seen = new IntersectionObserver( function ( entries ) {
+					if ( entries[ 0 ].isIntersecting ) { seen.disconnect(); stage.classList.add( 'is-in' ); }
+				}, { threshold: 0.3 } );
+				seen.observe( stage );
+			} else {
+				stage.classList.add( 'is-in' );
+			}
+			stage.addEventListener( 'pointermove', function ( e ) {
+				if ( 'mouse' !== e.pointerType ) { return; }
+				const box = stage.getBoundingClientRect();
+				stage.style.setProperty( '--mx', ( ( e.clientX - box.left ) / box.width * 2 - 1 ).toFixed( 2 ) );
+				stage.style.setProperty( '--my', ( ( e.clientY - box.top ) / box.height * 2 - 1 ).toFixed( 2 ) );
+			}, { passive: true } );
+			stage.addEventListener( 'pointerleave', function () { stage.style.setProperty( '--mx', 0 ); stage.style.setProperty( '--my', 0 ); } );
+		}
+
+		/* Hero: a soft light follows the mouse */
+		const glow = document.querySelector( '[data-glow]' );
+		if ( glow && ! reduced && window.matchMedia( '(hover: hover)' ).matches ) {
+			glow.addEventListener( 'pointermove', function ( e ) {
+				const box = glow.getBoundingClientRect();
+				glow.style.setProperty( '--x', e.clientX - box.left + 'px' );
+				glow.style.setProperty( '--y', e.clientY - box.top + 'px' );
+			}, { passive: true } );
+		}
+
+		/* Contact form */
+		const form = document.querySelector( '.contact-form' );
+		if ( form && window.fetch ) {
+			const status = form.querySelector( '.contact-form__status' );
+			const button = form.querySelector( '.contact-form__submit' );
+			const report = function ( text, ok ) {
+				status.className = 'contact-form__status ' + ( ok ? 'is-success' : 'is-error' );
+				status.textContent = text;
+				status.focus();
+			};
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				button.disabled = true;
+				fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), credentials: 'omit' } )
+					.then( function ( res ) {
+						return res.json().then( function ( data ) {
+							report( data.message || form.dataset.error, res.ok );
+							if ( res.ok ) { form.reset(); }
+						} );
+					} )
+					.catch( function () { report( form.dataset.error, false ); } )
+					.finally( function () { button.disabled = false; } );
+			} );
+		}
+	};
+
+	let page = new AbortController();
+	startPage( page.signal );
+
+	/*
+	 * Page changes without a reload: the new page is fetched and only its content is replaced.
+	 * Header, footer, map and floating buttons stay. Anything unusual falls back to a normal page load.
+	 */
+	const main = document.getElementById( 'content' );
+	const footer = document.querySelector( '.site-footer' );
+	if ( ! main || ! footer || ! window.fetch || ! window.DOMParser || window.self !== window.top ) { return; }
+
+	const root = document.documentElement;
+	const LIFETIME = document.body.classList.contains( 'logged-in' ) ? 60000 : 300000;
+	const cache = new Map();
+	const positions = new Map();
+	const strip = function ( url ) { return url.href.split( '#' )[ 0 ]; };
+	let shown = strip( window.location );
+	let key = ( window.history.state && window.history.state.key ) || Date.now();
+	let visit = 0;
+
+	const progress = document.createElement( 'div' );
+	progress.className = 'page-progress';
+	const mark = document.createElement( 'div' );
+	mark.className = 'page-mark';
+	mark.setAttribute( 'aria-hidden', 'true' );
+	mark.innerHTML = '<svg viewBox="0 0 201 178"><path fill="#50d16c" d="M14 0H141.500L201 93.500 134.500 178Z"/><path fill="#46a9ec" d="M67 80 134.500 178H0Z"/></svg>';
+	const announcer = document.createElement( 'p' );
+	announcer.className = 'screen-reader-text';
+	announcer.setAttribute( 'role', 'status' );
+	document.body.append( progress, mark, announcer );
+
+	const get = function ( url ) {
+		const known = cache.get( url );
+		if ( known && Date.now() - known.time < LIFETIME ) { return known.page; }
+		const request = fetch( url, { credentials: 'same-origin', headers: { Accept: 'text/html' } } ).then( function ( res ) {
+			if ( res.status >= 500 || ! ( res.headers.get( 'content-type' ) || '' ).includes( 'text/html' ) || new URL( res.url ).origin !== window.location.origin ) {
+				throw new Error( 'not a page' );
+			}
+			return res.text().then( function ( html ) { return { html: html, url: strip( new URL( res.url ) ) }; } );
+		} );
+		cache.set( url, { page: request, time: Date.now() } );
+		request.catch( function () { cache.delete( url ); } );
+		return request;
+	};
+
+	/* The address of a link that can be opened without a reload, otherwise null. */
+	const internal = function ( link ) {
+		if ( ! link || ! link.href || link.closest( '#wpadminbar' ) || link.hasAttribute( 'download' ) || ( link.target && '_self' !== link.target ) ) { return null; }
+		const url = new URL( link.href );
+		if ( url.origin !== window.location.origin || /^\/wp-|\/feed\/?$|\.[a-z0-9]{2,5}$/i.test( url.pathname ) || /(preview|nonce|replytocom)/i.test( url.search ) ) { return null; }
+		return url;
+	};
+
+	const file = function ( el ) { return el.getAttribute( 'src' ) || el.getAttribute( 'href' ); };
+	const files = function ( doc, what ) { return Array.from( doc.querySelectorAll( what ) ); };
+
+	/* True when the new page needs another script, or the site has been updated since this page was opened. */
+	const needsReload = function ( next ) {
+		const scripts = files( document, 'script[src]' ).map( file );
+		return ! next.getElementById( 'content' ) || ! next.querySelector( '.site-footer' ) || next.querySelector( '#content script:not([type="application/ld+json"])' ) ||
+			files( next, 'script[src]' ).some( function ( el ) { return ! scripts.includes( file( el ) ); } ) ||
+			files( next, 'link[rel="stylesheet"][id]' ).some( function ( el ) {
+				const old = document.getElementById( el.id );
+				return old && file( old ) !== file( el );
+			} );
+	};
+
+	/* Some pages have a stylesheet of their own (WordPress blocks). It is loaded before the page is shown. */
+	const loadStyles = function ( next ) {
+		const present = files( document, 'link[rel="stylesheet"]' ).map( file );
+		const own = document.getElementById( 'devsign-css' );
+		return Promise.all( files( next, 'link[rel="stylesheet"]' ).filter( function ( el ) { return ! present.includes( file( el ) ); } ).map( function ( el ) {
+			return new Promise( function ( resolve ) {
+				el.onload = el.onerror = resolve;
+				if ( own ) { own.before( el ); } else { document.head.append( el ); }
+			} );
+		} ) );
+	};
+
+	const replace = function ( next ) {
+		page.abort();
+		page = new AbortController();
+
+		const meta = 'link[rel="canonical"], link[rel="shortlink"], meta[name="description"], meta[name="robots"], meta[property], meta[name^="twitter:"], script[type="application/ld+json"]';
+		document.title = next.title;
+		document.head.querySelectorAll( meta ).forEach( function ( el ) { el.remove(); } );
+		document.head.append.apply( document.head, Array.from( next.head.querySelectorAll( meta ) ) );
+		next.querySelectorAll( 'style[id]' ).forEach( function ( style ) {
+			const old = document.getElementById( style.id );
+			if ( ! old ) { document.head.append( style ); } else if ( old.textContent !== style.textContent ) { old.textContent = style.textContent; }
+		} );
+
+		const support = document.body.classList.contains( 'customize-support' ) ? 'customize-support' : 'no-customize-support';
+		document.body.className = next.body.className;
+		document.body.classList.replace( 'no-customize-support', support );
+
+		// Menus stay in place; only the marking of the current page changes.
+		document.querySelectorAll( '[id^="menu-item-"]' ).forEach( function ( item ) {
+			const other = next.getElementById( item.id );
+			if ( ! other ) { return; }
+			item.className = other.className;
+			const link = item.querySelector( 'a' );
+			if ( other.querySelector( 'a[aria-current]' ) === other.querySelector( 'a' ) ) { link.setAttribute( 'aria-current', 'page' ); } else { link.removeAttribute( 'aria-current' ); }
+		} );
+
+		// "Edit page" in the admin bar follows the page.
+		const bar = document.getElementById( 'wp-admin-bar-root-default' );
+		const edit = document.getElementById( 'wp-admin-bar-edit' );
+		const nextEdit = next.getElementById( 'wp-admin-bar-edit' );
+		if ( edit && nextEdit ) { edit.replaceWith( nextEdit ); } else if ( edit ) { edit.remove(); } else if ( bar && nextEdit ) { bar.append( nextEdit ); }
+
+		while ( main.nextElementSibling && main.nextElementSibling !== footer ) { main.nextElementSibling.remove(); }
+		const nextMain = next.getElementById( 'content' );
+		const after = [];
+		for ( let el = nextMain.nextElementSibling; el && ! el.matches( '.site-footer' ); el = el.nextElementSibling ) { after.push( el ); }
+		main.className = nextMain.className;
+		main.replaceChildren.apply( main, Array.from( nextMain.childNodes ) );
+		footer.before.apply( footer, after );
+	};
+
+	const target = function ( hash ) {
+		try { return hash.length > 1 ? document.getElementById( decodeURIComponent( hash.slice( 1 ) ) ) : null; } catch ( e ) { return null; }
+	};
+
+	/* Smooth scrolling is meant for links within a page, not for arriving on one. */
+	const arriveAt = function ( hash, y ) {
+		const el = target( hash );
+		if ( undefined === y && el ) { el.scrollIntoView( { behavior: 'instant' } ); } else { window.scrollTo( { top: y || 0, behavior: 'instant' } ); }
+	};
+
+	/**
+	 * @param {URL}    url  Address.
+	 * @param {number} back Scroll position when returning through the browser history.
+	 */
+	const open = function ( url, back ) {
+		const mine = ++visit;
+		const returning = undefined !== back;
+		const slow = window.setTimeout( function () { progress.classList.add( 'is-loading' ); root.setAttribute( 'aria-busy', 'true' ); }, 120 );
+		const slower = window.setTimeout( function () { mark.classList.add( 'is-loading' ); }, 450 );
+		const done = function () {
+			window.clearTimeout( slow );
+			window.clearTimeout( slower );
+			if ( mine === visit ) { mark.classList.remove( 'is-loading' ); progress.classList.remove( 'is-loading' ); root.removeAttribute( 'aria-busy' ); }
+		};
+		const reload = function () { if ( returning ) { window.location.reload(); } else { window.location.assign( url.href ); } };
+		return get( strip( url ) ).then( function ( result ) {
+			if ( mine !== visit ) { return; }
+			const next = new DOMParser().parseFromString( result.html, 'text/html' );
+			if ( needsReload( next ) ) { reload(); return; }
+			return loadStyles( next ).then( function () { return change( next, result ); } );
+		} ).catch( function () { if ( mine === visit ) { reload(); } } ).finally( done );
+		function change( next, result ) {
+			const swap = function () {
+				if ( mine !== visit ) { return; }
+				if ( ! returning ) {
+					positions.set( key, window.scrollY );
+					key = Date.now();
+					window.history.pushState( { key: key }, '', result.url + url.hash );
+				}
+				shown = result.url;
+				replace( next );
+				arriveAt( url.hash, back );
+				startPage( page.signal );
+				main.focus( { preventScroll: true } );
+				announcer.textContent = document.title;
+				window.setTimeout( function () { if ( ! saving ) { ahead( document.querySelector( '.site-header a[rel="home"]' ) ); } }, 800 );
+				document.dispatchEvent( new CustomEvent( 'devsign:page', { detail: { url: result.url } } ) );
+			};
+			if ( document.startViewTransition && ! reduced && 'visible' === document.visibilityState ) {
+				const fade = document.startViewTransition( swap );
+				fade.ready.catch( function () {} );
+				fade.finished.catch( function () {} );
+				return fade.updateCallbackDone;
+			}
+			swap();
+		}
+	};
+
+	document.addEventListener( 'click', function ( e ) {
+		if ( e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) { return; }
+		const link = e.target.closest( 'a' );
+		const url = internal( link );
+		if ( ! url ) { return; }
+		if ( nav && nav.contains( link ) ) { nav.classList.add( 'is-leaving' ); }
+		if ( strip( url ) === shown ) {
+			// Already on this page: links to a section are handled by the browser, others go to the top.
+			if ( ! url.hash ) { e.preventDefault(); visit++; window.scrollTo( { top: 0, behavior: reduced ? 'auto' : 'smooth' } ); }
+			return;
+		}
+		e.preventDefault();
+		open( url );
+	} );
+	if ( nav ) {
+		// A dropdown that was clicked stays hidden until the mouse moves elsewhere or the menu is used again.
+		const back = function () { nav.classList.remove( 'is-leaving' ); };
+		document.addEventListener( 'pointermove', function ( e ) { if ( e.target !== root && ! nav.contains( e.target ) ) { back(); } }, { passive: true } );
+		nav.addEventListener( 'focusin', back );
+	}
+
+	// Searches and other plain GET forms.
+	document.addEventListener( 'submit', function ( e ) {
+		const box = e.target;
+		if ( e.defaultPrevented || 'get' !== box.method || box.closest( '#wpadminbar' ) ) { return; }
+		const url = new URL( box.action );
+		if ( url.origin !== window.location.origin || /^\/wp-/.test( url.pathname ) ) { return; }
+		e.preventDefault();
+		url.search = new URLSearchParams( new FormData( box ) ).toString();
+		open( url );
+	} );
+
+	/* Back and forward, including the scroll position */
+	window.history.replaceState( Object.assign( {}, window.history.state, { key: key } ), '' );
+	let lastY = window.scrollY;
+	window.addEventListener( 'scroll', function () { lastY = window.scrollY; }, { passive: true } );
+	window.addEventListener( 'popstate', function ( e ) {
+		const here = strip( window.location );
+		if ( ! e.state || ! e.state.key ) {
+			// A link to a section of this page was followed.
+			if ( here === shown ) { positions.set( key, lastY ); key = Date.now(); window.history.replaceState( { key: key }, '' ); return; }
+		} else {
+			positions.set( key, lastY );
+			key = e.state.key;
+		}
+		const y = positions.get( key );
+		if ( here === shown ) { visit++; arriveAt( window.location.hash, y ); return; }
+		open( new URL( window.location.href ), y || 0 );
+	} );
+	const manual = function () { window.history.scrollRestoration = 'manual'; };
+	if ( 'complete' === document.readyState ) { manual(); } else { window.addEventListener( 'load', manual ); }
+	window.addEventListener( 'pageshow', function ( e ) { if ( e.persisted ) { manual(); } } );
+	// After a real reload the browser restores the position itself.
+	window.addEventListener( 'pagehide', function () { window.history.scrollRestoration = 'auto'; } );
+
+	/* Pages are fetched ahead: as soon as a link is pointed at or touched, and the main menu when the browser is idle. */
+	const saving = navigator.connection && ( navigator.connection.saveData || /2g/.test( navigator.connection.effectiveType || '' ) );
+	const ahead = function ( link ) {
+		const url = internal( link );
+		return url && strip( url ) !== shown ? get( strip( url ) ).catch( function () {} ) : Promise.resolve();
+	};
+	if ( ! saving ) {
+		let resting = 0;
+		document.addEventListener( 'pointerover', function ( e ) {
+			window.clearTimeout( resting );
+			const link = 'mouse' === e.pointerType && e.target.closest( 'a' );
+			if ( link ) { resting = window.setTimeout( ahead, 50, link ); }
+		}, { passive: true } );
+		document.addEventListener( 'pointerdown', function ( e ) { ahead( e.target.closest( 'a' ) ); }, { passive: true } );
+		document.addEventListener( 'focusin', function ( e ) { if ( e.target.matches( 'a:focus-visible' ) ) { ahead( e.target ); } } );
+		window.addEventListener( 'load', function () {
+			window.setTimeout( function () {
+				// One after another, so that the server is never busy with several at once.
+				Array.from( document.querySelectorAll( '.site-nav__list > li > a, .site-header a[rel="home"]' ) ).reduce( function ( queue, link ) {
+					return queue.then( function () { return ahead( link ); } );
+				}, Promise.resolve() );
+			}, 1200 );
+		} );
+	}
+}() );
