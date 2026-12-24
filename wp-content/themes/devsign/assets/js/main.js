@@ -353,6 +353,19 @@
 	const file = function ( el ) { return el.getAttribute( 'src' ) || el.getAttribute( 'href' ); };
 	const files = function ( doc, what ) { return Array.from( doc.querySelectorAll( what ) ); };
 
+	/* Cloudflare hides email addresses and restores them with a script that only runs on a full page load. */
+	const showEmails = function ( next ) {
+		const read = function ( code ) {
+			const byte = function ( i ) { return parseInt( code.substr( i, 2 ), 16 ); };
+			let text = '';
+			for ( let i = 2; i < code.length; i += 2 ) { text += '%' + ( '0' + ( byte( i ) ^ byte( 0 ) ).toString( 16 ) ).slice( -2 ); }
+			return decodeURIComponent( text );
+		};
+		files( next, 'a[href*="/cdn-cgi/l/email-protection#"]' ).forEach( function ( el ) { el.setAttribute( 'href', 'mailto:' + read( el.getAttribute( 'href' ).split( '#' )[ 1 ] ) ); } );
+		files( next, '.__cf_email__[data-cfemail]' ).forEach( function ( el ) { el.replaceWith( read( el.dataset.cfemail ) ); } );
+		files( next, 'script[src*="/cdn-cgi/"]' ).forEach( function ( el ) { el.remove(); } );
+	};
+
 	/* True when the new page needs another script, or the site has been updated since this page was opened. */
 	const needsReload = function ( next ) {
 		const scripts = files( document, 'script[src]' ).map( file );
@@ -445,6 +458,7 @@
 		return get( strip( url ) ).then( function ( result ) {
 			if ( mine !== visit ) { return; }
 			const next = new DOMParser().parseFromString( result.html, 'text/html' );
+			showEmails( next );
 			if ( needsReload( next ) ) { reload(); return; }
 			return loadStyles( next ).then( function () { return change( next, result ); } );
 		} ).catch( function () { if ( mine === visit ) { reload(); } } ).finally( done );
