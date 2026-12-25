@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.5 - 2026-12-25
+
+- The Services page shows every service as an illustrated card, like the home page.
+
 ## 2.1.4 - 2026-12-25
 
 - "Customer Commitment" is the sixth core value on the About page.

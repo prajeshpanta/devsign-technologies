@@ -16,17 +16,23 @@ devsign_page_hero(
 		'url'   => devsign_meeting_url(),
 	)
 );
-?>
-<div class="container page-body">
-	<ul class="service-list">
-		<?php
-		foreach ( devsign_items( 'ds_service' ) as $item ) {
-			get_template_part( 'template-parts/service-row', null, array( 'post' => $item ) );
-		}
-		?>
-	</ul>
-</div>
-<?php
+
+$items = devsign_items( 'ds_service' );
+if ( $items ) :
+	?>
+	<div class="services services--page">
+		<div class="panel__inner">
+			<ul class="service-cards">
+				<?php
+				foreach ( $items as $i => $item ) {
+					get_template_part( 'template-parts/service-card', null, array( 'post' => $item, 'number' => $i + 1, 'tag' => 'h2' ) );
+				}
+				?>
+			</ul>
+		</div>
+	</div>
+	<?php
+endif;
 if ( devsign_option( 'services_process' ) ) {
 	get_template_part( 'template-parts/home/process' );
 }
