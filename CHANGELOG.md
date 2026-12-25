@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.3 - 2026-12-25
+
+- The CEO message has a plain round photo with the name and role below it.
+
 ## 2.1.2 - 2026-12-24
 
 - The blog has category links, a wide card for the newest article, reading times and a "Read the article" button.

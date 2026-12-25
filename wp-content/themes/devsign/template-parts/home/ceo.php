@@ -19,13 +19,13 @@ $photo = devsign_image( devsign_option( 'quote_photo' ), 'medium_large', array( 
 			<h2 class="headline" id="ceo-title"><?php echo devsign_heading( devsign_option( 'ceo_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 		</div></div>
 		<figure class="ceo__card<?php echo $photo ? '' : ' ceo__card--text'; ?>" data-reveal>
-			<?php if ( $photo ) : ?>
-				<div class="ceo__portrait">
-					<span class="ceo__ring" aria-hidden="true"></span>
+			<figcaption class="ceo__person">
+				<?php if ( $photo ) : ?>
 					<div class="ceo__photo"><?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-					<span class="ceo__mark" aria-hidden="true"><?php echo devsign_icon( 'quote-left' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-				</div>
-			<?php endif; ?>
+				<?php endif; ?>
+				<strong><?php echo esc_html( devsign_option( 'quote_name' ) ); ?></strong>
+				<span><?php echo esc_html( devsign_option( 'quote_role' ) ); ?></span>
+			</figcaption>
 			<div class="ceo__copy">
 				<blockquote>
 					<?php if ( $quote ) : ?>
@@ -33,10 +33,6 @@ $photo = devsign_image( devsign_option( 'quote_photo' ), 'medium_large', array( 
 					<?php endif; ?>
 					<div class="ceo__message"><?php echo wpautop( devsign_kses( $message ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 				</blockquote>
-				<figcaption class="ceo__author">
-					<strong><?php echo esc_html( devsign_option( 'quote_name' ) ); ?></strong>
-					<span><?php echo esc_html( devsign_option( 'quote_role' ) ); ?></span>
-				</figcaption>
 			</div>
 		</figure>
 	</div>
