@@ -113,6 +113,7 @@ class Devsign_Leads {
 			'sent'    => devsign_option( 'form_success' ),
 			'invalid' => __( 'Please fill in your name, a valid email address and a message.', 'devsign-core' ),
 			'limit'   => __( 'Too many messages were sent. Please try again later.', 'devsign-core' ),
+			'google'  => __( 'Please confirm your Google account first, then send your message.', 'devsign-core' ),
 			'failed'  => __( 'Your message could not be sent. Please email us instead.', 'devsign-core' ),
 		);
 		return isset( $messages[ $code ] ) ? $messages[ $code ] : '';
@@ -202,7 +203,16 @@ class Devsign_Leads {
 		if ( '' !== $get( 'website' ) ) {
 			return true;
 		}
-		$email    = trim( $get( 'email' ) );
+		$account = null;
+		$email   = trim( $get( 'email' ) );
+		if ( Devsign_Google::client_id() ) {
+			$account = Devsign_Google::verify( $get( 'google_token', 4096 ) );
+			if ( is_wp_error( $account ) ) {
+				$code = $account->get_error_code();
+				return new WP_Error( $code, self::message( $code ), array( 'status' => 'google' === $code ? 401 : 503 ) );
+			}
+			$email = $account['email']; // The confirmed address counts, not a typed one.
+		}
 		$subject  = sanitize_text_field( $get( 'subject' ) );
 		$subjects = array_map( 'sanitize_text_field', wp_list_pluck( (array) devsign_option( 'form_subjects' ), 'text' ) );
 		$data     = array(
@@ -214,7 +224,7 @@ class Devsign_Leads {
 		if ( '' === trim( $get( 'first_name' ) ) || $email !== $data['email'] || ! is_email( $email ) || '' === $data['message'] ) {
 			return new WP_Error( 'invalid', self::message( 'invalid' ), array( 'status' => 422 ) );
 		}
-		if ( ! self::allow( self::visitor(), self::MAX_PER_HOUR ) ) {
+		if ( ! self::allow( self::visitor(), self::MAX_PER_HOUR ) || ( $account && ! self::allow( 'google-' . $account['sub'], self::MAX_PER_HOUR ) ) ) {
 			return new WP_Error( 'limit', self::message( 'limit' ), array( 'status' => 429 ) );
 		}
 
@@ -233,12 +243,15 @@ class Devsign_Leads {
 		}
 		update_post_meta( $id, '_lead_email', $data['email'] );
 		update_post_meta( $id, '_lead_subject', wp_slash( $data['subject'] ) );
+		if ( $account ) {
+			update_post_meta( $id, '_lead_google', 1 );
+		}
 
 		$to   = devsign_option( 'form_recipient' );
 		$sent = self::allow( 'all-emails', self::MAX_EMAILS ) && wp_mail(
 			$to ? $to : get_option( 'admin_email' ),
 			sprintf( '[%s] %s', wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ), $data['subject'] ? $data['subject'] : __( 'New message', 'devsign-core' ) ),
-			sprintf( "%s: %s\n%s: %s\n\n%s", __( 'Name', 'devsign-core' ), $data['name'], __( 'Email', 'devsign-core' ), $data['email'], $data['message'] ),
+			sprintf( "%s: %s\n%s: %s\n\n%s", __( 'Name', 'devsign-core' ), $data['name'], __( 'Email', 'devsign-core' ), $data['email'] . ( $account ? ' (' . __( 'confirmed Google account', 'devsign-core' ) . ')' : '' ), $data['message'] ),
 			array( 'Reply-To: ' . str_replace( array( '<', '>', ',', '"' ), '', $data['name'] ) . ' <' . $data['email'] . '>' )
 		);
 		// The message is stored either way; flag failed notifications for the admin.
@@ -302,6 +315,9 @@ class Devsign_Leads {
 			case 'email':
 			case 'subject':
 				echo esc_html( get_post_meta( $id, '_lead_' . $column, true ) );
+				if ( 'email' === $column && get_post_meta( $id, '_lead_google', true ) ) {
+					echo '<br><small>' . esc_html__( 'Confirmed Google account', 'devsign-core' ) . '</small>';
+				}
 				break;
 			case 'excerpt':
 				echo esc_html( wp_trim_words( get_post_field( 'post_content', $id ), 15 ) );

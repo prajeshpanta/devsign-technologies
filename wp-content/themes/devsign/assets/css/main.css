@@ -388,6 +388,15 @@ html:not(.js) .flow__tabs{display:none}
 .field :is(input,select):focus{border-radius:50px}
 .field textarea:focus{border-radius:24px}
 .field-trap{position:absolute!important;left:-9999px}
+.google-check__label{margin:0 0 8px 18px;font-size:14px;font-weight:600;color:var(--dark)}
+.google-check__button{min-height:44px;color-scheme:light}
+.google-check__help{margin:8px 0 0 18px;font-size:14px;color:var(--muted)}
+.google-check__done{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 20px;border:1px solid color-mix(in srgb,var(--green) 60%,#fff);border-radius:50px;background:#f0fbf3;color:var(--dark)}
+.google-check__done[hidden]{display:none}
+.google-check__done .ds-icon{color:var(--green-ink);font-size:19px}
+.google-check__email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.google-check__done button{padding:4px 0;border:0;background:none;color:var(--blue-ink);font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}
+.google-check.is-confirmed :is(.google-check__button,.google-check__help){display:none}
 .contact-form__status{width:100%;border-radius:14px}
 .contact-form__status:empty{display:none}
 .contact-form__status:is(.is-success,.is-error){padding:11px 18px;font-size:16px}

@@ -7,6 +7,7 @@
 
 $subjects = array_filter( wp_list_pluck( (array) devsign_option( 'form_subjects' ), 'text' ) );
 $state    = isset( $_GET['form'] ) ? sanitize_key( $_GET['form'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- display only.
+$google   = Devsign_Google::client_id();
 $notice   = $state ? Devsign_Leads::message( $state ) : '';
 ?>
 <section class="section contact-panel" id="contact-form" aria-labelledby="contact-form-title">
@@ -22,9 +23,21 @@ $notice   = $state ? Devsign_Leads::message( $state ) : '';
 		</ul>
 		<form class="contact-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-endpoint="<?php echo esc_url( rest_url( 'devsign/v1/contact' ) ); ?>" data-error="<?php echo esc_attr( Devsign_Leads::message( 'failed' ) ); ?>">
 			<input type="hidden" name="action" value="devsign_contact">
+			<?php if ( $google ) : ?>
+				<div class="field google-check" data-client="<?php echo esc_attr( $google ); ?>" data-required="<?php echo esc_attr( Devsign_Leads::message( 'google' ) ); ?>" data-blocked="<?php esc_attr_e( 'The Google button could not load. Please turn off your ad blocker for this page, or email us instead.', 'devsign' ); ?>">
+					<p class="google-check__label"><?php esc_html_e( 'Your Google account', 'devsign' ); ?></p>
+					<div class="google-check__button"></div>
+					<p class="google-check__help"><?php esc_html_e( 'We use it only to confirm your name and email address.', 'devsign' ); ?></p>
+					<p class="google-check__done" hidden><?php echo devsign_icon( 'circle-check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span class="google-check__email"></span><button type="button"><?php esc_html_e( 'Change', 'devsign' ); ?></button></p>
+					<noscript><p><?php esc_html_e( 'Please turn on JavaScript to send a message, or email us instead.', 'devsign' ); ?></p></noscript>
+					<input type="hidden" name="google_token" value="">
+				</div>
+			<?php endif; ?>
 			<p class="field field--half"><label for="cf-first"><?php esc_html_e( 'First Name', 'devsign' ); ?></label><input id="cf-first" name="first_name" type="text" autocomplete="given-name" maxlength="70" placeholder="<?php esc_attr_e( 'Your first name', 'devsign' ); ?>" required></p>
 			<p class="field field--half"><label for="cf-last"><?php esc_html_e( 'Last Name', 'devsign' ); ?></label><input id="cf-last" name="last_name" type="text" autocomplete="family-name" maxlength="70" placeholder="<?php esc_attr_e( 'Your last name', 'devsign' ); ?>"></p>
+			<?php if ( ! $google ) : ?>
 			<p class="field"><label for="cf-email"><?php esc_html_e( 'Email', 'devsign' ); ?></label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="150" placeholder="<?php esc_attr_e( 'Your email', 'devsign' ); ?>" required></p>
+			<?php endif; ?>
 			<?php if ( $subjects ) : ?>
 				<p class="field"><label for="cf-subject"><?php esc_html_e( 'Subject', 'devsign' ); ?></label><select id="cf-subject" name="subject">
 					<?php foreach ( $subjects as $subject ) : ?>
