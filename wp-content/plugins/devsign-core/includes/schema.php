@@ -477,12 +477,14 @@ function devsign_settings_schema() {
 					'type'    => 'repeater',
 					'label'   => __( 'Contact cards', 'devsign-core' ),
 					'default' => array(
-						array( 'title' => 'Email Us', 'text' => 'Our friendly team is here to help.', 'value' => 'devsign.technologies@gmail.com', 'url' => 'mailto:devsign.technologies@gmail.com', 'social' => 0 ),
-						array( 'title' => 'Call Us', 'text' => 'Sun-Fri from 9am to 6pm.', 'value' => '+977 9802910012', 'url' => 'tel:+9779802910012', 'social' => 0 ),
-						array( 'title' => 'Visit Us', 'text' => 'Come say hello at our office.', 'value' => 'Dursanchar road, Chaubiskoti, Chitwan, Nepal', 'url' => '', 'social' => 0 ),
-						array( 'title' => 'Social Media', 'text' => 'Connect with us online.', 'value' => '', 'url' => '', 'social' => 1 ),
+						array( 'icon' => 'envelope', 'color' => 'green', 'title' => 'Email Us', 'text' => 'Our friendly team is here to help.', 'value' => 'devsign.technologies@gmail.com', 'url' => 'mailto:devsign.technologies@gmail.com', 'social' => 0 ),
+						array( 'icon' => 'phone', 'color' => 'blue', 'title' => 'Call Us', 'text' => 'Sun-Fri from 9am to 6pm.', 'value' => '+977 9802910012', 'url' => 'tel:+9779802910012', 'social' => 0 ),
+						array( 'icon' => 'location-dot', 'color' => 'green', 'title' => 'Visit Us', 'text' => 'Come say hello at our office.', 'value' => 'Dursanchar road, Chaubiskoti, Chitwan, Nepal', 'url' => '', 'social' => 0 ),
+						array( 'icon' => 'globe', 'color' => 'blue', 'title' => 'Social Media', 'text' => 'Connect with us online.', 'value' => '', 'url' => '', 'social' => 1 ),
 					),
 					'fields'  => array(
+						'icon'   => $icon(),
+						'color'  => array( 'type' => 'select', 'label' => __( 'Colour', 'devsign-core' ), 'options' => array( 'green' => __( 'Green', 'devsign-core' ), 'blue' => __( 'Blue', 'devsign-core' ) ) ),
 						'title'  => $text( __( 'Title', 'devsign-core' ) ),
 						'text'   => $text( __( 'Text', 'devsign-core' ) ),
 						'value'  => $text( __( 'Value', 'devsign-core' ) ),

@@ -20,8 +20,18 @@ devsign_page_hero(
 ?>
 <div class="section contact-details">
 	<ul class="container contact-cards">
-		<?php foreach ( (array) devsign_option( 'contact_cards' ) as $card ) : ?>
-			<li class="contact-card">
+		<?php
+		foreach ( array_values( (array) devsign_option( 'contact_cards' ) ) as $i => $card ) :
+			// Cards saved without an icon or colour get a matching one.
+			$icon = empty( $card['icon'] ) ? '' : $card['icon'];
+			if ( ! $icon ) {
+				$link = (string) $card['url'];
+				$icon = 0 === strpos( $link, 'mailto:' ) ? 'envelope' : ( 0 === strpos( $link, 'tel:' ) ? 'phone' : ( empty( $card['social'] ) ? 'location-dot' : 'globe' ) );
+			}
+			$color = empty( $card['color'] ) ? ( $i % 2 ? 'blue' : 'green' ) : $card['color'];
+			?>
+			<li class="contact-card contact-card--<?php echo esc_attr( $color ); ?>" data-reveal>
+				<span class="contact-card__icon" aria-hidden="true"><?php echo devsign_icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				<h2 class="contact-card__title"><?php echo esc_html( $card['title'] ); ?></h2>
 				<p class="contact-card__text"><?php echo esc_html( $card['text'] ); ?></p>
 				<?php
