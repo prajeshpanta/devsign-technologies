@@ -375,6 +375,7 @@ function devsign_settings_schema() {
 						array( 'icon' => 'line-heart-handshake', 'title' => 'Collaboration', 'text' => 'Growing through meaningful partnerships.', 'more' => 'You know your business and we know software. We work on the project together, from the first talk to launch.' ),
 						array( 'icon' => 'line-shield-check', 'title' => 'Integrity', 'text' => 'Building relationships through transparency and trust.', 'more' => 'We are open about scope, cost and timing, and tell you early when something has to change.' ),
 						array( 'icon' => 'line-sprout', 'title' => 'Continuous Growth', 'text' => 'Learning, adapting, and improving.', 'more' => 'We listen to feedback and use what each project teaches us in the next one.' ),
+						array( 'icon' => 'line-user-heart', 'title' => 'Customer Commitment', 'text' => 'Putting our clients at the heart of everything we do.', 'more' => 'Understanding their unique needs, delivering tailored solutions, and building lasting relationships through consistent support, trust, and shared success.' ),
 					),
 					'fields'  => array(
 						'icon'  => $icon(),
