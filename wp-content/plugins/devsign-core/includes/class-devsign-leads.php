@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
  */
 class Devsign_Leads {
 
-	const MAX_PER_HOUR = 5;
+	const MAX_PER_HOUR = 5; // Messages per visitor.
+	const MAX_EMAILS   = 30; // Notifications per hour for the whole site; further messages are only stored.
 
 	/**
 	 * Hooks.
@@ -20,6 +21,7 @@ class Devsign_Leads {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'route' ) );
+		add_action( 'send_headers', array( __CLASS__, 'headers' ) );
 		add_action( 'admin_post_devsign_contact', array( __CLASS__, 'fallback' ) );
 		add_action( 'admin_post_nopriv_devsign_contact', array( __CLASS__, 'fallback' ) );
 		add_action( 'add_meta_boxes_ds_lead', array( __CLASS__, 'meta_box' ) );
@@ -78,7 +80,7 @@ class Devsign_Leads {
 			'/contact',
 			array(
 				'methods'             => 'POST',
-				'permission_callback' => '__return_true', // Public form; protected by honeypot and rate limit.
+				'permission_callback' => '__return_true', // Public form; protected by origin check, honeypot and rate limit.
 				'callback'            => static function ( WP_REST_Request $request ) {
 					$result = self::process( $request->get_params() );
 					if ( is_wp_error( $result ) ) {
@@ -94,7 +96,7 @@ class Devsign_Leads {
 	 * Form submission without JavaScript.
 	 */
 	public static function fallback() {
-		$result = self::process( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification -- public form, must work on cached pages.
+		$result = self::process( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification -- public form on cached pages, where a nonce would expire; process() checks the origin instead.
 		$back   = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 		$state  = is_wp_error( $result ) ? $result->get_error_code() : 'sent';
 		wp_safe_redirect( add_query_arg( 'form', $state, remove_query_arg( 'form', $back ) ) . '#contact-form' );
@@ -117,35 +119,104 @@ class Devsign_Leads {
 	}
 
 	/**
+	 * Security headers for the public pages.
+	 */
+	public static function headers() {
+		if ( headers_sent() ) {
+			return;
+		}
+		header( 'X-Frame-Options: SAMEORIGIN' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+		header_remove( 'X-Powered-By' );
+	}
+
+	/**
+	 * Whether a browser sent this request from another website. Works on cached pages, unlike a nonce.
+	 */
+	private static function is_foreign() {
+		$server = static function ( $key ) {
+			return isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
+		};
+		$site   = $server( 'HTTP_SEC_FETCH_SITE' );
+		if ( 'same-origin' === $site || 'cross-site' === $site ) {
+			return 'cross-site' === $site;
+		}
+		$from = $server( 'HTTP_ORIGIN' );
+		$from = '' === $from ? $server( 'HTTP_REFERER' ) : $from;
+		if ( '' === $from ) {
+			return false; // Some privacy tools remove both headers.
+		}
+		$host = static function ( $url ) {
+			return preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+		};
+		return ! in_array( $host( $from ), array( $host( home_url() ), $host( site_url() ) ), true );
+	}
+
+	/**
+	 * Visitor address for the limit. An IPv6 user owns a whole /64 network, so that part counts.
+	 */
+	private static function visitor() {
+		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$packed = filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? inet_pton( $ip ) : false;
+		return $packed ? bin2hex( substr( $packed, 0, 8 ) ) : $ip;
+	}
+
+	/**
+	 * Count one use within the hour. A database lock keeps simultaneous requests from passing together.
+	 *
+	 * @param string $name Counter name.
+	 * @param int    $max  Uses allowed per hour.
+	 * @return bool False when the limit is reached.
+	 */
+	private static function allow( $name, $max ) {
+		global $wpdb;
+		$key  = 'devsign_form_' . substr( wp_hash( $name ), 0, 20 );
+		$lock = $wpdb->prefix . $key;
+		if ( '0' === $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return false;
+		}
+		$count = (int) get_transient( $key );
+		if ( $count < $max ) {
+			set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+		}
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return $count < $max;
+	}
+
+	/**
 	 * Validate, store and notify.
 	 *
 	 * @param array $input Unslashed input.
 	 * @return true|WP_Error
 	 */
 	private static function process( $input ) {
-		$get = static function ( $key ) use ( $input ) {
-			return isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? $input[ $key ] : '';
+		if ( self::is_foreign() ) {
+			return new WP_Error( 'failed', self::message( 'failed' ), array( 'status' => 403 ) );
+		}
+		// Cut before cleaning, so a huge request cannot keep the server busy.
+		$get = static function ( $key, $max = 200 ) use ( $input ) {
+			return isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? mb_substr( substr( $input[ $key ], 0, $max * 4 ), 0, $max ) : '';
 		};
 		// Honeypot: pretend success so bots do not adapt.
 		if ( '' !== $get( 'website' ) ) {
 			return true;
 		}
-		$data = array(
+		$email    = trim( $get( 'email' ) );
+		$subject  = sanitize_text_field( $get( 'subject' ) );
+		$subjects = array_map( 'sanitize_text_field', wp_list_pluck( (array) devsign_option( 'form_subjects' ), 'text' ) );
+		$data     = array(
 			'name'    => mb_substr( trim( sanitize_text_field( $get( 'first_name' ) ) . ' ' . sanitize_text_field( $get( 'last_name' ) ) ), 0, 150 ),
-			'email'   => sanitize_email( $get( 'email' ) ),
-			'subject' => mb_substr( sanitize_text_field( $get( 'subject' ) ), 0, 150 ),
-			'message' => mb_substr( trim( sanitize_textarea_field( $get( 'message' ) ) ), 0, 5000 ),
+			'email'   => sanitize_email( $email ),
+			'subject' => in_array( $subject, $subjects, true ) ? $subject : '', // Only subjects offered by the form.
+			'message' => mb_substr( trim( sanitize_textarea_field( $get( 'message', 10000 ) ) ), 0, 5000 ),
 		);
-		if ( '' === trim( $get( 'first_name' ) ) || ! is_email( $data['email'] ) || '' === $data['message'] ) {
+		if ( '' === trim( $get( 'first_name' ) ) || $email !== $data['email'] || ! is_email( $email ) || '' === $data['message'] ) {
 			return new WP_Error( 'invalid', self::message( 'invalid' ), array( 'status' => 422 ) );
 		}
-		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key   = 'devsign_form_' . substr( wp_hash( $ip ), 0, 20 );
-		$count = (int) get_transient( $key );
-		if ( $count >= self::MAX_PER_HOUR ) {
+		if ( ! self::allow( self::visitor(), self::MAX_PER_HOUR ) ) {
 			return new WP_Error( 'limit', self::message( 'limit' ), array( 'status' => 429 ) );
 		}
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
 
 		$id = wp_insert_post(
 			wp_slash(
@@ -164,7 +235,7 @@ class Devsign_Leads {
 		update_post_meta( $id, '_lead_subject', wp_slash( $data['subject'] ) );
 
 		$to   = devsign_option( 'form_recipient' );
-		$sent = wp_mail(
+		$sent = self::allow( 'all-emails', self::MAX_EMAILS ) && wp_mail(
 			$to ? $to : get_option( 'admin_email' ),
 			sprintf( '[%s] %s', wp_specialchars_decode( get_option( 'blogname' ), ENT_QUOTES ), $data['subject'] ? $data['subject'] : __( 'New message', 'devsign-core' ) ),
 			sprintf( "%s: %s\n%s: %s\n\n%s", __( 'Name', 'devsign-core' ), $data['name'], __( 'Email', 'devsign-core' ), $data['email'], $data['message'] ),

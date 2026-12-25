@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.6 - 2026-12-25
+
+- Devsign Core plugin 1.3.3: stricter contact form checks (request origin, subjects, email address, message size and sending limits) and security headers on the public pages.
+
 ## 2.1.5 - 2026-12-25
 
 - The Services page shows every service as an illustrated card, like the home page.
