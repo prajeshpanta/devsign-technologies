@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.4 - 2026-12-25
+
+- "Customer Commitment" is the sixth core value on the About page.
+- Devsign Core plugin 1.3.2: the new value and a "User heart" line icon.
+
 ## 2.1.3 - 2026-12-25
 
 - The CEO message has a plain round photo with the name and role below it.
