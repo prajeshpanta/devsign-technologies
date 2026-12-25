@@ -130,6 +130,7 @@ class Devsign_Settings {
 			}
 		}
 		update_option( 'devsign_options', $options );
+		do_action( 'litespeed_purge_all' ); // Saved pages contain these settings.
 		wp_safe_redirect( admin_url( 'admin.php?page=devsign-settings&saved=1&tab=' . $tab ) );
 		exit;
 	}

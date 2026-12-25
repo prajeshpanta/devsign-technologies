@@ -55,6 +55,77 @@
 		update();
 	}
 
+	/*
+	 * "Continue with Google" in the contact form. Google's script loads only when the form comes near the screen.
+	 * The server checks the confirmation again, so nothing here has to be trusted.
+	 */
+	let googleScript = null;
+	const loadGoogle = function () {
+		if ( ! googleScript ) {
+			googleScript = new Promise( function ( resolve, reject ) {
+				const script = document.createElement( 'script' );
+				script.src = 'https://accounts.google.com/gsi/client?hl=' + document.documentElement.lang.split( '-' )[ 0 ];
+				script.async = true;
+				script.onload = function () { if ( window.google && window.google.accounts ) { resolve( window.google.accounts.id ); } else { script.onerror(); } };
+				script.onerror = function () { googleScript = null; script.remove(); reject(); };
+				document.head.append( script );
+			} );
+		}
+		return googleScript;
+	};
+	const googleCheck = function ( form, report ) {
+		const box = form.querySelector( '.google-check' );
+		if ( ! box ) { return null; }
+		const token = box.querySelector( '[name="google_token"]' );
+		const holder = box.querySelector( '.google-check__button' );
+		const done = box.querySelector( '.google-check__done' );
+		const show = function ( email ) {
+			box.classList.toggle( 'is-confirmed', !! email );
+			done.hidden = ! email;
+			done.querySelector( '.google-check__email' ).textContent = email;
+		};
+		const confirmed = function ( answer ) {
+			let person;
+			try {
+				const part = answer.credential.split( '.' )[ 1 ].replace( /-/g, '+' ).replace( /_/g, '/' );
+				person = JSON.parse( new TextDecoder().decode( Uint8Array.from( window.atob( part ), function ( c ) { return c.charCodeAt( 0 ); } ) ) );
+			} catch ( e ) { report( box.dataset.required, false ); return; }
+			token.value = answer.credential;
+			show( person.email );
+			[ [ 'first_name', person.given_name ], [ 'last_name', person.family_name ] ].forEach( function ( pair ) {
+				const input = form.elements[ pair[ 0 ] ];
+				if ( input && ! input.value && pair[ 1 ] ) { input.value = pair[ 1 ].slice( 0, input.maxLength ); }
+			} );
+			report( '', true );
+			done.querySelector( 'button' ).focus();
+		};
+		const draw = function () {
+			return loadGoogle().then( function ( id ) {
+				if ( ! form.isConnected ) { return; }
+				id.initialize( { client_id: box.dataset.client, callback: confirmed } );
+				holder.replaceChildren();
+				id.renderButton( holder, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min( 400, Math.max( 200, holder.clientWidth ) ) } );
+			} );
+		};
+		const reset = function () { token.value = ''; show( '' ); draw().catch( function () {} ); };
+		done.querySelector( 'button' ).addEventListener( 'click', reset );
+		if ( 'IntersectionObserver' in window ) {
+			const near = new IntersectionObserver( function ( entries ) {
+				if ( entries.some( function ( entry ) { return entry.isIntersecting; } ) ) { near.disconnect(); draw().catch( function () { report( box.dataset.blocked, false, true ); } ); }
+			}, { rootMargin: '600px 0px' } );
+			near.observe( box );
+		} else { draw().catch( function () {} ); }
+		return {
+			reset: reset,
+			ready: function () {
+				if ( token.value ) { return true; }
+				report( box.dataset.required, false );
+				if ( ! holder.childElementCount ) { draw().catch( function () { report( box.dataset.blocked, false ); } ); }
+				return false;
+			},
+		};
+	};
+
 	/**
 	 * Everything that belongs to the content of one page. Runs again after each page change.
 	 *
@@ -183,19 +254,22 @@
 		if ( form && window.fetch ) {
 			const status = form.querySelector( '.contact-form__status' );
 			const button = form.querySelector( '.contact-form__submit' );
-			const report = function ( text, ok ) {
+			const report = function ( text, ok, quiet ) {
 				status.className = 'contact-form__status ' + ( ok ? 'is-success' : 'is-error' );
 				status.textContent = text;
-				status.focus();
+				if ( text && ! quiet ) { status.focus(); }
 			};
+			const google = googleCheck( form, report );
 			form.addEventListener( 'submit', function ( e ) {
 				e.preventDefault();
+				if ( google && ! google.ready() ) { return; }
 				button.disabled = true;
 				fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), credentials: 'omit' } )
 					.then( function ( res ) {
 						return res.json().then( function ( data ) {
 							report( data.message || form.dataset.error, res.ok );
 							if ( res.ok ) { form.reset(); }
+							if ( google && 401 === res.status ) { google.reset(); }
 						} );
 					} )
 					.catch( function () { report( form.dataset.error, false ); } )

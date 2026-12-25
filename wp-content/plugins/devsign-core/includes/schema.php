@@ -519,6 +519,7 @@ function devsign_settings_schema() {
 				'form_button'      => $text( __( 'Form: button label', 'devsign-core' ), 'Send' ),
 				'form_success'     => $text( __( 'Form: success message', 'devsign-core' ), 'Thank you! Your message has been sent.' ),
 				'form_recipient'   => array( 'type' => 'email', 'label' => __( 'Form: send notifications to', 'devsign-core' ), 'default' => '', 'help' => __( 'Leave empty to use the administrator email. Every message is also stored under Messages.', 'devsign-core' ) ),
+				'form_google_id'   => $text( __( 'Form: Google Client ID', 'devsign-core' ), '', __( 'When filled in, visitors must continue with a real Google account before they can send a message. It ends in .apps.googleusercontent.com. Leave empty to turn this off. Never enter the Client Secret here.', 'devsign-core' ) ),
 			),
 		),
 		'footer'   => array(
