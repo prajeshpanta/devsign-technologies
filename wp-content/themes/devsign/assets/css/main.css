@@ -404,9 +404,12 @@ html:not(.js) .flow__tabs{display:none}
 .contact-form__status.is-error{background:#fdecea;color:#a3241a}
 .contact-form__submit{width:100%;min-height:54px;font-size:17px}
 .contact-form__submit:disabled{opacity:.6;cursor:progress}
-.contact-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
-.contact-card{padding-top:20px;border-top:1px solid #c3d2da}
-.contact-card__title{font-size:21px;font-weight:700}
+.contact-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.contact-card{display:flex;flex-direction:column;min-height:250px;padding:26px;border:1px solid transparent;border-radius:24px;background:var(--tile);transition:background-color .3s,border-color .3s}
+.contact-card:hover{background:#fff;border-color:var(--primary)}
+.contact-card__icon{display:grid;place-items:center;width:50px;height:50px;margin-bottom:34px;border-radius:50%;background:var(--dark);color:var(--green);font-size:19px}
+.contact-card--blue .contact-card__icon{color:var(--primary)}
+.contact-card__title{font-size:24px;letter-spacing:-.02em}
 .contact-card__text{margin-top:4px;font-size:16px;color:var(--muted)}
 .contact-card__value{margin-top:12px;font-weight:600;line-height:1.45;color:var(--dark);overflow-wrap:anywhere}
 .contact-card__value a:hover{color:var(--blue-ink);text-decoration:underline}
@@ -665,6 +668,7 @@ a.label:hover{border-color:var(--green)}
 	.about__grid,.process__grid,.svc-intro__grid,.svc-receive__grid{grid-template-columns:minmax(0,1fr)}
 	.about__copy{order:0}
 	.contact-cards,.svc-grid,.link-cards,.post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+	.contact-card{min-height:210px}
 	.contact-panel__inner{grid-template:"intro" "form" "points"/minmax(0,1fr)}
 	.contact-points{grid-template-columns:1fr 1fr}
 	.process__intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:center}
@@ -744,7 +748,9 @@ a.label:hover{border-color:var(--green)}
 	.about__number{min-width:2.5em}
 	.about__label{grid-column:auto}
 	.about__buttons .btn{width:100%}
-	.contact-cards{grid-template-columns:minmax(0,1fr);gap:24px}
+	.contact-cards{grid-template-columns:minmax(0,1fr)}
+	.contact-card{min-height:0}
+	.contact-card__icon{margin-bottom:20px}
 	.contact-points{grid-template-columns:minmax(0,1fr)}
 	.contact-form{border-radius:26px}
 	.field--half{width:100%}

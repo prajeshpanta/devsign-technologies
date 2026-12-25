@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.8 - 2026-12-25
+
+- The contact cards have their earlier design back: an icon in a dark circle on a grey card.
+- Devsign Core plugin 1.3.5: icon and colour settings for the contact cards.
+
 ## 2.1.7 - 2026-12-25
 
 - The contact form can require a confirmed Google account. It is off until a Google Client ID is saved in Site Settings.
