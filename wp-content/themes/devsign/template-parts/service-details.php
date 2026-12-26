@@ -19,24 +19,25 @@ $changes  = $rows( 'changes' );
 $receive  = $rows( 'deliverables' );
 $tech     = array_filter( array_map( 'trim', explode( ',', (string) devsign_meta( 'tech' ) ) ) );
 $faqs     = $rows( 'faqs' );
+// Drawn by hand, so it looks like a pen mark.
+$tick = '<svg class="pen-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.6 13.2c1.900 1.300 3.500 3.200 4.900 5.700C11.400 12.800 15.300 7.900 21 4.300"/></svg>';
 ?>
 <?php if ( $content || devsign_meta( 'intro_heading' ) ) : ?>
 	<section class="section svc-intro">
 		<div class="container svc-intro__grid">
-			<div class="svc-intro__head">
+			<div class="svc-intro__art"><?php echo devsign_service_art( get_post() ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+			<div class="svc-intro__body">
 				<?php
-				devsign_section_eyebrow( 'svc_intro' );
+				devsign_label( devsign_option( 'svc_intro_eyebrow' ), devsign_option( 'svc_intro_icon' ) );
 				$heading( devsign_meta( 'intro_heading' ) );
 				?>
-			</div>
-			<div class="svc-intro__body">
 				<div class="entry-content"><?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput -- filtered post content. ?></div>
 				<?php if ( $fit ) : ?>
 					<div class="svc-fit">
 						<h3 class="svc-fit__title"><?php echo esc_html( devsign_option( 'svc_fit_title' ) ); ?></h3>
 						<ul>
 							<?php foreach ( $fit as $row ) : ?>
-								<li><?php echo devsign_icon( 'line-circle-check', '', 2 ) . esc_html( $row['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></li>
+								<li><?php echo $tick . esc_html( $row['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></li>
 							<?php endforeach; ?>
 						</ul>
 					</div>
@@ -49,16 +50,16 @@ $faqs     = $rows( 'faqs' );
 <?php if ( $features ) : ?>
 	<section class="section svc-features">
 		<div class="container">
-			<div class="section-head section-head--center"><div>
+			<div class="section-head">
 				<?php
-				devsign_section_eyebrow( 'svc_features' );
+				devsign_label( devsign_option( 'svc_features_eyebrow' ), devsign_option( 'svc_features_icon' ) );
 				$heading( devsign_meta( 'features_heading' ) );
 				?>
-			</div></div>
+			</div>
 			<ul class="svc-grid">
 				<?php foreach ( $features as $row ) : ?>
 					<li class="svc-cell">
-						<span class="svc-cell__icon"><?php echo devsign_icon( $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+						<span class="svc-cell__icon" aria-hidden="true"><?php echo devsign_icon( $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<h3 class="svc-cell__title"><?php echo esc_html( $row['title'] ); ?></h3>
 						<p><?php echo devsign_kses( $row['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 					</li>
@@ -69,31 +70,25 @@ $faqs     = $rows( 'faqs' );
 <?php endif; ?>
 
 <?php if ( $changes ) : ?>
-	<section class="section section--tint svc-changes">
-		<div class="container">
-			<div class="section-head section-head--center"><div>
+	<section class="svc-changes">
+		<div class="panel__inner svc-changes__grid">
+			<div class="svc-changes__head">
 				<?php
-				devsign_section_eyebrow( 'svc_changes' );
+				devsign_label( devsign_option( 'svc_changes_eyebrow' ), devsign_option( 'svc_changes_icon' ) );
 				$heading( devsign_meta( 'changes_heading' ) );
 				?>
-			</div></div>
-			<div class="compare" style="--rows:<?php echo count( $changes ) + 1; ?>">
-				<div class="compare__side">
-					<h3 class="compare__title"><?php echo esc_html( devsign_option( 'svc_before' ) ); ?></h3>
-					<ul>
-						<?php foreach ( $changes as $row ) : ?>
-							<li><?php echo esc_html( $row['before'] ); ?></li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-				<div class="compare__side compare__side--after">
-					<h3 class="compare__title"><?php echo esc_html( devsign_option( 'svc_after' ) ); ?></h3>
-					<ul>
-						<?php foreach ( $changes as $row ) : ?>
-							<li><?php echo esc_html( $row['after'] ); ?></li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
+			</div>
+			<div class="shift">
+				<p class="shift__titles" aria-hidden="true"><span><?php echo esc_html( devsign_option( 'svc_before' ) ); ?></span><span><?php echo esc_html( devsign_option( 'svc_after' ) ); ?></span></p>
+				<ul>
+					<?php foreach ( $changes as $row ) : ?>
+						<li class="shift__row">
+							<p class="shift__before"><span class="screen-reader-text"><?php echo esc_html( devsign_option( 'svc_before' ) ); ?>: </span><s><?php echo esc_html( $row['before'] ); ?></s></p>
+							<?php echo devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<p class="shift__after"><span class="screen-reader-text"><?php echo esc_html( devsign_option( 'svc_after' ) ); ?>: </span><?php echo esc_html( $row['after'] ); ?></p>
+						</li>
+					<?php endforeach; ?>
+				</ul>
 			</div>
 		</div>
 	</section>
@@ -101,36 +96,41 @@ $faqs     = $rows( 'faqs' );
 
 <?php if ( $receive || $tech ) : ?>
 	<section class="section svc-receive">
-		<div class="container svc-receive__grid">
-			<div>
-				<div>
-					<?php
-					devsign_section_eyebrow( 'svc_receive' );
-					$heading( devsign_option( 'svc_receive_heading' ) );
+		<div class="container svc-receive__grid<?php echo $receive ? '' : ' svc-receive__grid--single'; ?>">
+			<div class="svc-receive__copy">
+				<?php
+				devsign_label( devsign_option( 'svc_receive_eyebrow' ), devsign_option( 'svc_receive_icon' ) );
+				$heading( devsign_option( 'svc_receive_heading' ) );
+				if ( $tech ) :
+					$logos = array();
+					foreach ( devsign_items( 'ds_tech' ) as $item ) {
+						$logos[ strtolower( $item->post_title ) ] = $item;
+					}
 					?>
-				</div>
-				<ol class="svc-list">
-					<?php foreach ( $receive as $row ) : ?>
-						<li><?php echo esc_html( $row['text'] ); ?></li>
-					<?php endforeach; ?>
-				</ol>
-			</div>
-			<?php if ( $tech ) : ?>
-				<div class="svc-tech">
 					<h3 class="svc-tech__title"><?php echo esc_html( devsign_option( 'svc_tech_title' ) ); ?></h3>
-					<ul>
+					<ul class="svc-tech">
 						<?php
-						$logos = array();
-						foreach ( devsign_items( 'ds_tech' ) as $item ) {
-							$logos[ strtolower( $item->post_title ) ] = $item;
-						}
 						foreach ( $tech as $name ) :
 							$item = isset( $logos[ strtolower( $name ) ] ) ? $logos[ strtolower( $name ) ] : null;
 							?>
 							<li><?php echo $item ? '<span class="svc-tech__logo">' . devsign_logo_image( $item ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $name ); ?></span></li>
 						<?php endforeach; ?>
 					</ul>
-					<?php devsign_button( devsign_option( 'services_label1' ), devsign_meeting_url(), array( 'class' => 'btn--brand' ) ); ?>
+					<?php
+				endif;
+				devsign_button( devsign_option( 'services_label1' ), devsign_meeting_url(), array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) );
+				?>
+			</div>
+			<?php if ( $receive ) : ?>
+				<div class="sheet">
+					<div class="sheet__paper">
+						<p class="sheet__title"><?php the_title(); ?></p>
+						<ul>
+							<?php foreach ( $receive as $row ) : ?>
+								<li><span class="sheet__box" aria-hidden="true"><?php echo $tick; // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php echo esc_html( $row['text'] ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
 				</div>
 			<?php endif; ?>
 		</div>
