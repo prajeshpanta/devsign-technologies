@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.10 - 2026-12-26
+
+- New design for the single service pages below the hero: illustrated overview, one joined grid with centred points, a dark before-and-after section, a handover checklist and illustrated links to the other services.
+- Devsign Core plugin 1.3.7: icon settings for the small titles of the service pages and a heading setting for the other services.
+
 ## 2.1.9 - 2026-12-26
 
 - The services headline names every kind of service: "Software, Web, App, Design and AI Services" (Devsign Core plugin 1.3.6).

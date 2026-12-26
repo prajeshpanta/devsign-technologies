@@ -30,8 +30,6 @@ while ( have_posts() ) :
 			'url'       => devsign_meeting_url(),
 		)
 	);
-	$image = devsign_image( devsign_meta( 'art_image' ), 'large', array( 'class' => 'service-photo__image', 'sizes' => '(max-width:1300px) 92vw, 1240px' ) );
-	echo $image ? '<div class="section service-photo"><div class="container">' . $image . '</div></div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput
 	get_template_part( 'template-parts/service-details', null, array( 'content' => $same ? '' : trim( $content ) ) );
 	if ( devsign_option( 'services_process' ) ) {
 		get_template_part( 'template-parts/home/process' );
@@ -40,16 +38,20 @@ while ( have_posts() ) :
 		?>
 		<section class="section more-services" aria-labelledby="more-services">
 			<div class="container">
-				<h2 class="headline headline--small" id="more-services"><?php esc_html_e( 'Other services', 'devsign' ); ?></h2>
+				<h2 class="headline" id="more-services"><?php echo devsign_heading( devsign_option( 'svc_more_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 				<ul class="link-cards">
 					<?php foreach ( $others as $item ) : ?>
 						<li class="link-card">
-							<h3><a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>
-							<p><?php echo esc_html( wp_trim_words( $item->post_excerpt, 16 ) ); ?></p>
+							<?php echo devsign_service_art( $item ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<div class="link-card__copy">
+								<h3><a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>
+								<p><?php echo esc_html( wp_trim_words( $item->post_excerpt, 16 ) ); ?></p>
+							</div>
 						</li>
 					<?php endforeach; ?>
-					<li class="link-card">
+					<li class="link-card link-card--all">
 						<h3><a href="<?php echo esc_url( get_post_type_archive_link( 'ds_service' ) ); ?>"><?php esc_html_e( 'See all services', 'devsign' ); ?></a></h3>
+						<span class="link-card__arrow" aria-hidden="true"><?php echo devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 					</li>
 				</ul>
 			</div>
