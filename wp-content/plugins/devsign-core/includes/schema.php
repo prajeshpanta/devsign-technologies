@@ -429,7 +429,7 @@ function devsign_settings_schema() {
 				'solutions_text'    => $area( __( 'Solutions: text', 'devsign-core' ), 'We look after the technology behind your business, from infrastructure to maintenance.' ),
 				'services_eyebrow'  => $text( __( 'Services: small title', 'devsign-core' ), 'We Offer' ),
 				'services_icon'      => $pick( __( 'Services: small title icon', 'devsign-core' ), 'laptop-code' ),
-				'services_heading'  => $text( __( 'Services: heading', 'devsign-core' ), 'Custom Software *Development Services*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'services_heading'  => $text( __( 'Services: heading', 'devsign-core' ), 'Software, Web, App, *Design and AI Services*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
 				'services_text'     => $area( __( 'Services: text', 'devsign-core' ), 'Software planned around the way your business works.' ),
 				'services_count'    => array( 'type' => 'number', 'label' => __( 'Services: how many on the home page', 'devsign-core' ), 'default' => 4, 'help' => __( 'The first ones in the Services list are shown. 0 shows all.', 'devsign-core' ) ),
 				'services_label1'   => $text( __( 'Single service page: button label', 'devsign-core' ), 'Schedule a Meeting' ),
