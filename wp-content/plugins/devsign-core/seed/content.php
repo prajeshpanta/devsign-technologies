@@ -10,8 +10,8 @@ defined( 'ABSPATH' ) || exit;
 $logo = static function ( $title, $file, $height ) {
 	return array( 'title' => $title, 'image' => $file, 'meta' => array( 'height' => $height ) );
 };
-$step = static function ( $title, $text ) {
-	return array( 'title' => $title, 'excerpt' => $text );
+$step = static function ( $title, $text, $points ) {
+	return array( 'title' => $title, 'excerpt' => $text, 'meta' => array( 'points' => implode( "\n", $points ) ) );
 };
 $faq = static function ( $title, $content ) {
 	return array( 'title' => $title, 'content' => $content );
@@ -71,11 +71,11 @@ return array(
 			$logo( 'Figma', 'tech-figma.webp', 50 ),
 		),
 		'ds_step'     => array(
-			$step( 'Discuss', 'We listen to your goals, study your needs and look at your market.' ),
-			$step( 'Plan', 'We plan the project and choose the approach with you.' ),
-			$step( 'Build', 'We design the screens and build the product.' ),
-			$step( 'Test and Launch', 'We test everything, fix what we find and launch.' ),
-			$step( 'Support', 'We keep the product updated and help when you need us.' ),
+			$step( 'Discuss', 'We get to know your business, your customers and your goals, then agree on what the project needs to achieve.', array( 'Discovery Meeting', 'Requirements', 'User Research', 'Market Review' ) ),
+			$step( 'Plan', 'We turn your ideas into a clear plan, with the features, the approach and the timeline agreed before any work begins.', array( 'Project Scope', 'Product Strategy', 'Timeline', 'Roadmap' ) ),
+			$step( 'Build', 'Our designers shape every screen and our developers turn it into a working product, sharing progress with you along the way.', array( 'UI/UX Design', 'Web & Mobile', 'Backend & APIs', 'Progress Reviews' ) ),
+			$step( 'Test and Launch', 'We test the product on different devices, fix what we find and take it live when you are happy with it.', array( 'Quality Testing', 'Bug Fixing', 'Final Review', 'Go Live' ) ),
+			$step( 'Support', 'We stay with you after launch to keep the product updated, solve problems and add new features as your business grows.', array( 'Maintenance', 'Updates', 'Technical Help', 'New Features' ) ),
 		),
 		'ds_faq'      => array(
 			$faq( 'What services does Devsign Technologies offer?', 'Devsign Technologies provides complete software and digital solutions, including custom software development, website development, mobile app development, UI/UX design, digital marketing, graphic design, branding, e-commerce solutions, and AI-powered business solutions.' ),

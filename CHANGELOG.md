@@ -2,6 +2,13 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.13 - 2026-12-27
+
+- The working process is on the home page: one large card per step, stacking on scroll, with the step lit up in the diagram. On phones the cards are swiped.
+- The hero starts with the headline; the small tagline above it is off. The popup message on the example card is gone.
+- The header is taller: 76px, and 62px on phones.
+- Devsign Core plugin 1.3.10: shared links show the company only, no personal name; short labels for the process steps.
+
 ## 2.1.12 - 2026-12-27
 
 - Search engines: every logo and icon has a text; screen readers still skip the ones whose name is printed beside them.
