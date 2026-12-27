@@ -23,6 +23,30 @@
 		$( this ).prop( 'hidden', true );
 	} );
 
+	/* Gallery: several photos, saved as a list of ids in the shown order */
+	function savePhotos( box ) {
+		box.children( 'input' ).val( box.find( 'li' ).map( function () { return this.dataset.id; } ).get().join( ',' ) );
+	}
+	$( document ).on( 'click', '[data-ds-photos]', function () {
+		const box = $( this ).closest( '[data-ds-gallery]' );
+		const frame = wp.media( { title: S.photos, button: { text: S.photos }, library: { type: 'image' }, multiple: 'add' } );
+		frame.on( 'select', function () {
+			frame.state().get( 'selection' ).each( function ( model ) {
+				const file = model.toJSON();
+				if ( box.find( 'li[data-id="' + file.id + '"]' ).length ) { return; }
+				const src = file.sizes && file.sizes.thumbnail ? file.sizes.thumbnail.url : file.url;
+				$( '<li>' ).attr( 'data-id', file.id ).append( $( '<img>', { src: src, alt: '' } ), $( '<button type="button">&times;</button>' ).attr( 'aria-label', S.delete ) ).appendTo( box.find( 'ul' ) );
+			} );
+			savePhotos( box );
+		} );
+		frame.open();
+	} );
+	$( document ).on( 'click', '[data-ds-gallery] li button', function () {
+		const box = $( this ).closest( '[data-ds-gallery]' );
+		$( this ).closest( 'li' ).remove();
+		savePhotos( box );
+	} );
+
 	/* Icon picker */
 	function openIcons( box ) {
 		const input = box.find( 'input' );
@@ -88,6 +112,7 @@
 
 	$( function () {
 		$( '[data-ds-rows]' ).sortable( { handle: '.ds-row__handle', axis: 'y', placeholder: 'ds-sort-placeholder' } );
+		$( '.ds-gallery__list' ).sortable( { items: 'li', tolerance: 'pointer', update: function () { savePhotos( $( this ).closest( '[data-ds-gallery]' ) ); } } );
 
 		/* Drag-and-drop order in post lists (only in the default order). */
 		const list = $( '#the-list' );

@@ -359,15 +359,16 @@ function devsign_logo_image( $item, $alt = '' ) {
 /**
  * Endless moving strip. The list is repeated so that it fills wide screens; copies are hidden from assistive technology.
  *
- * @param WP_Post[] $items  Items.
+ * @param array     $items  Items, passed to $render one by one.
  * @param callable  $render Returns the markup of one item; the second argument is true for the first, real list.
  * @param string    $class  CSS class.
+ * @param int       $fill   Items needed to fill a wide screen.
  */
-function devsign_marquee( $items, $render, $class ) {
+function devsign_marquee( $items, $render, $class, $fill = 20 ) {
 	if ( ! $items ) {
 		return;
 	}
-	$copies = max( 2, (int) ceil( 20 / count( $items ) ) );
+	$copies = max( 2, (int) ceil( $fill / count( $items ) ) );
 	printf( '<div class="marquee %s" style="--copies:%d;--time:%ds">', esc_attr( $class ), (int) $copies, count( $items ) * 5 );
 	echo '<div class="marquee__track">';
 	for ( $i = 0; $i < $copies; $i++ ) {

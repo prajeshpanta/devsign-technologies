@@ -185,6 +185,7 @@ function devsign_home_sections() {
 		'technology' => __( 'Technology', 'devsign-core' ),
 		'process'    => __( 'Working process', 'devsign-core' ),
 		'faq'        => __( 'FAQ', 'devsign-core' ),
+		'gallery'    => __( 'Photo gallery', 'devsign-core' ),
 		'contact'    => __( 'Contact form', 'devsign-core' ),
 	);
 }
@@ -418,6 +419,16 @@ function devsign_settings_schema() {
 						'text'  => $area( __( 'Text', 'devsign-core' ) ),
 					),
 				),
+			),
+		),
+		'gallery'  => array(
+			'label'  => __( 'Gallery', 'devsign-core' ),
+			'fields' => array(
+				'gallery_images'  => array( 'type' => 'gallery', 'label' => __( 'Photos', 'devsign-core' ), 'default' => '', 'help' => __( 'Choose several at once. Drag to reorder. The first half moves in the upper row, the second half in the lower one. Eight or more landscape photos, at least 1000 pixels wide, look best. Without photos the section is hidden.', 'devsign-core' ) ),
+				'gallery_eyebrow' => $text( __( 'Small title', 'devsign-core' ), 'Life at Devsign' ),
+				'gallery_icon'    => $pick( __( 'Small title icon', 'devsign-core' ), 'building' ),
+				'gallery_heading' => $text( __( 'Heading', 'devsign-core' ), 'Explore Our *Environment*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'gallery_text'    => $area( __( 'Text', 'devsign-core' ) ),
 			),
 		),
 		'sections' => array(
