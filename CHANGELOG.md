@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.15 - 2026-12-27
+
+- Gallery photos load before the visitor reaches them, so no empty frames appear.
+
 ## 2.1.14 - 2026-12-27
 
 - Photo gallery on the home page in the design of Devsign Academy: two rows moving in opposite directions, black and white until hovered.

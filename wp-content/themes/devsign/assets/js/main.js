@@ -213,6 +213,17 @@
 			}
 		}
 
+		/* Gallery: the browser would load a photo only when it is almost visible, too late for moving rows. */
+		const gallery = document.querySelector( '.gallery' );
+		if ( gallery && 'IntersectionObserver' in window ) {
+			const ahead = new IntersectionObserver( function ( entries ) {
+				if ( ! entries[ 0 ].isIntersecting ) { return; }
+				ahead.disconnect();
+				gallery.querySelectorAll( 'img' ).forEach( function ( img ) { img.loading = 'eager'; } );
+			}, { rootMargin: '2500px 0px' } );
+			ahead.observe( gallery );
+		}
+
 		/* Counters */
 		const counters = document.querySelectorAll( '[data-count]' );
 		if ( counters.length && ! reduced && 'IntersectionObserver' in window ) {

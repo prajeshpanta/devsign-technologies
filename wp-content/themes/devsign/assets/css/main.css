@@ -393,7 +393,7 @@ html:not(.js) .flow__tabs{display:none}
 .marquee--photos .marquee__track{animation-duration:calc(var(--time)*1.15)}
 .marquee--back .marquee__track{animation-direction:reverse}
 .gallery__rows:hover .marquee__track{animation-play-state:paused}
-.gallery__photo{display:block;width:100%;height:auto;aspect-ratio:16/9;border:2px solid #fff;border-radius:10px;object-fit:cover;object-position:50% 48%;filter:grayscale(1);transition:filter .7s}
+.gallery__photo{display:block;width:100%;height:auto;aspect-ratio:16/9;border:2px solid #fff;border-radius:10px;background:#3a4756;object-fit:cover;object-position:50% 48%;filter:grayscale(1);transition:filter .7s}
 .marquee--photos li:hover .gallery__photo{filter:none}
 @media (max-width:767px){.gallery__rows{gap:16px}.marquee--photos li{padding-right:16px}}
 
