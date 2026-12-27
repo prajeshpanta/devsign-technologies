@@ -120,7 +120,7 @@ function devsign_art( $name ) {
  * @return string
  */
 function devsign_service_art( $post ) {
-	$html = devsign_image( devsign_meta( 'art_image', $post->ID ), 'large', array( 'alt' => '', 'class' => 'art', 'sizes' => '(max-width:767px) 90vw, 600px' ) );
+	$html = devsign_image( devsign_meta( 'art_image', $post->ID ), 'large', array( 'alt' => get_the_title( $post ), 'aria-hidden' => 'true', 'class' => 'art', 'sizes' => '(max-width:767px) 90vw, 600px' ) );
 	$html = $html ? $html : devsign_art( devsign_meta( 'art', $post->ID ) );
 	$html = $html ? $html : devsign_post_icon( $post, 'media-icon art-panel__icon' );
 	return '<div class="art-panel">' . $html . '</div>';

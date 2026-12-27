@@ -3,7 +3,7 @@
  * Plugin Name:       Devsign Core
  * Plugin URI:        https://devsigntechnologies.com/
  * Description:       Content engine for the Devsign Technologies website: services, solutions, technologies, clients, process steps, FAQs, careers, site settings, icon library and contact form leads.
- * Version:           1.3.8
+ * Version:           1.3.9
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Devsign Technologies
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEVSIGN_CORE_VERSION', '1.3.8' );
+define( 'DEVSIGN_CORE_VERSION', '1.3.9' );
 define( 'DEVSIGN_CORE_FILE', __FILE__ );
 define( 'DEVSIGN_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DEVSIGN_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-settings.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-google.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-leads.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-importer.php';
+require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-seo.php';
 
 Devsign_Fields::init();
 Devsign_SVG::init();
@@ -36,6 +37,7 @@ Devsign_Post_Types::init();
 Devsign_Settings::init();
 Devsign_Leads::init();
 Devsign_Importer::init();
+Devsign_SEO::init();
 
 register_activation_hook(
 	__FILE__,

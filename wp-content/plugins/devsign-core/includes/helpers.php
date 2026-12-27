@@ -196,7 +196,7 @@ function devsign_icon( $name, $class = '', $width = 1.5 ) {
 function devsign_post_icon( $post, $class = 'media-icon' ) {
 	$post = get_post( $post );
 	if ( has_post_thumbnail( $post ) ) {
-		$html = get_the_post_thumbnail( $post, 'thumbnail', array( 'alt' => '' ) );
+		$html = get_the_post_thumbnail( $post, 'thumbnail', array( 'alt' => get_the_title( $post ) . ' icon', 'aria-hidden' => 'true' ) ); // The title is printed beside it.
 	} else {
 		$html = devsign_icon( (string) devsign_meta( 'icon', $post->ID ) );
 		$class .= ' media-icon--library';

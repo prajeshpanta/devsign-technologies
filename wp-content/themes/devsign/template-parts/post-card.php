@@ -11,7 +11,7 @@ $topic   = $is_post ? devsign_post_topic() : null;
 ?>
 <article <?php post_class( $lead ? 'post-card post-card--lead' : 'post-card' ); ?>>
 	<?php if ( $is_post && has_post_thumbnail() ) : ?>
-		<div class="post-card__media"><?php the_post_thumbnail( $lead ? 'large' : 'medium_large', array( 'alt' => '', 'sizes' => $lead ? '(max-width:767px) 92vw, 680px' : '(max-width:767px) 92vw, 400px' ) ); ?></div>
+		<div class="post-card__media"><?php the_post_thumbnail( $lead ? 'large' : 'medium_large', array( 'sizes' => $lead ? '(max-width:767px) 92vw, 680px' : '(max-width:767px) 92vw, 400px' ) ); ?></div>
 	<?php endif; ?>
 	<div class="post-card__body">
 		<?php if ( $is_post ) : ?>
