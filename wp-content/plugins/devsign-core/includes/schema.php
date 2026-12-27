@@ -331,7 +331,7 @@ function devsign_settings_schema() {
 				'about_page_text'  => $area( __( 'About page: text', 'devsign-core' ), 'Devsign Technologies is a complete software and digital solutions company helping businesses transform ideas into meaningful digital products.' ),
 				'about_title'   => $text( __( 'Heading', 'devsign-core' ), 'Who Is *Devsign Technologies*?', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
 				'about_heading' => $area( __( 'Introduction', 'devsign-core' ), 'Devsign Technologies is a software development and digital transformation company committed to helping businesses innovate, grow, and stay competitive in an increasingly digital world.' ),
-				'about_text'    => $area( __( 'Text', 'devsign-core' ), 'We build websites, mobile apps, custom software and AI tools for startups, SMEs, enterprises and organisations.', $html_help ),
+				'about_text'    => $area( __( 'Text', 'devsign-core' ), 'As a software company in Chitwan, we build websites, mobile apps, custom software and AI tools for startups, SMEs, enterprises and organisations.', $html_help ),
 				'about_page_intro' => $area( __( 'About page: introduction', 'devsign-core' ), 'We are a software company in Bharatpur, Chitwan. Since 2016 we have designed and built websites, apps and business systems for clients in Nepal and abroad.', __( 'Replaces the introduction above on the About page. Leave empty to show the same one as on the home page.', 'devsign-core' ) ),
 				'about_page_story' => array( 'rows' => 7 ) + $area( __( 'About page: longer text', 'devsign-core' ), "Our name is two words joined together: <strong>dev</strong>elopment and de<strong>sign</strong>. It is also how we work. The people who draw the screens and the people who write the code work side by side, so a good idea does not get lost between them.\n\nWe started in Chitwan with websites, software and branding, and we are still based here. Today we also build mobile apps, online stores and AI tools, and we stay on to support them after launch.", __( 'Replaces the text above on the About page. An empty line starts a new paragraph.', 'devsign-core' ) ),
 				'about_page_points' => array(
@@ -339,8 +339,8 @@ function devsign_settings_schema() {
 					'label'   => __( 'About page: more about the company', 'devsign-core' ),
 					'default' => array(
 						array( 'title' => 'Who we work with', 'text' => 'Businesses in education, tourism, real estate and retail, and corporate offices. You may need a first website, or one system to replace a pile of spreadsheets. Either way, we start by asking how you work today.' ),
-						array( 'title' => 'We also teach', 'text' => 'Devsign Academy is our training wing. People learn web development, Python, WordPress, UI/UX design and digital marketing there, on practical projects and with mentors from the industry.' ),
-						array( 'title' => 'Part of the WordPress community', 'text' => 'We sponsored WordCamp Bharatpur in 2019 and again in 2025. Our founder also spoke at WordCamp Nepal 2025 in Kathmandu, about the words people read on a website.' ),
+						array( 'title' => 'We also teach', 'text' => '<a href="https://devsignacademy.com/">Devsign Academy</a> is our training wing. People learn web development, Python, WordPress, UI/UX design and digital marketing there, on practical projects and with mentors from the industry.' ),
+						array( 'title' => 'Part of the WordPress community', 'text' => 'We sponsored WordCamp Bharatpur <a href="https://bharatpur.wordcamp.org/2019/sponsor/devsign-technologies/">in 2019</a> and <a href="https://bharatpur.wordcamp.org/2025/sponsor/devsign-technologies/">again in 2025</a>. Our founder also spoke at <a href="https://nepal.wordcamp.org/2025/">WordCamp Nepal 2025</a> in Kathmandu, about the words people read on a website.' ),
 					),
 					'fields'  => array(
 						'title' => $text( __( 'Title', 'devsign-core' ) ),

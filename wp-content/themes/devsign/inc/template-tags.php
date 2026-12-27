@@ -126,7 +126,7 @@ function devsign_loader() {
 	if ( ! devsign_option( 'loader_show' ) || is_customize_preview() ) {
 		return;
 	}
-	$logo = devsign_image( devsign_option( 'footer_logo' ), 'full', array( 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high' ) );
+	$logo = devsign_image( devsign_option( 'footer_logo' ), 'full', array( 'alt' => get_bloginfo( 'name' ), 'loading' => 'eager', 'fetchpriority' => 'high' ) );
 	echo '<div class="loader" aria-hidden="true"><div class="loader__logo">' . ( $logo ? $logo : esc_html( get_bloginfo( 'name' ) ) ) . '</div><span class="loader__line"></span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
@@ -348,8 +348,11 @@ function devsign_logo_name( $item ) {
  */
 function devsign_logo_image( $item, $alt = '' ) {
 	$height = (int) devsign_meta( 'height', $item->ID );
+	$name   = devsign_logo_name( $item );
+	// Without $alt the name is printed beside the logo, so screen readers skip the picture; search engines still get its text.
+	$text = $alt ? array( 'alt' => $alt ) : array( 'alt' => trim( $name . ' logo' ), 'aria-hidden' => 'true' );
 	return has_post_thumbnail( $item )
-		? get_the_post_thumbnail( $item, 'medium', array( 'alt' => $alt, 'style' => '--h:' . ( $height ? $height : 44 ) . 'px', 'loading' => 'eager', 'sizes' => '210px' ) )
+		? get_the_post_thumbnail( $item, 'medium', $text + array( 'style' => '--h:' . ( $height ? $height : 44 ) . 'px', 'loading' => 'eager', 'sizes' => '210px' ) )
 		: ( $alt ? '<span class="logo-name">' . esc_html( $alt ) . '</span>' : '' );
 }
 

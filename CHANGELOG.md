@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.12 - 2026-12-27
+
+- Search engines: every logo and icon has a text; screen readers still skip the ones whose name is printed beside them.
+- The About page links to Devsign Academy and the WordCamp pages it mentions.
+- Devsign Core plugin 1.3.9: Rank Math reads the complete text of pages and services while they are edited.
+
 ## 2.1.11 - 2026-12-27
 
 - More space between sections, the same on every page.
