@@ -1,7 +1,7 @@
 <?php
 /**
- * Lets Rank Math read the complete page while a page or service is edited.
- * Their text is in settings and custom fields, so the editor alone looks almost empty to its analysis.
+ * Link previews without personal names, and the complete page text for Rank Math.
+ * The text of pages and services is in settings and custom fields, so the editor alone looks almost empty to its analysis.
  *
  * @package Devsign_Core
  */
@@ -18,6 +18,30 @@ class Devsign_SEO {
 	 */
 	public static function init() {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 99 );
+		add_filter( 'oembed_response_data', array( __CLASS__, 'preview_data' ), 20 );
+		add_filter( 'rank_math/opengraph/slack_enhanced_data', array( __CLASS__, 'preview_labels' ) );
+	}
+
+	/**
+	 * Chat apps print the author of a shared page above its title. Show the company only.
+	 *
+	 * @param array $data Data for the link preview.
+	 * @return array
+	 */
+	public static function preview_data( $data ) {
+		unset( $data['author_name'], $data['author_url'] );
+		return $data;
+	}
+
+	/**
+	 * Remove the "Written by" line Rank Math adds for link previews.
+	 *
+	 * @param array $data Label and value pairs.
+	 * @return array
+	 */
+	public static function preview_labels( $data ) {
+		unset( $data[ __( 'Written by', 'seo-by-rank-math' ) ] ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
+		return is_singular( 'post' ) ? $data : array();
 	}
 
 	/**

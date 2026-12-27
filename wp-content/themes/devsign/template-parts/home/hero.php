@@ -52,12 +52,6 @@ $flow_note = devsign_option( 'hero_flow_note' );
 						<?php foreach ( $flows as $i => $flow ) : ?>
 							<?php $steps = array_values( array_filter( array_map( 'trim', explode( "\n", $flow['steps'] ) ) ) ); ?>
 							<div class="flow__panel<?php echo $i ? '' : ' is-active'; ?>" id="flow-panel-<?php echo (int) $i; ?>" role="tabpanel" aria-labelledby="flow-tab-<?php echo (int) $i; ?>" style="--count:<?php echo count( $steps ); ?>">
-								<?php if ( $flow['message'] ) : ?>
-									<div class="flow__message">
-										<p class="flow__channel"><?php echo devsign_icon( $flow['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $flow['channel'] ); ?></span></p>
-										<p><?php echo esc_html( $flow['message'] ); ?></p>
-									</div>
-								<?php endif; ?>
 								<ol class="flow__steps">
 									<?php foreach ( $steps as $n => $step ) : ?>
 										<li class="flow__step" style="--i:<?php echo (int) $n; ?>"><span class="flow__check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m6 12.500 4 4 8-9"/></svg></span><span><?php echo esc_html( wp_strip_all_tags( $step ) ); ?></span></li>

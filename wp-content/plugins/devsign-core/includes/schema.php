@@ -159,6 +159,7 @@ function devsign_meta_schema() {
 				'default' => 'blue',
 				'options' => array( 'blue' => __( 'Blue', 'devsign-core' ), 'green' => __( 'Green', 'devsign-core' ) ),
 			),
+			'points' => array( 'type' => 'textarea', 'label' => __( 'Short labels', 'devsign-core' ), 'help' => __( 'One per line. Shown under the text on the home page.', 'devsign-core' ) ),
 		),
 		'ds_job'      => array(
 			'location' => array( 'type' => 'text', 'label' => __( 'Location', 'devsign-core' ) ),
@@ -233,7 +234,7 @@ function devsign_settings_schema() {
 	};
 	$sections = array();
 	foreach ( array_keys( devsign_home_sections() ) as $key ) {
-		$sections[] = array( 'section' => $key, 'show' => 'process' === $key ? 0 : 1 ); // The process has its place on the About page.
+		$sections[] = array( 'section' => $key, 'show' => 1 );
 	}
 	$html_help = __( 'You can use <b>, <em>, <br> and <a>.', 'devsign-core' );
 
@@ -283,7 +284,7 @@ function devsign_settings_schema() {
 		'hero'     => array(
 			'label'  => __( 'Hero', 'devsign-core' ),
 			'fields' => array(
-				'hero_tagline' => $text( __( 'Tagline', 'devsign-core' ), 'Your Trusted Digital Transformation Partner' ),
+				'hero_tagline' => $text( __( 'Tagline', 'devsign-core' ), '', __( 'Small text above the headline. Empty = not shown.', 'devsign-core' ) ),
 				'hero_tagline_icon' => $pick( __( 'Tagline icon', 'devsign-core' ), 'rocket' ),
 				'hero_tagline_color' => $color( __( 'Tagline colour', 'devsign-core' ), '#50d070' ),
 				'hero_heading' => $text( __( 'Heading (fixed part)', 'devsign-core' ), 'Empowering The Businesses Through' ),
@@ -307,15 +308,12 @@ function devsign_settings_schema() {
 					'label'   => __( 'Example projects', 'devsign-core' ),
 					'help'    => __( 'Each example is one tab. Three or four short steps work best.', 'devsign-core' ),
 					'default' => array(
-						array( 'tab' => 'Software', 'icon' => 'laptop-code', 'channel' => 'Custom software', 'message' => 'We run everything on spreadsheets. Can you build us one system?', 'steps' => "We discuss your goals and needs\nWe plan and design the system\nWe develop and test it\nWe launch it and support you", 'result' => 'One system, built for your business.' ),
-						array( 'tab' => 'Mobile App', 'icon' => 'mobile-screen', 'channel' => 'Mobile app', 'message' => 'We want our customers to book our services from their phones.', 'steps' => "We learn what customers need\nWe design every screen with you\nWe build and test the app\nWe launch it and keep improving", 'result' => 'Your service, in your customer’s hand.' ),
-						array( 'tab' => 'AI Solutions', 'icon' => 'robot', 'channel' => 'AI solution', 'message' => 'Our team answers the same questions every day. Can AI help?', 'steps' => "We find the right tasks for AI\nWe build an assistant for you\nWe test it with your team\nWe connect it to your website", 'result' => 'Faster replies, less repeated work.' ),
+						array( 'tab' => 'Software', 'steps' => "We discuss your goals and needs\nWe plan and design the system\nWe develop and test it\nWe launch it and support you", 'result' => 'One system, built for your business.' ),
+						array( 'tab' => 'Mobile App', 'steps' => "We learn what customers need\nWe design every screen with you\nWe build and test the app\nWe launch it and keep improving", 'result' => 'Your service, in your customer’s hand.' ),
+						array( 'tab' => 'AI Solutions', 'steps' => "We find the right tasks for AI\nWe build an assistant for you\nWe test it with your team\nWe connect it to your website", 'result' => 'Faster replies, less repeated work.' ),
 					),
 					'fields'  => array(
 						'tab'     => $text( __( 'Tab name', 'devsign-core' ) ),
-						'icon'    => $icon(),
-						'channel' => $text( __( 'Where it comes from', 'devsign-core' ) ),
-						'message' => $text( __( 'Message', 'devsign-core' ) ),
 						'steps'   => array( 'rows' => 4 ) + $area( __( 'Steps (one per line)', 'devsign-core' ) ),
 						'result'  => $text( __( 'Result', 'devsign-core' ) ),
 					),

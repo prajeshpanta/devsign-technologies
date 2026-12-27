@@ -1,12 +1,17 @@
 <?php
 /**
  * Working process. Numbers and the animated diagram follow the step order.
+ * The home page shows one large card per step, other pages the compact list.
  *
  * @package Devsign
  */
 
 $items = devsign_items( 'ds_step' );
 if ( ! $items ) {
+	return;
+}
+if ( is_front_page() ) {
+	get_template_part( 'template-parts/process-cards', null, array( 'steps' => $items ) );
 	return;
 }
 $custom = devsign_image( devsign_option( 'process_image' ), 'large', array( 'alt' => '' ) );
