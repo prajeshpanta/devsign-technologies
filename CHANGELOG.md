@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.11 - 2026-12-27
+
+- More space between sections, the same on every page.
+- The About page tells more about the company: its name, its start, its clients, Devsign Academy and the WordPress community.
+- Devsign Core plugin 1.3.8: settings for the longer About page text.
+
 ## 2.1.10 - 2026-12-26
 
 - New design for the single service pages below the hero: illustrated overview, one joined grid with centred points, a dark before-and-after section, a handover checklist and illustrated links to the other services.
