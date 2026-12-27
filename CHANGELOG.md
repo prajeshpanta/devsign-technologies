@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.14 - 2026-12-27
+
+- Photo gallery on the home page in the design of Devsign Academy: two rows moving in opposite directions, black and white until hovered.
+- Devsign Core plugin 1.3.11: Gallery tab in Site Settings with a field for choosing and ordering many photos.
+
 ## 2.1.13 - 2026-12-27
 
 - The working process is on the home page: one large card per step, stacking on scroll, with the step lit up in the diagram. On phones the cards are swiped.

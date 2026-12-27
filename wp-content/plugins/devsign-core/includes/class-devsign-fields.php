@@ -50,6 +50,8 @@ class Devsign_Fields {
 				'nonce'   => wp_create_nonce( 'devsign_order' ),
 				'strings' => array(
 					'choose' => __( 'Choose image', 'devsign-core' ),
+					'photos' => __( 'Choose photos', 'devsign-core' ),
+					'delete' => __( 'Remove photo', 'devsign-core' ),
 					'use'    => __( 'Use this image', 'devsign-core' ),
 					'search' => __( 'Search icons…', 'devsign-core' ),
 					'none'   => __( 'No icon', 'devsign-core' ),
@@ -70,7 +72,7 @@ class Devsign_Fields {
 	 */
 	public static function row( $name, $field, $value ) {
 		$id    = self::id( $name );
-		$group = in_array( $field['type'], array( 'repeater', 'icon', 'image' ), true );
+		$group = in_array( $field['type'], array( 'repeater', 'icon', 'image', 'gallery' ), true );
 		echo '<div class="ds-field ds-field--' . esc_attr( $field['type'] ) . '">';
 		if ( $group ) {
 			echo '<span class="ds-field__label">' . esc_html( $field['label'] ) . '</span>';
@@ -129,6 +131,13 @@ class Devsign_Fields {
 					$src ? '' : ' hidden',
 					esc_html__( 'Remove', 'devsign-core' )
 				);
+				break;
+			case 'gallery':
+				printf( '<div class="ds-gallery" data-ds-gallery><input type="hidden" name="%s" value="%s"><ul class="ds-gallery__list">', esc_attr( $name ), esc_attr( $value ) );
+				foreach ( wp_parse_id_list( $value ) as $image ) {
+					printf( '<li data-id="%d">%s<button type="button" aria-label="%s">&times;</button></li>', (int) $image, wp_get_attachment_image( $image, 'thumbnail', false, array( 'alt' => '' ) ), esc_attr__( 'Remove photo', 'devsign-core' ) );
+				}
+				echo '</ul><button type="button" class="button" data-ds-photos>' . esc_html__( 'Choose photos', 'devsign-core' ) . '</button></div>';
 				break;
 			case 'icon':
 				$icons = devsign_icons();
@@ -239,6 +248,8 @@ class Devsign_Fields {
 				return is_numeric( $value ) ? $value + 0 : '';
 			case 'image':
 				return absint( $value );
+			case 'gallery':
+				return implode( ',', array_filter( wp_parse_id_list( $value ) ) );
 			case 'toggle':
 				return $value ? 1 : 0;
 			case 'color':
