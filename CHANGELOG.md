@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.1.16 - 2026-12-28
+
+- The gallery has the plain dark background and the small title of the other dark sections.
+
 ## 2.1.15 - 2026-12-27
 
 - Gallery photos load before the visitor reaches them, so no empty frames appear.
