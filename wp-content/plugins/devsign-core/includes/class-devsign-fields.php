@@ -26,7 +26,7 @@ class Devsign_Fields {
 	 */
 	public static function assets( $hook ) {
 		$screen = get_current_screen();
-		$ours   = $screen && ( isset( devsign_post_types()[ $screen->post_type ] ) || false !== strpos( $hook, 'devsign' ) );
+		$ours   = $screen && ( isset( devsign_post_types()[ $screen->post_type ] ) || Devsign_Applications::TYPE === $screen->post_type || 'dashboard' === $screen->id || false !== strpos( $hook, 'devsign' ) );
 		if ( ! $ours ) {
 			return;
 		}

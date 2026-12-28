@@ -260,7 +260,7 @@
 			solutions.forEach( function ( card ) { middle.observe( card ); } );
 		}
 
-		/* Contact form */
+		/* Contact and application form */
 		const form = document.querySelector( '.contact-form' );
 		if ( form && window.fetch ) {
 			const status = form.querySelector( '.contact-form__status' );
@@ -274,6 +274,8 @@
 			form.addEventListener( 'submit', function ( e ) {
 				e.preventDefault();
 				if ( google && ! google.ready() ) { return; }
+				const file = form.querySelector( '[type="file"]' );
+				if ( file && file.files[ 0 ] && file.files[ 0 ].size > file.dataset.max ) { report( file.dataset.error, false ); return; }
 				button.disabled = true;
 				fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), credentials: 'omit' } )
 					.then( function ( res ) {

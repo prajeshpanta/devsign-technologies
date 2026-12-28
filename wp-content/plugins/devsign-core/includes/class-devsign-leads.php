@@ -35,7 +35,6 @@ class Devsign_Leads {
 	 * Private storage; visible to administrators only.
 	 */
 	public static function register() {
-		$cap = 'manage_options';
 		register_post_type(
 			'ds_lead',
 			array(
@@ -51,23 +50,33 @@ class Devsign_Leads {
 				'menu_position' => 34,
 				'supports'      => array( '' ),
 				'map_meta_cap'  => false,
-				'capabilities'  => array(
-					'edit_post'              => $cap,
-					'read_post'              => $cap,
-					'delete_post'            => $cap,
-					'edit_posts'             => $cap,
-					'edit_others_posts'      => $cap,
-					'delete_posts'           => $cap,
-					'delete_others_posts'    => $cap,
-					'delete_private_posts'   => $cap,
-					'delete_published_posts' => $cap,
-					'edit_private_posts'     => $cap,
-					'edit_published_posts'   => $cap,
-					'publish_posts'          => $cap,
-					'read_private_posts'     => $cap,
-					'create_posts'           => 'do_not_allow',
-				),
+				'capabilities'  => self::capabilities(),
 			)
+		);
+	}
+
+	/**
+	 * Only administrators handle personal data, and nothing is created by hand.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function capabilities() {
+		$cap = 'manage_options';
+		return array(
+			'edit_post'              => $cap,
+			'read_post'              => $cap,
+			'delete_post'            => $cap,
+			'edit_posts'             => $cap,
+			'edit_others_posts'      => $cap,
+			'delete_posts'           => $cap,
+			'delete_others_posts'    => $cap,
+			'delete_private_posts'   => $cap,
+			'delete_published_posts' => $cap,
+			'edit_private_posts'     => $cap,
+			'edit_published_posts'   => $cap,
+			'publish_posts'          => $cap,
+			'read_private_posts'     => $cap,
+			'create_posts'           => 'do_not_allow',
 		);
 	}
 
@@ -135,7 +144,7 @@ class Devsign_Leads {
 	/**
 	 * Whether a browser sent this request from another website. Works on cached pages, unlike a nonce.
 	 */
-	private static function is_foreign() {
+	public static function is_foreign() {
 		$server = static function ( $key ) {
 			return isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) : '';
 		};
@@ -157,7 +166,7 @@ class Devsign_Leads {
 	/**
 	 * Visitor address for the limit. An IPv6 user owns a whole /64 network, so that part counts.
 	 */
-	private static function visitor() {
+	public static function visitor() {
 		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$packed = filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? inet_pton( $ip ) : false;
 		return $packed ? bin2hex( substr( $packed, 0, 8 ) ) : $ip;
@@ -170,7 +179,7 @@ class Devsign_Leads {
 	 * @param int    $max  Uses allowed per hour.
 	 * @return bool False when the limit is reached.
 	 */
-	private static function allow( $name, $max ) {
+	public static function allow( $name, $max ) {
 		global $wpdb;
 		$key  = 'devsign_form_' . substr( wp_hash( $name ), 0, 20 );
 		$lock = $wpdb->prefix . $key;

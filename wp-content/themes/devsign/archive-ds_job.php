@@ -17,10 +17,14 @@ devsign_page_hero( array( 'badge' => devsign_option( 'careers_eyebrow' ), 'icon'
 				the_post();
 				?>
 				<li class="job">
-					<div>
+					<div class="job__copy">
 						<h2 class="job__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+						<?php if ( has_excerpt() ) : ?>
+							<p class="job__text"><?php echo esc_html( get_the_excerpt() ); ?></p>
+						<?php endif; ?>
 						<?php get_template_part( 'template-parts/job-meta' ); ?>
 					</div>
+					<span class="btn btn--line job__more" aria-hidden="true"><?php esc_html_e( 'View and Apply', 'devsign' ); ?><span class="btn__icon"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></span>
 				</li>
 			<?php endwhile; ?>
 		</ul>

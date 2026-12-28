@@ -1,6 +1,6 @@
 <?php
 /**
- * Message from the CEO. Shown on the About page.
+ * Message from the CEO. The home page shows the opening sentence, the About page the whole message.
  *
  * @package Devsign
  */
@@ -10,29 +10,29 @@ $message = devsign_option( 'ceo_message' );
 if ( ! $quote && ! $message ) {
 	return;
 }
-$photo = devsign_image( devsign_option( 'quote_photo' ), 'medium_large', array( 'alt' => devsign_option( 'quote_name' ), 'sizes' => '(max-width:767px) 220px, 330px' ) );
+$name  = devsign_option( 'quote_name' );
+$photo = devsign_image( devsign_option( 'quote_photo' ), 'medium_large', array( 'alt' => $name, 'sizes' => '(max-width:767px) 180px, 280px' ) );
 ?>
-<section class="section ceo" id="ceo-message" aria-labelledby="ceo-title">
+<section class="section ceo" id="ceo-message" aria-label="<?php esc_attr_e( 'Message from the CEO', 'devsign' ); ?>">
 	<div class="container">
-		<div class="section-head section-head--center" data-reveal><div>
-			<?php devsign_label( devsign_option( 'ceo_eyebrow' ), devsign_option( 'ceo_icon' ) ); ?>
-			<h2 class="headline" id="ceo-title"><?php echo devsign_heading( devsign_option( 'ceo_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
-		</div></div>
-		<figure class="ceo__card<?php echo $photo ? '' : ' ceo__card--text'; ?>" data-reveal>
-			<figcaption class="ceo__person">
-				<?php if ( $photo ) : ?>
-					<div class="ceo__photo"><?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
-				<?php endif; ?>
-				<strong><?php echo esc_html( devsign_option( 'quote_name' ) ); ?></strong>
-				<span><?php echo esc_html( devsign_option( 'quote_role' ) ); ?></span>
-			</figcaption>
+		<figure class="ceo__quote<?php echo $photo ? '' : ' ceo__quote--text'; ?>" data-reveal>
+			<?php if ( $photo ) : ?>
+				<div class="ceo__photo"><?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+			<?php endif; ?>
 			<div class="ceo__copy">
+				<svg class="ceo__mark" viewBox="0 0 54 38" aria-hidden="true"><path d="M0 0H23V23L15 38H4L11 23H0ZM31 0H54V23L46 38H35L42 23H31Z"/></svg>
 				<blockquote>
 					<?php if ( $quote ) : ?>
 						<p class="ceo__lead"><?php echo devsign_kses( $quote ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 					<?php endif; ?>
-					<div class="ceo__message"><?php echo wpautop( devsign_kses( $message ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+					<?php if ( $message && ( ! $quote || ! is_front_page() ) ) : ?>
+						<div class="ceo__message"><?php echo wpautop( devsign_kses( $message ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+					<?php endif; ?>
 				</blockquote>
+				<figcaption class="ceo__person">
+					<strong><?php echo esc_html( $name ); ?></strong>
+					<span><?php echo esc_html( devsign_option( 'quote_role' ) ); ?></span>
+				</figcaption>
 			</div>
 		</figure>
 	</div>

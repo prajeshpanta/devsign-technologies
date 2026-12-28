@@ -130,7 +130,7 @@ class Devsign_Post_Types {
 	}
 
 	/**
-	 * Order lists by menu order; hide expired jobs on the front end.
+	 * Order lists by menu order; hide closed and expired jobs on the front end.
 	 *
 	 * @param WP_Query $query Query.
 	 */
@@ -150,10 +150,17 @@ class Devsign_Post_Types {
 			$query->set(
 				'meta_query',
 				array(
-					'relation' => 'OR',
-					array( 'key' => '_devsign_deadline', 'compare' => 'NOT EXISTS' ),
-					array( 'key' => '_devsign_deadline', 'value' => '' ),
-					array( 'key' => '_devsign_deadline', 'value' => current_time( 'Y-m-d' ), 'compare' => '>=', 'type' => 'DATE' ),
+					array(
+						'relation' => 'OR',
+						array( 'key' => '_devsign_deadline', 'compare' => 'NOT EXISTS' ),
+						array( 'key' => '_devsign_deadline', 'value' => '' ),
+						array( 'key' => '_devsign_deadline', 'value' => current_time( 'Y-m-d' ), 'compare' => '>=', 'type' => 'DATE' ),
+					),
+					array(
+						'relation' => 'OR',
+						array( 'key' => '_devsign_vacancy', 'compare' => 'NOT EXISTS' ),
+						array( 'key' => '_devsign_vacancy', 'value' => 'closed', 'compare' => '!=' ),
+					),
 				)
 			);
 		}

@@ -7,10 +7,10 @@
 
 $deadline = devsign_meta( 'deadline' );
 $facts    = array(
-	'briefcase'     => devsign_meta( 'type' ),
+	'briefcase'     => devsign_job_type( get_the_ID() ),
 	'location-dot'  => devsign_meta( 'location' ),
 	/* translators: %s: date. */
-	'calendar-days' => $deadline ? sprintf( __( 'Apply before %s', 'devsign' ), date_i18n( get_option( 'date_format' ), strtotime( $deadline ) ) ) : '',
+	'calendar-days' => $deadline ? sprintf( __( 'Apply by %s', 'devsign' ), date_i18n( get_option( 'date_format' ), strtotime( $deadline ) ) ) : '',
 );
 if ( ! array_filter( $facts ) ) {
 	return;
