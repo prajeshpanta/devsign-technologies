@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.2.1 - 2026-12-28
+
+- The message from the CEO on the About page is the same as on the home page: only the large quote. The field for the longer text is removed.
+- Plugin 1.4.1.
+
 ## 2.2.0 - 2026-12-28
 
 - Job applications: every open job has an application form with CV upload. Applications are listed under Careers → Applications with status (New, Shortlisted, Interview, Selected, Rejected), notes, history, filters and CV download, and on the WordPress dashboard.
