@@ -2,6 +2,13 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.4.0 - 2026-12-28
+
+- New About page: who we are, our goal, origin story with milestones, message from the CEO, core values, giving back and the team. Sections can be ordered and hidden in Site Settings → About page; "Why choose us" is hidden there.
+- Team section on the About page: photo, name, designation, short text and LinkedIn link per person. People are managed in the new Team menu; texts are in Site Settings.
+- Corrected spelling of the CEO’s name.
+- Plugin 1.6.0.
+
 ## 2.3.0 - 2026-12-28
 
 - Client reviews on the home page: a globe with the photo of every client at their city, beside the review. Reviews are managed in the new Reviews menu; the section stays hidden until the first one is published.

@@ -21,7 +21,9 @@ if ( trim( get_the_content() ) ) {
 	the_content();
 	echo '</div>';
 }
-foreach ( array( 'about', 'ceo', 'values', 'why' ) as $devsign_section ) {
-	get_template_part( 'template-parts/home/' . $devsign_section );
+foreach ( (array) devsign_option( 'about_sections' ) as $devsign_section ) {
+	if ( ! empty( $devsign_section['show'] ) && isset( devsign_about_sections()[ $devsign_section['section'] ] ) ) {
+		get_template_part( 'template-parts/home/' . $devsign_section['section'] );
+	}
 }
 get_footer();
