@@ -110,6 +110,22 @@
 		this.focus();
 	} );
 
+	/* Application: suggest the text that belongs to the chosen status, unless it was edited. */
+	$( function () {
+		const box = $( '[data-ds-app-message]' );
+		if ( ! box.length ) { return; }
+		const texts = box.data( 'ds-app-message' );
+		const area = box.find( 'textarea' );
+		const tick = $( '[data-ds-app-email]' );
+		let suggested = area.val();
+		const show = function () { box.toggle( tick.prop( 'checked' ) ); };
+		tick.on( 'change', show );
+		show();
+		$( '#ds-app-status-select' ).on( 'change', function () {
+			if ( area.val() === suggested ) { suggested = texts[ this.value ] || ''; area.val( suggested ); }
+		} );
+	} );
+
 	$( function () {
 		$( '[data-ds-rows]' ).sortable( { handle: '.ds-row__handle', axis: 'y', placeholder: 'ds-sort-placeholder' } );
 		$( '.ds-gallery__list' ).sortable( { items: 'li', tolerance: 'pointer', update: function () { savePhotos( $( this ).closest( '[data-ds-gallery]' ) ); } } );

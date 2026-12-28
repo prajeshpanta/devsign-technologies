@@ -21,7 +21,7 @@ if ( trim( get_the_content() ) ) {
 	the_content();
 	echo '</div>';
 }
-foreach ( array( 'about', 'ceo', 'values', 'process', 'why' ) as $devsign_section ) {
+foreach ( array( 'about', 'ceo', 'values', 'why' ) as $devsign_section ) {
 	get_template_part( 'template-parts/home/' . $devsign_section );
 }
 get_footer();

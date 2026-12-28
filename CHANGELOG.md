@@ -2,6 +2,17 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.2.0 - 2026-12-28
+
+- Job applications: every open job has an application form with CV upload. Applications are listed under Careers → Applications with status (New, Shortlisted, Interview, Selected, Rejected), notes, history, filters and CV download, and on the WordPress dashboard.
+- Emails: notification to the company with the CV attached, confirmation to the applicant and optional messages when the status changes. All texts are in Site Settings → Careers.
+- Jobs have requirements, a fixed list of job types and can be opened and closed. New design for the Careers page and the job pages.
+- CVs are stored in a private folder and only administrators can download them.
+- New design for the message from the CEO: photo with one round corner, large quote and name, without a section title. It is on the home page too (opening sentence only).
+- The About page no longer shows the working process.
+- The logos circling in the closing banner can be chosen in Site Settings.
+- Plugin 1.4.0.
+
 ## 2.1.16 - 2026-12-28
 
 - The gallery has the plain dark background and the small title of the other dark sections.

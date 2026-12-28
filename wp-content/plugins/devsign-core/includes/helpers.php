@@ -62,6 +62,29 @@ function devsign_items( $post_type, $limit = -1 ) {
 }
 
 /**
+ * Whether a job accepts applications: published, not closed and not past its deadline.
+ *
+ * @param int $id Job.
+ * @return bool
+ */
+function devsign_job_is_open( $id ) {
+	$deadline = devsign_meta( 'deadline', $id );
+	return 'publish' === get_post_status( $id ) && 'closed' !== devsign_meta( 'vacancy', $id ) && ( ! $deadline || $deadline >= current_time( 'Y-m-d' ) );
+}
+
+/**
+ * Readable job type.
+ *
+ * @param int $id Job.
+ * @return string
+ */
+function devsign_job_type( $id ) {
+	$type    = (string) devsign_meta( 'type', $id );
+	$options = devsign_meta_schema()['ds_job']['type']['options'];
+	return isset( $options[ $type ] ) ? $options[ $type ] : $type;
+}
+
+/**
  * Resolve a stored link. Site-relative paths work on any domain or subdirectory.
  *
  * @param string $url      Stored URL, "/path/", "#anchor", "mailto:" or "tel:".
