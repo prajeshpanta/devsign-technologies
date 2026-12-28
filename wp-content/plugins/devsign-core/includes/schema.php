@@ -58,6 +58,13 @@ function devsign_post_types() {
 			'supports' => array( 'title', 'editor', 'page-attributes' ),
 			'hint'     => __( 'Title = question, content = answer.', 'devsign-core' ),
 		),
+		'ds_review'   => array(
+			'one'      => __( 'Review', 'devsign-core' ),
+			'many'     => __( 'Reviews', 'devsign-core' ),
+			'icon'     => 'dashicons-star-filled',
+			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Title = name of the client, excerpt = the review in the client’s own words (two or three sentences), featured image = square photo or logo (optional). Publish only real reviews, with the permission of the client. The section appears on the home page as soon as one review is published.', 'devsign-core' ),
+		),
 		'ds_job'      => array(
 			'one'      => __( 'Job Opening', 'devsign-core' ),
 			'many'     => __( 'Careers', 'devsign-core' ),
@@ -161,6 +168,20 @@ function devsign_meta_schema() {
 			),
 			'points' => array( 'type' => 'textarea', 'label' => __( 'Short labels', 'devsign-core' ), 'help' => __( 'One per line. Shown under the text on the home page.', 'devsign-core' ) ),
 		),
+		'ds_review'   => array(
+			'role'    => array( 'type' => 'text', 'label' => __( 'Position', 'devsign-core' ), 'help' => __( 'e.g. Founder', 'devsign-core' ) ),
+			'company' => array( 'type' => 'text', 'label' => __( 'Company', 'devsign-core' ) ),
+			'rating'  => array(
+				'type'    => 'select',
+				'label'   => __( 'Stars', 'devsign-core' ),
+				'default' => '',
+				'options' => array( '' => __( 'No rating given', 'devsign-core' ), '5' => '5', '4' => '4', '3' => '3', '2' => '2', '1' => '1' ),
+			),
+			'place'   => array( 'type' => 'select', 'label' => __( 'City of the client', 'devsign-core' ), 'default' => 'bharatpur', 'options' => array_map( static fn( $place ) => $place[0], devsign_places() ) + array( 'other' => __( 'Another city (fill in below)', 'devsign-core' ) ), 'help' => __( 'Places the photo on the globe.', 'devsign-core' ) ),
+			'city'    => array( 'type' => 'text', 'label' => __( 'Another city: name and country', 'devsign-core' ), 'help' => __( 'e.g. Berlin, Germany', 'devsign-core' ) ),
+			'coords'  => array( 'type' => 'text', 'label' => __( 'Another city: position', 'devsign-core' ), 'help' => __( 'Right-click the city in Google Maps and copy the two numbers, e.g. 52.52, 13.40', 'devsign-core' ) ),
+			'source'  => array( 'type' => 'url', 'label' => __( 'Link to the original review (optional)', 'devsign-core' ), 'help' => __( 'e.g. the review on Google. Visitors can then check it themselves.', 'devsign-core' ) ),
+		),
 		'ds_job'      => array(
 			'vacancy'      => array(
 				'type'    => 'select',
@@ -204,8 +225,10 @@ function devsign_home_sections() {
 		'services'   => __( 'Services', 'devsign-core' ),
 		'technology' => __( 'Technology', 'devsign-core' ),
 		'process'    => __( 'Working process', 'devsign-core' ),
+		'reviews'    => __( 'Client reviews', 'devsign-core' ),
 		'faq'        => __( 'FAQ', 'devsign-core' ),
 		'gallery'    => __( 'Photo gallery', 'devsign-core' ),
+		'news'       => __( 'Latest articles', 'devsign-core' ),
 		'contact'    => __( 'Contact form', 'devsign-core' ),
 	);
 }
@@ -385,9 +408,9 @@ function devsign_settings_schema() {
 						'label'  => $text( __( 'Label', 'devsign-core' ) ),
 					),
 				),
-				'about_image2'  => $image( __( 'Large photo (top)', 'devsign-core' ), __( 'Shown 3:2. At least 1200 pixels wide looks sharp on every screen.', 'devsign-core' ) ),
-				'about_image1'  => $image( __( 'Small photo (left)', 'devsign-core' ), __( 'Shown 5:4. At least 600 pixels wide.', 'devsign-core' ) ),
-				'about_image4'  => $image( __( 'Small photo (right)', 'devsign-core' ) ),
+				'about_image2'  => $image( __( 'Large photo (top)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1600 × 1200 pixels.', 'devsign-core' ) ),
+				'about_image1'  => $image( __( 'Small photo (left)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
+				'about_image4'  => $image( __( 'Small photo (right)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
 				'quote_text'    => $area( __( 'CEO message: text', 'devsign-core' ), 'Technology is not just about code. It is about <b>solving real problems</b>, creating meaningful experiences, and <b>driving growth</b> for businesses and communities.', __( 'Shown large on the home page and the About page. Put important words between <b> and </b>.', 'devsign-core' ) ),
 				'quote_name'    => $text( __( 'CEO message: name', 'devsign-core' ), 'Dipendra Sunwar' ),
 				'quote_role'    => $text( __( 'CEO message: role', 'devsign-core' ), 'CEO/Founder, Devsign Technologies' ),
@@ -435,6 +458,23 @@ function devsign_settings_schema() {
 						'text'  => $area( __( 'Text', 'devsign-core' ) ),
 					),
 				),
+			),
+		),
+		'reviews'  => array(
+			'label'  => __( 'Reviews & blog', 'devsign-core' ),
+			'fields' => array(
+				'reviews_eyebrow'  => $text( __( 'Reviews: small title', 'devsign-core' ), 'Client Reviews' ),
+				'reviews_icon'     => $pick( __( 'Reviews: small title icon', 'devsign-core' ), 'star' ),
+				'reviews_heading'  => $text( __( 'Reviews: heading', 'devsign-core' ), 'What Our Clients *Say*', __( 'Words between *stars* get the brand colours. The reviews themselves are in the Reviews menu.', 'devsign-core' ) ),
+				'reviews_text'     => $area( __( 'Reviews: text', 'devsign-core' ), 'Words from the people we have worked with, and where they are.' ),
+				'reviews_label'    => $text( __( 'Reviews: button label', 'devsign-core' ), 'Read all reviews' ),
+				'reviews_url'      => $url( __( 'Reviews: button link', 'devsign-core' ), '', __( 'e.g. your Google Business Profile. Without a link the button is hidden.', 'devsign-core' ) ),
+				'reviews_autoplay' => $toggle( __( 'Reviews: change automatically', 'devsign-core' ), 1, __( 'Pauses while a visitor points at or uses the globe.', 'devsign-core' ) ),
+				'news_eyebrow'     => $text( __( 'Blog on the home page: small title', 'devsign-core' ), 'From Our Blog' ),
+				'news_icon'        => $pick( __( 'Blog on the home page: small title icon', 'devsign-core' ), 'message' ),
+				'news_heading'     => $text( __( 'Blog on the home page: heading', 'devsign-core' ), 'Latest *Articles*', __( 'The three newest articles are shown.', 'devsign-core' ) ),
+				'news_text'        => $area( __( 'Blog on the home page: text', 'devsign-core' ), 'Plain answers about software, websites and AI, to help you plan your next project.' ),
+				'news_label'       => $text( __( 'Blog on the home page: button label', 'devsign-core' ), 'See All Articles' ),
 			),
 		),
 		'gallery'  => array(

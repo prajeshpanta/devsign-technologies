@@ -2,6 +2,19 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.3.0 - 2026-12-28
+
+- Client reviews on the home page: a globe with the photo of every client at their city, beside the review. Reviews are managed in the new Reviews menu; the section stays hidden until the first one is published.
+- The three newest articles on the home page.
+- Texts of both sections: Site Settings → Reviews & blog.
+- The globe is drawn by cobe 2.2.1 (MIT), loaded only when the section comes near the screen.
+- Plugin 1.5.0.
+
+## 2.2.2 - 2026-12-28
+
+- The same gap between sections on every page, as on Devsign Academy: 96 pixels above and below the content of each section, 80 on phones. Light sections, dark blocks, page headers and the closing banner all follow one value (`--space`).
+- The three photos of the About section have the same 4:3 shape: one large above two small.
+
 ## 2.2.1 - 2026-12-28
 
 - The message from the CEO on the About page is the same as on the home page: only the large quote. The field for the longer text is removed.
