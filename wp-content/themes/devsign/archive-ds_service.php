@@ -20,7 +20,7 @@ devsign_page_hero(
 $items = devsign_items( 'ds_service' );
 if ( $items ) :
 	?>
-	<div class="services services--page">
+	<div class="services">
 		<div class="panel__inner">
 			<ul class="service-cards">
 				<?php

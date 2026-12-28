@@ -62,6 +62,54 @@ function devsign_items( $post_type, $limit = -1 ) {
 }
 
 /**
+ * Cities for the reviews globe: label, country, latitude, longitude.
+ *
+ * @return array<string,array>
+ */
+function devsign_places() {
+	return array(
+		'bharatpur'  => array( 'Bharatpur, Nepal', 27.68, 84.43 ),
+		'kathmandu'  => array( 'Kathmandu, Nepal', 27.72, 85.32 ),
+		'lalitpur'   => array( 'Lalitpur, Nepal', 27.67, 85.32 ),
+		'pokhara'    => array( 'Pokhara, Nepal', 28.21, 83.99 ),
+		'butwal'     => array( 'Butwal, Nepal', 27.70, 83.45 ),
+		'biratnagar' => array( 'Biratnagar, Nepal', 26.45, 87.27 ),
+		'nepalgunj'  => array( 'Nepalgunj, Nepal', 28.05, 81.62 ),
+		'delhi'      => array( 'New Delhi, India', 28.61, 77.21 ),
+		'dubai'      => array( 'Dubai, UAE', 25.20, 55.27 ),
+		'doha'       => array( 'Doha, Qatar', 25.29, 51.53 ),
+		'singapore'  => array( 'Singapore', 1.35, 103.82 ),
+		'tokyo'      => array( 'Tokyo, Japan', 35.68, 139.69 ),
+		'sydney'     => array( 'Sydney, Australia', -33.87, 151.21 ),
+		'melbourne'  => array( 'Melbourne, Australia', -37.81, 144.96 ),
+		'london'     => array( 'London, United Kingdom', 51.51, -0.13 ),
+		'new-york'   => array( 'New York, USA', 40.71, -74.01 ),
+		'toronto'    => array( 'Toronto, Canada', 43.65, -79.38 ),
+	);
+}
+
+/**
+ * City, country and position of a review.
+ *
+ * @param int $id Review.
+ * @return array Label, country, latitude and longitude; the position is null when it is unknown.
+ */
+function devsign_review_place( $id ) {
+	$places = devsign_places();
+	$key    = (string) devsign_meta( 'place', $id );
+	if ( isset( $places[ $key ] ) ) {
+		list( $label, $lat, $lng ) = $places[ $key ];
+	} else {
+		$label = (string) devsign_meta( 'city', $id );
+		$known = preg_match( '/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/', (string) devsign_meta( 'coords', $id ), $m ) && abs( $m[1] ) <= 90 && abs( $m[2] ) <= 180;
+		$lat   = $known ? (float) $m[1] : null;
+		$lng   = $known ? (float) $m[2] : null;
+	}
+	$parts = array_map( 'trim', explode( ',', $label ) );
+	return array( 'label' => $label, 'country' => end( $parts ), 'lat' => $lat, 'lng' => $lng );
+}
+
+/**
  * Whether a job accepts applications: published, not closed and not past its deadline.
  *
  * @param int $id Job.

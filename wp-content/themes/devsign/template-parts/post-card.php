@@ -7,6 +7,7 @@
 
 $is_post = 'post' === get_post_type();
 $lead    = ! empty( $args['lead'] ) && $is_post && has_post_thumbnail();
+$tag     = empty( $args['tag'] ) ? 'h2' : 'h3';
 $topic   = $is_post ? devsign_post_topic() : null;
 ?>
 <article <?php post_class( $lead ? 'post-card post-card--lead' : 'post-card' ); ?>>
@@ -19,7 +20,7 @@ $topic   = $is_post ? devsign_post_topic() : null;
 				<a class="post-card__topic" href="<?php echo esc_url( get_category_link( $topic ) ); ?>"><?php echo esc_html( $topic->name ); ?></a>
 			<?php endif; ?>
 		<?php endif; ?>
-		<h2 class="post-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+		<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="post-card__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 		<p class="post-card__text"><?php echo esc_html( wp_trim_words( get_the_excerpt(), $lead ? 36 : 24 ) ); ?></p>
 		<div class="post-card__foot">
 			<?php if ( $is_post ) : ?>
