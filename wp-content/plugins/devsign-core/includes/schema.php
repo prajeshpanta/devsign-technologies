@@ -58,6 +58,13 @@ function devsign_post_types() {
 			'supports' => array( 'title', 'editor', 'page-attributes' ),
 			'hint'     => __( 'Title = question, content = answer.', 'devsign-core' ),
 		),
+		'ds_team'     => array(
+			'one'      => __( 'Team Member', 'devsign-core' ),
+			'many'     => __( 'Team', 'devsign-core' ),
+			'icon'     => 'dashicons-businessperson',
+			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Title = name, excerpt = short text about the person, featured image = square photo (at least 400 × 400). Without a photo the first letters of the name are shown. Drag the list to change the order. Shown on the About page.', 'devsign-core' ),
+		),
 		'ds_review'   => array(
 			'one'      => __( 'Review', 'devsign-core' ),
 			'many'     => __( 'Reviews', 'devsign-core' ),
@@ -168,6 +175,10 @@ function devsign_meta_schema() {
 			),
 			'points' => array( 'type' => 'textarea', 'label' => __( 'Short labels', 'devsign-core' ), 'help' => __( 'One per line. Shown under the text on the home page.', 'devsign-core' ) ),
 		),
+		'ds_team'     => array(
+			'role'     => array( 'type' => 'text', 'label' => __( 'Designation', 'devsign-core' ), 'help' => __( 'e.g. Full Stack Mentor', 'devsign-core' ) ),
+			'linkedin' => array( 'type' => 'url', 'label' => __( 'LinkedIn profile (optional)', 'devsign-core' ) ),
+		),
 		'ds_review'   => array(
 			'role'    => array( 'type' => 'text', 'label' => __( 'Position', 'devsign-core' ), 'help' => __( 'e.g. Founder', 'devsign-core' ) ),
 			'company' => array( 'type' => 'text', 'label' => __( 'Company', 'devsign-core' ) ),
@@ -234,6 +245,24 @@ function devsign_home_sections() {
 }
 
 /**
+ * Sections of the About page that can be reordered or hidden.
+ *
+ * @return array<string,string>
+ */
+function devsign_about_sections() {
+	return array(
+		'about'  => __( 'Who we are', 'devsign-core' ),
+		'goal'   => __( 'Our goal', 'devsign-core' ),
+		'story'  => __( 'Origin story', 'devsign-core' ),
+		'ceo'    => __( 'Message from the CEO', 'devsign-core' ),
+		'values' => __( 'Core values', 'devsign-core' ),
+		'giving' => __( 'Giving back', 'devsign-core' ),
+		'team'   => __( 'Team', 'devsign-core' ),
+		'why'    => __( 'Why choose us', 'devsign-core' ),
+	);
+}
+
+/**
  * Settings, grouped in tabs.
  *
  * @return array<string,array>
@@ -279,6 +308,10 @@ function devsign_settings_schema() {
 	$sections = array();
 	foreach ( array_keys( devsign_home_sections() ) as $key ) {
 		$sections[] = array( 'section' => $key, 'show' => 1 );
+	}
+	$about_sections = array();
+	foreach ( array_keys( devsign_about_sections() ) as $key ) {
+		$about_sections[] = array( 'section' => $key, 'show' => 'why' === $key ? 0 : 1 );
 	}
 	$html_help = __( 'You can use <b>, <em>, <br> and <a>.', 'devsign-core' );
 
@@ -375,20 +408,8 @@ function devsign_settings_schema() {
 				'about_heading' => $area( __( 'Introduction', 'devsign-core' ), 'Devsign Technologies is a software development and digital transformation company committed to helping businesses innovate, grow, and stay competitive in an increasingly digital world.' ),
 				'about_text'    => $area( __( 'Text', 'devsign-core' ), 'As a software company in Chitwan, we build websites, mobile apps, custom software and AI tools for startups, SMEs, enterprises and organisations.', $html_help ),
 				'about_page_intro' => $area( __( 'About page: introduction', 'devsign-core' ), 'We are a software company in Bharatpur, Chitwan. Since 2016 we have designed and built websites, apps and business systems for clients in Nepal and abroad.', __( 'Replaces the introduction above on the About page. Leave empty to show the same one as on the home page.', 'devsign-core' ) ),
-				'about_page_story' => array( 'rows' => 7 ) + $area( __( 'About page: longer text', 'devsign-core' ), "Our name is two words joined together: <strong>dev</strong>elopment and de<strong>sign</strong>. It is also how we work. The people who draw the screens and the people who write the code work side by side, so a good idea does not get lost between them.\n\nWe started in Chitwan with websites, software and branding, and we are still based here. Today we also build mobile apps, online stores and AI tools, and we stay on to support them after launch.", __( 'Replaces the text above on the About page. An empty line starts a new paragraph.', 'devsign-core' ) ),
-				'about_page_points' => array(
-					'type'    => 'repeater',
-					'label'   => __( 'About page: more about the company', 'devsign-core' ),
-					'default' => array(
-						array( 'title' => 'Who we work with', 'text' => 'Businesses in education, tourism, real estate and retail, and corporate offices. You may need a first website, or one system to replace a pile of spreadsheets. Either way, we start by asking how you work today.' ),
-						array( 'title' => 'We also teach', 'text' => '<a href="https://devsignacademy.com/">Devsign Academy</a> is our training wing. People learn web development, Python, WordPress, UI/UX design and digital marketing there, on practical projects and with mentors from the industry.' ),
-						array( 'title' => 'Part of the WordPress community', 'text' => 'We sponsored WordCamp Bharatpur <a href="https://bharatpur.wordcamp.org/2019/sponsor/devsign-technologies/">in 2019</a> and <a href="https://bharatpur.wordcamp.org/2025/sponsor/devsign-technologies/">again in 2025</a>. Our founder also spoke at <a href="https://nepal.wordcamp.org/2025/">WordCamp Nepal 2025</a> in Kathmandu, about the words people read on a website.' ),
-					),
-					'fields'  => array(
-						'title' => $text( __( 'Title', 'devsign-core' ) ),
-						'text'  => $area( __( 'Text', 'devsign-core' ) ),
-					),
-				),
+				'about_page_label' => $text( __( 'About page: small title of the introduction', 'devsign-core' ), 'Who We Are' ),
+				'about_page_story' => array( 'rows' => 7 ) + $area( __( 'About page: longer text', 'devsign-core' ), "We work with businesses in education, tourism, real estate and retail, and with corporate offices. Some need a first website. Others need one system to replace a pile of spreadsheets.\n\nEither way, we start by asking how you work today. We explain our advice in plain words, keep you involved, and stay on to support the product after launch.", __( 'Replaces the text above on the About page. Leave an empty line between paragraphs.', 'devsign-core' ) ),
 				'about_label1'  => $text( __( 'First button label (home page only)', 'devsign-core' ), 'More About Us' ),
 				'about_url1'    => $url( __( 'First button link', 'devsign-core' ), '/about-us/' ),
 				'about_label2'  => $text( __( 'Second button label', 'devsign-core' ), 'See Our Services' ),
@@ -412,9 +433,13 @@ function devsign_settings_schema() {
 				'about_image1'  => $image( __( 'Small photo (left)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
 				'about_image4'  => $image( __( 'Small photo (right)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
 				'quote_text'    => $area( __( 'CEO message: text', 'devsign-core' ), 'Technology is not just about code. It is about <b>solving real problems</b>, creating meaningful experiences, and <b>driving growth</b> for businesses and communities.', __( 'Shown large on the home page and the About page. Put important words between <b> and </b>.', 'devsign-core' ) ),
-				'quote_name'    => $text( __( 'CEO message: name', 'devsign-core' ), 'Dipendra Sunwar' ),
+				'quote_name'    => $text( __( 'CEO message: name', 'devsign-core' ), 'Dipendra Sunuwar' ),
 				'quote_role'    => $text( __( 'CEO message: role', 'devsign-core' ), 'CEO/Founder, Devsign Technologies' ),
 				'quote_photo'   => $image( __( 'CEO message: photo', 'devsign-core' ), __( 'Shown square. At least 600 pixels wide.', 'devsign-core' ) ),
+				'team_eyebrow'   => $text( __( 'Team (About page): small title', 'devsign-core' ), 'Meet Our Team' ),
+				'team_icon'      => $pick( __( 'Team: small title icon', 'devsign-core' ), 'users' ),
+				'team_heading'   => $text( __( 'Team: heading', 'devsign-core' ), 'The People *Behind Devsign*', __( 'Words between *stars* get the brand colours. The people themselves are in the Team menu.', 'devsign-core' ) ),
+				'team_text'      => $area( __( 'Team: text', 'devsign-core' ), 'The people who plan, design, build and support your project.' ),
 				'values_eyebrow' => $text( __( 'Core values (About page): small title', 'devsign-core' ), 'What We Stand For' ),
 				'values_icon'    => $pick( __( 'Core values: small title icon', 'devsign-core' ), 'star' ),
 				'values_heading' => $text( __( 'Core values: heading', 'devsign-core' ), 'Our Core *Values*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
@@ -456,6 +481,85 @@ function devsign_settings_schema() {
 						'icon'  => $icon(),
 						'title' => $text( __( 'Title', 'devsign-core' ) ),
 						'text'  => $area( __( 'Text', 'devsign-core' ) ),
+					),
+				),
+			),
+		),
+		'story'    => array(
+			'label'  => __( 'About page', 'devsign-core' ),
+			'fields' => array(
+				'about_sections' => array(
+					'type'       => 'repeater',
+					'label'      => __( 'About page sections', 'devsign-core' ),
+					'help'       => __( 'Drag to reorder, untick to hide. The texts of the introduction, team, values and CEO message are in the About tab.', 'devsign-core' ),
+					'default'    => $about_sections,
+					'keep_empty' => true,
+					'fields'     => array(
+						'section' => array( 'type' => 'select', 'label' => __( 'Section', 'devsign-core' ), 'options' => devsign_about_sections() ),
+						'show'    => array( 'type' => 'toggle', 'label' => __( 'Visible', 'devsign-core' ), 'default' => 1 ),
+					),
+				),
+				'goal_eyebrow'   => $text( __( 'Goal: small title', 'devsign-core' ), 'Our Goal' ),
+				'goal_icon'      => $pick( __( 'Goal: small title icon', 'devsign-core' ), 'lightbulb' ),
+				'goal_heading'   => $text( __( 'Goal: heading', 'devsign-core' ), 'Technology That *Solves Real Problems*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'goal_text'      => $area( __( 'Goal: text', 'devsign-core' ), 'We want every business we work with to get more done with less effort, and Chitwan to be a place where good technology is made.' ),
+				'goal_items'     => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Goal: points', 'devsign-core' ),
+					'help'    => __( 'Three fit in one row.', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'line-target', 'title' => 'For our clients', 'text' => 'Websites, apps and systems that are easy to use, solve a clear problem and can grow with the business.' ),
+						array( 'icon' => 'line-users-round', 'title' => 'For people who learn', 'text' => 'Practical skills. At <a href="https://devsignacademy.com/">Devsign Academy</a>, our training wing, people learn on real projects with mentors from the industry.' ),
+						array( 'icon' => 'line-map-pin', 'title' => 'For our community', 'text' => 'Sharing what we know, and supporting the people and events that bring technology and design to Chitwan and Nepal.' ),
+					),
+					'fields'  => array(
+						'icon'  => $icon(),
+						'title' => $text( __( 'Title', 'devsign-core' ) ),
+						'text'  => $area( __( 'Text', 'devsign-core' ), '', $html_help ),
+					),
+				),
+				'story_eyebrow'  => $text( __( 'Origin story: small title', 'devsign-core' ), 'Origin Story' ),
+				'story_icon'     => $pick( __( 'Origin story: small title icon', 'devsign-core' ), 'calendar-days' ),
+				'story_heading'  => $text( __( 'Origin story: heading', 'devsign-core' ), 'Two Words, *One Team*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'story_text'     => $area( __( 'Origin story: text', 'devsign-core' ), 'Our name is <strong>dev</strong>elopment and de<strong>sign</strong> joined together. It is also how we work: designers and developers, side by side.', $html_help ),
+				'story_items'    => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Origin story: milestones', 'devsign-core' ),
+					'help'    => __( 'In order of time. Three to five look best.', 'devsign-core' ),
+					'default' => array(
+						array( 'year' => '2016', 'title' => 'The start in Chitwan', 'text' => 'Devsign Technologies is founded in Bharatpur to design and build websites, software and brands.' ),
+						array( 'year' => '2019', 'title' => 'First WordCamp in Bharatpur', 'text' => 'We are a <a href="https://bharatpur.wordcamp.org/2019/thank-you-devsign-for-being-bronze-sponsor/">Bronze Sponsor</a> of the city’s first WordCamp, and our founder is one of the <a href="https://bharatpur.wordcamp.org/2019/organizer/dipendra-sunuwar-sponsor-wrangler/">organisers</a>.' ),
+						array( 'year' => '2025', 'title' => 'Back on the stage', 'text' => 'Our founder speaks on UX writing at <a href="https://nepal.wordcamp.org/2025/speaker/dipendra-sunuwar/">WordCamp Nepal</a>. We return to WordCamp Bharatpur as <a href="https://bharatpur.wordcamp.org/2025/a-big-thank-you-to-our-silver-sponsor-devsign-technologies/">Silver Sponsor</a>.' ),
+						array( 'year' => 'Today', 'title' => 'More than websites', 'text' => 'We work for clients in education, tourism, real estate and retail, and train new talent at <a href="https://devsignacademy.com/">Devsign Academy</a>.' ),
+					),
+					'fields'  => array(
+						'year'  => $text( __( 'Year', 'devsign-core' ) ),
+						'title' => $text( __( 'Title', 'devsign-core' ) ),
+						'text'  => $area( __( 'Text', 'devsign-core' ), '', $html_help ),
+					),
+				),
+				'giving_eyebrow' => $text( __( 'Giving back: small title', 'devsign-core' ), 'Giving Back' ),
+				'giving_icon'    => $pick( __( 'Giving back: small title icon', 'devsign-core' ), 'handshake' ),
+				'giving_heading' => $text( __( 'Giving back: heading', 'devsign-core' ), 'We Sponsor and *Contribute*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'giving_text'    => $area( __( 'Giving back: text', 'devsign-core' ), 'We learned a lot from communities that share what they know. Supporting them is our way of passing it on.' ),
+				'giving_image'   => $image( __( 'Giving back: photo', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
+				'giving_items'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Giving back: events and organisations', 'devsign-core' ),
+					'default' => array(
+						array( 'icon' => 'globe', 'title' => 'WordCamp', 'tag' => 'Sponsor 2019 and 2025', 'text' => 'The conference of the WordPress community. We sponsored WordCamp Bharatpur twice.', 'url' => 'https://bharatpur.wordcamp.org/2025/sponsor/devsign-technologies/' ),
+						array( 'icon' => 'palette', 'title' => 'Think Purple – Design Circle', 'tag' => '', 'text' => 'A community where designers, creators and curious people meet and learn from each other.', 'url' => '' ),
+						array( 'icon' => 'lightbulb', 'title' => 'Nepal Aaviskar Kendra', 'tag' => '', 'text' => 'The National Innovation Center, a non-profit that helps Nepali innovators turn their ideas into products.', 'url' => 'https://nicnepal.org/' ),
+						array( 'icon' => 'location-dot', 'title' => 'Better Chitwan', 'tag' => '', 'text' => 'Working for the place we live and work in.', 'url' => '' ),
+						array( 'icon' => 'graduation-cap', 'title' => 'SMC IT Club', 'tag' => '', 'text' => 'Students who explore technology together, outside the classroom.', 'url' => '' ),
+					),
+					'fields'  => array(
+						'icon'  => $icon(),
+						'logo'  => $image( __( 'Logo (optional, replaces the icon)', 'devsign-core' ) ),
+						'title' => $text( __( 'Name', 'devsign-core' ) ),
+						'tag'   => $text( __( 'Our part, e.g. Sponsor 2025', 'devsign-core' ) ),
+						'text'  => $area( __( 'Text', 'devsign-core' ) ),
+						'url'   => $url( __( 'Link (optional)', 'devsign-core' ) ),
 					),
 				),
 			),

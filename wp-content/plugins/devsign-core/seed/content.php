@@ -95,7 +95,7 @@ return array(
 		'about_image1' => array( 'about-1.jpg', 'Developer working on a laptop' ),
 		'about_image2' => array( 'about-2.jpg', 'Devsign at WordCamp Nepal' ),
 		'about_image4' => array( 'about-4.jpg', 'Team member giving a presentation about design' ),
-		'quote_photo'  => array( 'dipendra-sir.jpeg', 'Dipendra Sunwar' ),
+		'quote_photo'  => array( 'dipendra-sir.jpeg', 'Dipendra Sunuwar' ),
 		'footer_logo'  => array( 'logo-white.svg', 'Devsign Technologies' ),
 	),
 	'footer_services' => array(
