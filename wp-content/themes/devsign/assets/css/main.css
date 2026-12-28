@@ -47,7 +47,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Small title in a rounded label (hero, clients, about) */
 .label{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;padding:5px 16px;border:1px solid color-mix(in srgb,var(--green) 50%,transparent);border-radius:50px;background:color-mix(in srgb,var(--green) 9%,#fff);color:var(--eyebrow);font:700 14px/1.6 var(--display);letter-spacing:.01em}
 .section-head--center .label{margin-inline:auto}
-:is(.hero,.services,.process,.svc-changes,.page-hero) .label{border-color:color-mix(in srgb,var(--green) 32%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent);color:var(--tagline)}
+:is(.hero,.services,.process,.svc-changes,.page-hero,.gallery) .label{border-color:color-mix(in srgb,var(--green) 32%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent);color:var(--tagline)}
 
 /* Headlines */
 .headline em{font-style:normal}
@@ -385,8 +385,7 @@ html:not(.js) .flow__tabs{display:none}
 }
 
 /* Photo gallery: two full-width rows moving in opposite directions, as on devsignacademy.com */
-.gallery{padding-block:var(--inset);overflow:hidden;background:linear-gradient(rgba(31,41,55,.2),rgba(31,41,55,.2)),radial-gradient(at 0 100%,var(--footer-glow) 0,transparent 50%),radial-gradient(at 100% 0,var(--footer-glow) 0,transparent 50%),#1f2937}
-.gallery .label{background:rgba(255,255,255,.86);color:#0b5d33}
+.gallery{padding-block:var(--inset);overflow:hidden;background:var(--night)}
 .gallery__rows{display:grid;gap:24px}
 .marquee--photos{-webkit-mask-image:none;mask-image:none}
 .marquee--photos li{box-sizing:content-box;width:clamp(260px,27vw,400px);padding-right:24px}
