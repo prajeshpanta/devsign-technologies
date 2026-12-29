@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.8.1 - 2026-12-29
+
+- Core values: the text of each card is the large main sentence again.
+- Plugin 1.10.1.
+
 ## 2.8.0 - 2026-12-29
 
 - About page: new texts for the headline, introduction, goal, origin story and core values.
