@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.8.2 - 2026-12-29
+
+- Core values: icon, title and text are centred in the cards, with evenly filled lines.
+- Plugin 1.10.2.
+
 ## 2.8.1 - 2026-12-29
 
 - Core values: the text of each card is the large main sentence again.
