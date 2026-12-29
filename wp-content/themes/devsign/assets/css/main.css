@@ -253,7 +253,7 @@ html:not(.js) .flow__tabs{display:none}
 
 /* Core values. Three cards in a row; the last row stretches to fill the width */
 .values__list{display:flex;flex-wrap:wrap;gap:18px}
-.value{position:relative;isolation:isolate;overflow:hidden;flex:1 1 calc((100% - 36px)/3);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:18px;align-items:center;padding:clamp(24px,2.3vw,34px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,#fff,var(--tile));transition:border-color .35s,box-shadow .5s,transform .5s var(--ease)}
+.value{position:relative;isolation:isolate;overflow:hidden;flex:1 1 calc((100% - 36px)/3);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(28px,2.6vw,38px) clamp(18px,1.5vw,24px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,#fff,var(--tile));transition:border-color .35s,box-shadow .5s,transform .5s var(--ease)}
 .value:first-child:nth-last-child(4),.value:first-child:nth-last-child(4)~.value{flex-basis:calc((100% - 18px)/2)}
 .value::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 0 0,color-mix(in srgb,var(--primary) 26%,#fff),transparent),radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,var(--green) 28%,#fff),transparent);opacity:0;transition:opacity .45s}
 .value:hover{border-color:color-mix(in srgb,var(--green) 65%,#fff);box-shadow:0 26px 44px -30px color-mix(in srgb,var(--dark) 50%,transparent);transform:translateY(-5px)}
@@ -265,10 +265,10 @@ html:not(.js) .flow__tabs{display:none}
 .value:hover .value__icon{border-color:var(--green)}
 .value:hover .value__icon::after{opacity:1}
 .value:hover .value__icon svg{transform:scale(1.1)}
-.value__title{font-size:clamp(23px,1.9vw,28px);line-height:1.15;letter-spacing:-.03em;color:var(--dark)}
-.value__lead,.value__text{grid-column:1/-1;align-self:start}
-.value__lead{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font:600 18.5px/1.4 var(--display);letter-spacing:-.012em;color:var(--dark);text-wrap:pretty}
-.value__text{margin-top:10px;font-size:16.5px;line-height:1.6;text-wrap:pretty}
+.value__title{margin-top:20px;font-size:clamp(23px,1.9vw,28px);line-height:1.15;letter-spacing:-.03em;color:var(--dark)}
+.value__lead,.value__text{align-self:stretch}
+.value__lead{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font:600 clamp(16px,1.15vw,16.5px)/1.6 var(--display);letter-spacing:-.018em;color:var(--dark);text-wrap:balance}
+.value__text{margin-top:10px;font-size:16.5px;line-height:1.6;text-wrap:balance}
 .value__title+.value__text{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 @media (max-width:991px){.value{flex-basis:calc((100% - 18px)/2)}}
 
@@ -1046,7 +1046,7 @@ a.label:hover{border-color:var(--green)}
 	.nav-toggle{width:44px;height:44px}
 	.hero{padding-top:108px}
 	.values__list{gap:14px}
-	.values__list .value{flex-basis:100%;column-gap:16px;border-radius:24px}
+	.values__list .value{flex-basis:100%;border-radius:24px}
 	.value__icon{width:62px;height:62px;font-size:25px}
 	.value__icon::before,.value__icon::after{inset:5px}
 	.value__lead{margin-top:18px;padding-top:16px}
