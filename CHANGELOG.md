@@ -2,6 +2,13 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.8.0 - 2026-12-29
+
+- About page: new texts for the headline, introduction, goal, origin story and core values.
+- The headline at the top and the heading of the introduction are separate settings.
+- Section texts can have several paragraphs; five goals fill two rows.
+- Plugin 1.10.0.
+
 ## 2.7.1 - 2026-12-29
 
 - Changes to team members, projects, reviews and other items show on the website at once: saving, removing or reordering them clears the pages saved by LiteSpeed Cache.

@@ -59,6 +59,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .headline--small{font-size:clamp(26px,2.4vw,34px)}
 .section-head{margin-bottom:clamp(28px,3.4vw,48px)}
 .section-head__text{max-width:36em;margin-top:14px;font-size:18px;text-wrap:pretty}
+.section-head__text p+p{margin-top:14px}
 .section-head--center{max-width:760px;margin-inline:auto;text-align:center}
 .section-head--center .section-head__text{margin-inline:auto}
 
@@ -268,6 +269,7 @@ html:not(.js) .flow__tabs{display:none}
 .value__lead,.value__text{grid-column:1/-1;align-self:start}
 .value__lead{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font:600 18.5px/1.4 var(--display);letter-spacing:-.012em;color:var(--dark);text-wrap:pretty}
 .value__text{margin-top:10px;font-size:16.5px;line-height:1.6;text-wrap:pretty}
+.value__title+.value__text{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 @media (max-width:991px){.value{flex-basis:calc((100% - 18px)/2)}}
 
 /* Why choose us */
@@ -475,6 +477,11 @@ html:not(.js) .flow__tabs{display:none}
 /* Our goal */
 .goal{background:radial-gradient(70% 60% at 88% 0,#0d5570 0,transparent 70%),radial-gradient(50% 50% at 0 100%,#06403f 0,transparent 75%),var(--dark)}
 .goal__list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (min-width:992px){
+	.goal__list{grid-template-columns:repeat(6,minmax(0,1fr))}
+	.goal__item{grid-column:span 2}
+	.goal__item:first-child:nth-last-child(5)~.goal__item:nth-child(n+4){grid-column:span 3}
+}
 .goal__item{padding:clamp(26px,2.5vw,38px);border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(255,255,255,.04);color:var(--on-dark)}
 .goal__icon{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-size:28px}
 .goal__item h3{margin-top:24px;font-size:clamp(22px,1.8vw,26px);letter-spacing:-.025em;color:#fff}

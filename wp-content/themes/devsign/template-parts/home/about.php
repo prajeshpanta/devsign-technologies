@@ -19,7 +19,7 @@ foreach ( array( 'about_image2', 'about_image1', 'about_image4' ) as $i => $key 
 	<div class="container about__grid<?php echo $photos ? '' : ' about__grid--text'; ?>">
 		<div class="about__copy">
 			<?php devsign_label( devsign_option( $is_about ? 'about_page_label' : 'about_eyebrow' ), devsign_option( 'about_icon' ) ); ?>
-			<h2 class="headline"><?php echo devsign_heading( devsign_option( $is_about ? 'about_page_title' : 'about_title' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<h2 class="headline"><?php echo devsign_heading( devsign_option( $is_about ? 'about_page_heading' : 'about_title' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<p class="about__statement"><?php echo devsign_heading( $intro ? $intro : devsign_option( 'about_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<div class="about__text"><?php echo $story ? wpautop( devsign_kses( $story ) ) : devsign_kses( devsign_option( 'about_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<?php if ( $stats ) : ?>
