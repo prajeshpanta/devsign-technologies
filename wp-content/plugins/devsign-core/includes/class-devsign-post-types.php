@@ -55,7 +55,8 @@ class Devsign_Post_Types {
 					'exclude_from_search' => ! $public,
 					'show_ui'             => true,
 					'show_in_nav_menus'   => $public,
-					'show_in_rest'        => $public,
+					// The block editor hides the fields in a closed bar, so types that live from their fields use the classic one.
+					'show_in_rest'        => $public && empty( $def['classic'] ),
 					'menu_icon'           => $def['icon'],
 					'menu_position'       => $position++,
 					'supports'            => $def['supports'],

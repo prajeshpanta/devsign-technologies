@@ -357,6 +357,21 @@ function devsign_logo_image( $item, $alt = '' ) {
 }
 
 /**
+ * Screenshot in a browser window.
+ *
+ * @param int    $image Attachment ID.
+ * @param string $url   Website; its name is shown in the address bar.
+ * @param string $sizes Sizes attribute.
+ * @param bool   $first Whether it is visible at once, so it is not loaded late.
+ * @return string Empty without an image.
+ */
+function devsign_browser( $image, $url, $sizes, $first = false ) {
+	$html = devsign_image( $image, 'full', array( 'class' => 'work-browser__img', 'sizes' => $sizes, 'loading' => $first ? 'eager' : 'lazy' ) );
+	$host = preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
+	return $html ? '<span class="work-browser"><span class="work-browser__bar" aria-hidden="true"><i></i><i></i><i></i><b>' . esc_html( $host ) . '</b></span>' . $html . '</span>' : '';
+}
+
+/**
  * Endless moving strip. The list is repeated so that it fills wide screens; copies are hidden from assistive technology.
  *
  * @param array     $items  Items, passed to $render one by one.
