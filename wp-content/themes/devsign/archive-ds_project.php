@@ -28,7 +28,7 @@ foreach ( $GLOBALS['wp_query']->posts as $devsign_project ) {
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
-			<div class="work__grid work__grid--lead">
+			<div class="work__grid">
 				<?php
 				while ( have_posts() ) :
 					the_post();

@@ -2,6 +2,14 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.7.0 - 2026-12-29
+
+- Our Work: new introduction text and smaller cards, three in a row.
+- Project pages: smaller cover, phone view and moving screenshots.
+- Giving back: larger place for the logos of events and organisations.
+- Eight more two-tone icons for study, travel and appointments.
+- Plugin 1.9.0.
+
 ## 2.6.0 - 2026-12-29
 
 - Project pages: “What We Built” is centred, with a card and a two-tone icon for each function. The icon is chosen per item.

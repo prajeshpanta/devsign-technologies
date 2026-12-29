@@ -24,7 +24,7 @@ $photo = devsign_image( devsign_option( 'giving_image' ), 'large', array( 'class
 		<ul class="giving__list">
 			<?php
 			foreach ( $items as $item ) :
-				$logo = devsign_image( $item['logo'] ?? 0, 'medium', array( 'alt' => '', 'sizes' => '56px' ) );
+				$logo = devsign_image( $item['logo'] ?? 0, 'medium', array( 'alt' => '', 'sizes' => '116px' ) );
 				$link = devsign_url( $item['url'] ?? '' );
 				?>
 				<li class="cause" data-reveal>

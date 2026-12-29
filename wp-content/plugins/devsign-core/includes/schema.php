@@ -699,7 +699,7 @@ function devsign_settings_schema() {
 				'work_eyebrow'  => $text( __( 'Page: small title', 'devsign-core' ), 'Our Work' ),
 				'work_icon'     => $pick( __( 'Page: small title icon', 'devsign-core' ), 'briefcase' ),
 				'work_heading'  => $text( __( 'Page: heading', 'devsign-core' ), 'Websites Built for *Real Organisations*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
-				'work_text'     => $area( __( 'Page: text', 'devsign-core' ), 'A hospital, a rehabilitation centre, a national drivers’ association. See what we designed and built for them, then open the website yourself.' ),
+				'work_text'     => $area( __( 'Page: text', 'devsign-core' ), 'Explore our websites, platforms, and digital solutions, built with thoughtful design, reliable technology, and real-world needs in mind.' ),
 				'work_all'      => $text( __( 'Filter: button for all projects', 'devsign-core' ), 'All' ),
 				'work_view'     => $text( __( 'Button to the project page', 'devsign-core' ), 'View Project' ),
 				'work_visit'    => $text( __( 'Button to the website', 'devsign-core' ), 'Visit Website' ),

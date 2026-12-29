@@ -16,9 +16,9 @@ while ( have_posts() ) :
 	$built    = $rows( 'built', 'title' );
 	$tech     = $rows( 'tech', 'name' );
 	$screens  = array_filter( wp_parse_id_list( devsign_meta( 'screens' ) ), 'wp_attachment_is_image' );
-	$phone    = devsign_image( devsign_meta( 'phone' ), 'medium_large', array( 'sizes' => '220px' ) );
+	$phone    = devsign_image( devsign_meta( 'phone' ), 'medium_large', array( 'sizes' => '142px' ) );
 	$logo     = devsign_image( devsign_meta( 'logo' ), 'medium', array( 'class' => 'work-logo', 'sizes' => '170px' ) );
-	$cover    = devsign_browser( get_post_thumbnail_id(), $website, '(max-width:1240px) 92vw, 1100px', true );
+	$cover    = devsign_browser( get_post_thumbnail_id(), $website, '(max-width:900px) 92vw, 780px', true );
 	$facts    = array_filter(
 		array(
 			__( 'Industry', 'devsign' ) => devsign_meta( 'industry' ),
@@ -34,7 +34,7 @@ while ( have_posts() ) :
 	$others = array_values( array_filter( devsign_items( 'ds_project' ), static fn( $item ) => $item->ID !== $id ) );
 	// Continue with the projects that follow this one in the list.
 	$after  = array_values( array_filter( $others, static fn( $item ) => $item->menu_order > get_post( $id )->menu_order ) );
-	$others = array_slice( array_unique( array_merge( $after, $others ), SORT_REGULAR ), 0, 2 );
+	$others = array_slice( array_unique( array_merge( $after, $others ), SORT_REGULAR ), 0, 3 );
 
 	devsign_page_hero( array( 'badge' => devsign_option( 'work_eyebrow' ), 'icon' => devsign_option( 'work_icon' ), 'badge_url' => get_post_type_archive_link( 'ds_project' ), 'title' => get_the_title(), 'text' => has_excerpt() ? get_the_excerpt() : '' ) );
 	?>
@@ -73,9 +73,9 @@ while ( have_posts() ) :
 			<?php
 			devsign_marquee(
 				$screens,
-				static fn( $screen, $first ) => devsign_image( $screen, 'large', array( 'class' => 'work-screens__img', 'sizes' => '(max-width:767px) 78vw, 640px' ) + ( $first ? array() : array( 'alt' => '' ) ) ),
+				static fn( $screen, $first ) => devsign_image( $screen, 'large', array( 'class' => 'work-screens__img', 'sizes' => '(max-width:767px) 60vw, 430px' ) + ( $first ? array() : array( 'alt' => '' ) ) ),
 				'marquee--screens',
-				6
+				14
 			);
 			?>
 		</section>
