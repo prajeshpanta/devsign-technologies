@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEVSIGN_THEME_VERSION', '2.8.3' );
+define( 'DEVSIGN_THEME_VERSION', '2.9.0' );
 
 /**
  * The theme needs the Devsign Core plugin. Without it visitors get a short

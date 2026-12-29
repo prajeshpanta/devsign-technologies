@@ -59,7 +59,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .headline--small{font-size:clamp(26px,2.4vw,34px)}
 .section-head{margin-bottom:clamp(28px,3.4vw,48px)}
 .section-head__text{max-width:36em;margin-top:14px;font-size:18px;text-wrap:pretty}
-.section-head__text p+p{margin-top:14px}
 .section-head--center{max-width:760px;margin-inline:auto;text-align:center}
 .section-head--center .section-head__text{margin-inline:auto}
 
@@ -476,6 +475,12 @@ html:not(.js) .flow__tabs{display:none}
 
 /* Our goal */
 .goal{background:radial-gradient(70% 60% at 88% 0,#0d5570 0,transparent 70%),radial-gradient(50% 50% at 0 100%,#06403f 0,transparent 75%),var(--dark)}
+.goal__top{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:end}
+.goal__lead{font:600 clamp(22px,2.05vw,30px)/1.32 var(--display);letter-spacing:-.022em;color:#fff;text-wrap:pretty}
+.goal__lead em,.story__lead em{font-style:normal;color:var(--green)}
+.goal__text{margin-top:18px;font-size:18px;color:var(--on-dark);text-wrap:pretty}
+.goal__intro{margin:clamp(44px,5vw,72px) 0 24px;padding-top:28px;border-top:1px solid rgba(255,255,255,.14);font:600 clamp(19px,1.5vw,22px)/1.4 var(--display);letter-spacing:-.015em;color:#fff;text-wrap:balance}
+.goal__top+.goal__list{margin-top:clamp(32px,4vw,56px)}
 .goal__list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 @media (min-width:992px){
 	.goal__list{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -598,6 +603,17 @@ html:not(.js) .flow__tabs{display:none}
 
 /* Origin story: milestones on a line */
 .story .section-head{margin-bottom:clamp(44px,5vw,76px)}
+.story__intro{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;margin-bottom:clamp(56px,6vw,88px)}
+.story__lead{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(40px,6vw,88px);padding:clamp(28px,3.4vw,52px);border-radius:28px;background:radial-gradient(80% 90% at 100% 0,#0d5570 0,transparent 70%),radial-gradient(70% 70% at 0 100%,#06403f 0,transparent 75%),var(--dark)}
+.story__lead p{font:600 clamp(23px,2.25vw,33px)/1.3 var(--display);letter-spacing:-.024em;color:#fff;text-wrap:pretty}
+.story__mark{display:grid;place-items:center;width:60px;height:60px;border-radius:18px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-size:28px}
+.story__text{display:grid;align-content:space-evenly;padding:clamp(12px,1.6vw,24px) clamp(24px,3vw,44px);border-radius:28px;background:var(--tile)}
+.story__text p{padding-block:clamp(20px,1.9vw,28px);text-wrap:pretty}
+.story__text p+p{border-top:1px solid #d6e2e8}
+.story__text b,.story__text strong{font-weight:600;color:var(--dark)}
+.story__close{max-width:720px;margin:clamp(56px,6vw,88px) auto 0;text-align:center;font-size:18px;text-wrap:balance}
+.story__end{margin-top:18px;font:600 clamp(28px,3vw,42px)/1.2 var(--display);letter-spacing:-.035em;color:var(--dark)}
+.story__end em{font-style:normal;background:linear-gradient(95deg,var(--blue-ink),var(--green-ink));-webkit-background-clip:text;background-clip:text;color:transparent}
 .story__line{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
 .story__step{position:relative;padding:44px clamp(16px,2.2vw,34px) 0}
 .story__step::before{content:"";position:absolute;top:5px;left:50%;width:100%;height:1px;background:var(--line)}
@@ -1010,7 +1026,7 @@ a.label:hover{border-color:var(--green)}
 	.hero__title{font-size:clamp(38px,7.4vw,64px)}
 	.hero__stage{justify-content:center;min-height:0;margin-top:30px;padding-block:20px 56px}
 	.flow{width:390px;margin-left:0}
-	.goal__list,.giving__grid,.about__grid,.process__grid,.svc-intro__grid,.svc-changes__grid,.svc-receive__grid{grid-template-columns:minmax(0,1fr)}
+	.goal__top,.story__intro,.goal__list,.giving__grid,.about__grid,.process__grid,.svc-intro__grid,.svc-changes__grid,.svc-receive__grid{grid-template-columns:minmax(0,1fr)}
 	.svc-intro__art .art-panel{aspect-ratio:auto}
 	.svc-cell{flex-basis:calc((100% - 1px)/2)}
 	.reviews__grid{grid-template:none/minmax(0,1fr);row-gap:26px;justify-items:center}
