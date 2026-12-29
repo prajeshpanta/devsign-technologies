@@ -512,12 +512,12 @@ html:not(.js) .flow__tabs{display:none}
 :is(.work-card,.work-more,.work-intro) .btn{border-radius:50px}
 .btn--dark{background:var(--dark);color:#fff}
 .btn--dark:hover{background:var(--blue-ink)}
-/* With an odd number the first project takes the whole row, so none is left alone. */
+/* With an odd number the first project takes the whole row, so none is left alone. Not written as nth-child(1 of …): the LiteSpeed minifier breaks that. */
 @media (min-width:992px){
-	.work__grid--lead .work-card:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])){display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(36px,4.4vw,64px);align-items:center}
-	.work__grid--lead .work-card:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])) .work-card__copy{margin-top:0}
-	.work__grid--lead .work-card:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])) .work-logo{float:none;height:84px;margin:0 0 20px;object-position:0 50%}
-	.work__grid--lead .work-card:nth-child(1 of :not([hidden])):nth-last-child(odd of :not([hidden])) .work-card__name{font-size:clamp(32px,3.2vw,46px)}
+	.work__grid--lead .work-card:not(.work-card:not([hidden])~.work-card):nth-last-child(odd of :not([hidden])){display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(36px,4.4vw,64px);align-items:center}
+	.work__grid--lead .work-card:not(.work-card:not([hidden])~.work-card):nth-last-child(odd of :not([hidden])) .work-card__copy{margin-top:0}
+	.work__grid--lead .work-card:not(.work-card:not([hidden])~.work-card):nth-last-child(odd of :not([hidden])) .work-logo{float:none;height:84px;margin:0 0 20px;object-position:0 50%}
+	.work__grid--lead .work-card:not(.work-card:not([hidden])~.work-card):nth-last-child(odd of :not([hidden])) .work-card__name{font-size:clamp(32px,3.2vw,46px)}
 }
 
 /* Our Work: project page */
