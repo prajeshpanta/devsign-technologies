@@ -16,7 +16,7 @@ if ( ! $items && ! devsign_option( 'story_text' ) ) {
 			<?php devsign_label( devsign_option( 'story_eyebrow' ), devsign_option( 'story_icon' ) ); ?>
 			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'story_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<?php if ( devsign_option( 'story_text' ) ) : ?>
-				<p class="section-head__text"><?php echo devsign_kses( devsign_option( 'story_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+				<div class="section-head__text"><?php echo wpautop( devsign_kses( devsign_option( 'story_text' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<?php endif; ?>
 		</div>
 		<?php if ( $items ) : ?>

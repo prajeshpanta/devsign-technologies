@@ -276,7 +276,7 @@ function devsign_section_head( $key, $center = false, $label = false ) {
 	}
 	echo '<h2 class="headline">' . devsign_heading( devsign_option( $key . '_heading' ) ) . '</h2></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $text ) {
-		echo '<div class="section-head__text">' . devsign_kses( $text ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<div class="section-head__text">' . ( preg_match( '/\n\s*\n/', $text ) ? wpautop( devsign_kses( $text ) ) : devsign_kses( $text ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 	echo '</div>';
 }
