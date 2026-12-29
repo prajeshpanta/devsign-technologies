@@ -179,11 +179,16 @@ add_filter(
 	2
 );
 
-// Icons beside the services in the header menu.
+// Icon and preview of each service in the header menu. The preview repeats the linked page, so screen readers skip it.
 add_filter(
 	'nav_menu_item_title',
 	static function ( $title, $item ) {
-		return $item->ID > 9000000 && 'ds_service' === $item->object ? devsign_post_icon( $item->object_id, 'media-icon nav-icon' ) . '<span>' . $title . '</span>' : $title;
+		if ( $item->ID <= 9000000 || 'ds_service' !== $item->object ) {
+			return $title;
+		}
+		$service = get_post( $item->object_id );
+		return devsign_post_icon( $service->ID, 'media-icon nav-icon' ) . '<span class="nav-name">' . $title . '</span>' . devsign_icon( 'arrow-up-right' )
+			. '<span class="nav-preview" aria-hidden="true"><span class="nav-preview__card">' . devsign_service_art( $service ) . '<span class="nav-preview__text">' . esc_html( $service->post_excerpt ) . '</span></span></span>';
 	},
 	10,
 	2

@@ -25,6 +25,8 @@ add_action(
 			$description = get_the_excerpt( get_queried_object_id() );
 		} elseif ( is_post_type_archive( 'ds_service' ) ) {
 			$description = devsign_option( 'services_text' );
+		} elseif ( is_post_type_archive( 'ds_project' ) ) {
+			$description = devsign_option( 'work_text' );
 		} elseif ( is_post_type_archive( 'ds_job' ) ) {
 			$description = devsign_option( 'careers_text' );
 		} elseif ( is_home() && ! is_front_page() ) {

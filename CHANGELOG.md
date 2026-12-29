@@ -2,6 +2,15 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.5.0 - 2026-12-29
+
+- Our Work: a page with all projects and a page for each, with client logo, cover, facts, screenshots, functions and technology. Projects are managed in the new Projects menu; page texts in Site Settings → Our Work. After updating, save Settings → Permalinks once.
+- Giving back: links to Think Purple and Better Chitwan, with descriptions from their own websites.
+- The moving technology strip in the hero is off by default.
+- The introduction on the About page has its own heading.
+- The services menu in the header shows a preview of each service beside the list.
+- Plugin 1.7.0.
+
 ## 2.4.0 - 2026-12-28
 
 - New About page: who we are, our goal, origin story with milestones, message from the CEO, core values, giving back and the team. Sections can be ordered and hidden in Site Settings → About page; "Why choose us" is hidden there.

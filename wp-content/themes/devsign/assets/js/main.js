@@ -477,6 +477,15 @@
 		}
 	};
 
+	// Our Work: show one type of project.
+	document.addEventListener( 'click', function ( e ) {
+		const button = e.target.closest( '[data-work-filter]' );
+		if ( ! button ) { return; }
+		const kind = button.dataset.workFilter;
+		button.parentNode.querySelectorAll( 'button' ).forEach( function ( b ) { b.setAttribute( 'aria-pressed', b === button ? 'true' : 'false' ); } );
+		document.querySelectorAll( '.work__grid [data-kind]' ).forEach( function ( card ) { card.hidden = !! kind && card.dataset.kind !== kind; } );
+	} );
+
 	document.addEventListener( 'click', function ( e ) {
 		if ( e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) { return; }
 		const link = e.target.closest( 'a' );
