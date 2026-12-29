@@ -492,12 +492,12 @@ function devsign_settings_schema() {
 					'type'    => 'repeater',
 					'label'   => __( 'Core values: list', 'devsign-core' ),
 					'default' => array(
-						array( 'icon' => 'line-lightbulb', 'title' => 'Innovation & Creativity', 'text' => '', 'more' => 'We embrace new ideas, explore better possibilities, and use creativity to develop meaningful digital solutions.' ),
-						array( 'icon' => 'line-gem', 'title' => 'Quality & Excellence', 'text' => '', 'more' => 'We believe good work comes from attention to detail, continuous improvement, and a commitment to delivering quality.' ),
-						array( 'icon' => 'line-user-heart', 'title' => 'Client-Centric Approach', 'text' => '', 'more' => 'We listen, understand, and collaborate closely with our clients to create solutions that align with their goals.' ),
-						array( 'icon' => 'line-shield-check', 'title' => 'Integrity & Transparency', 'text' => '', 'more' => 'We value honest communication, accountability, and building relationships based on trust.' ),
-						array( 'icon' => 'line-sprout', 'title' => 'Continuous Learning', 'text' => '', 'more' => 'Technology never stops evolving, and neither do we. We encourage learning, experimentation, and professional development.' ),
-						array( 'icon' => 'line-heart-handshake', 'title' => 'Collaboration & Growth', 'text' => '', 'more' => 'We believe great things happen when people share ideas, support each other, and work towards common goals.' ),
+						array( 'icon' => 'line-lightbulb', 'title' => 'Innovation & Creativity', 'text' => 'We embrace new ideas, explore better possibilities, and use creativity to develop meaningful digital solutions.', 'more' => '' ),
+						array( 'icon' => 'line-gem', 'title' => 'Quality & Excellence', 'text' => 'We believe good work comes from attention to detail, continuous improvement, and a commitment to delivering quality.', 'more' => '' ),
+						array( 'icon' => 'line-user-heart', 'title' => 'Client-Centric Approach', 'text' => 'We listen, understand, and collaborate closely with our clients to create solutions that align with their goals.', 'more' => '' ),
+						array( 'icon' => 'line-shield-check', 'title' => 'Integrity & Transparency', 'text' => 'We value honest communication, accountability, and building relationships based on trust.', 'more' => '' ),
+						array( 'icon' => 'line-sprout', 'title' => 'Continuous Learning', 'text' => 'Technology never stops evolving, and neither do we. We encourage learning, experimentation, and professional development.', 'more' => '' ),
+						array( 'icon' => 'line-heart-handshake', 'title' => 'Collaboration & Growth', 'text' => 'We believe great things happen when people share ideas, support each other, and work towards common goals.', 'more' => '' ),
 					),
 					'fields'  => array(
 						'icon'  => $icon(),
