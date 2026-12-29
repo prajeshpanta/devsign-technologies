@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.8.3 - 2026-12-29
+
+- Core values: the text in the cards is light instead of bold.
+
 ## 2.8.2 - 2026-12-29
 
 - Core values: icon, title and text are centred in the cards, with evenly filled lines.
