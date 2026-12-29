@@ -9,18 +9,18 @@ $project = isset( $args['project'] ) ? $args['project'] : get_post();
 $tag     = isset( $args['heading'] ) && 'h2' === $args['heading'] ? 'h2' : 'h3';
 $kind    = trim( (string) devsign_meta( 'kind', $project->ID ) );
 $about   = array_filter( array( $kind, devsign_meta( 'industry', $project->ID ) ) );
-$logo    = devsign_image( devsign_meta( 'logo', $project->ID ), 'medium', array( 'class' => 'work-logo', 'alt' => '', 'sizes' => '130px' ) );
+$logo    = devsign_image( devsign_meta( 'logo', $project->ID ), 'medium', array( 'class' => 'work-logo', 'alt' => '', 'sizes' => '92px' ) );
 $website = devsign_url( devsign_meta( 'url', $project->ID ) );
 ?>
 <article class="work-card" data-kind="<?php echo esc_attr( sanitize_title( $kind ) ); ?>" data-reveal>
 	<a class="work-card__stage" href="<?php echo esc_url( get_permalink( $project ) ); ?>" tabindex="-1" aria-hidden="true">
-		<?php echo devsign_browser( get_post_thumbnail_id( $project ), $website, '(max-width:991px) 90vw, 760px' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<?php echo devsign_browser( get_post_thumbnail_id( $project ), $website, '(max-width:991px) 90vw, 360px' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	</a>
 	<div class="work-card__copy">
-		<?php echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
-		<?php if ( $about ) : ?>
+		<div class="work-card__top">
 			<p class="work-card__kind"><?php echo esc_html( implode( ' · ', $about ) ); ?></p>
-		<?php endif; ?>
+			<?php echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		</div>
 		<<?php echo esc_attr( $tag ); ?> class="work-card__name"><a href="<?php echo esc_url( get_permalink( $project ) ); ?>"><?php echo esc_html( get_the_title( $project ) ); ?></a></<?php echo esc_attr( $tag ); ?>>
 		<?php if ( $project->post_excerpt ) : ?>
 			<p class="work-card__text"><?php echo esc_html( $project->post_excerpt ); ?></p>
