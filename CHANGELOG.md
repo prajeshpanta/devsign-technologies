@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.9.0 - 2026-12-29
+
+- Our goal: heading beside a large statement; the sentence that introduces the points stands above them.
+- Origin story: large statement beside three short paragraphs, then the milestones and a closing line. Each part has its own setting.
+- Plugin 1.11.0.
+
 ## 2.8.3 - 2026-12-29
 
 - Core values: the text in the cards is light instead of bold.

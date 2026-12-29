@@ -12,8 +12,20 @@ if ( ! devsign_option( 'goal_heading' ) ) {
 ?>
 <section class="panel goal" id="goal">
 	<div class="panel__inner">
-		<?php devsign_section_head( 'goal', true, true ); ?>
+		<div class="goal__top">
+			<div>
+				<?php devsign_label( devsign_option( 'goal_eyebrow' ), devsign_option( 'goal_icon' ) ); ?>
+				<h2 class="headline"><?php echo devsign_heading( devsign_option( 'goal_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			</div>
+			<div class="goal__copy" data-reveal>
+				<p class="goal__lead"><?php echo devsign_heading( devsign_option( 'goal_lead' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+				<p class="goal__text"><?php echo devsign_kses( devsign_option( 'goal_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			</div>
+		</div>
 		<?php if ( $items ) : ?>
+			<?php if ( devsign_option( 'goal_intro' ) ) : ?>
+				<p class="goal__intro"><?php echo devsign_kses( devsign_option( 'goal_intro' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<?php endif; ?>
 			<ul class="goal__list">
 				<?php foreach ( $items as $item ) : ?>
 					<li class="goal__item" data-reveal>
