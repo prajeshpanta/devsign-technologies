@@ -178,8 +178,9 @@ function devsign_meta_schema() {
 			'built'      => array(
 				'type'   => 'repeater',
 				'label'  => __( 'What we built', 'devsign-core' ),
-				'help'   => __( 'Two fit in one row.', 'devsign-core' ),
+				'help'   => __( 'Three fit in one row; six or three look best. The two-tone icons match the design.', 'devsign-core' ),
 				'fields' => array(
+					'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon', 'devsign-core' ), 'default' => 'duo-star' ),
 					'title' => array( 'type' => 'text', 'label' => __( 'Title', 'devsign-core' ) ),
 					'text'  => array( 'type' => 'textarea', 'rows' => 2, 'label' => __( 'Text', 'devsign-core' ) ),
 				),

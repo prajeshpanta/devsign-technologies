@@ -83,17 +83,17 @@ while ( have_posts() ) :
 
 	<?php if ( $built ) : ?>
 		<section class="section work-built">
-			<div class="container work-built__grid">
+			<div class="container">
 				<div class="work-built__head">
 					<h2 class="headline"><?php echo devsign_heading( devsign_option( 'work_built' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 					<?php if ( devsign_meta( 'built_text' ) ) : ?>
 						<p><?php echo esc_html( devsign_meta( 'built_text' ) ); ?></p>
 					<?php endif; ?>
 				</div>
-				<ul class="work-built__list">
+				<ul class="work-built__list<?php echo in_array( count( $built ), array( 2, 4 ), true ) ? ' work-built__list--two' : ''; ?>">
 					<?php foreach ( $built as $row ) : ?>
 						<li data-reveal>
-							<?php echo devsign_icon( 'circle-check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<span class="work-built__icon"><?php echo devsign_icon( empty( $row['icon'] ) ? 'duo-star' : $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<h3><?php echo esc_html( $row['title'] ); ?></h3>
 							<p><?php echo esc_html( $row['text'] ?? '' ); ?></p>
 						</li>

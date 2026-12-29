@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.6.0 - 2026-12-29
+
+- Project pages: “What We Built” is centred, with a card and a two-tone icon for each function. The icon is chosen per item.
+- 28 two-tone icons (Phosphor, MIT) in the icon library.
+- Plugin 1.8.0.
+
 ## 2.5.1 - 2026-12-29
 
 - Our Work: the first project fills the row again when LiteSpeed Cache minifies the stylesheet.
