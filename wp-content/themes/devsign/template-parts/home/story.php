@@ -24,7 +24,6 @@ if ( ! $items && ! $lead && ! $text ) {
 			<div class="story__intro">
 				<?php if ( $lead ) : ?>
 					<div class="story__lead" data-reveal>
-						<span class="story__mark" aria-hidden="true"><?php echo devsign_icon( 'line-sprout' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<p><?php echo devsign_heading( $lead ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 					</div>
 				<?php endif; ?>
