@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.9.1 - 2026-12-29
+
+- Origin story: the statement stands on the blue and green of the logo, in light text and without an icon. The closing line is smaller.
+- Plugin 1.11.1.
+
 ## 2.9.0 - 2026-12-29
 
 - Our goal: heading beside a large statement; the sentence that introduces the points stands above them.
