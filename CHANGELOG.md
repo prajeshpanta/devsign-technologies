@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.5.1 - 2026-12-29
+
+- Our Work: the first project fills the row again when LiteSpeed Cache minifies the stylesheet.
+
 ## 2.5.0 - 2026-12-29
 
 - Our Work: a page with all projects and a page for each, with client logo, cover, facts, screenshots, functions and technology. Projects are managed in the new Projects menu; page texts in Site Settings → Our Work. After updating, save Settings → Permalinks once.
