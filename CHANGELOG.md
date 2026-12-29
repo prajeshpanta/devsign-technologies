@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.7.1 - 2026-12-29
+
+- Changes to team members, projects, reviews and other items show on the website at once: saving, removing or reordering them clears the pages saved by LiteSpeed Cache.
+- Plugin 1.9.1.
+
 ## 2.7.0 - 2026-12-29
 
 - Our Work: new introduction text and smaller cards, three in a row.

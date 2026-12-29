@@ -19,6 +19,7 @@ class Devsign_Post_Types {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ) );
 		add_action( 'save_post', array( __CLASS__, 'save' ), 10, 2 );
+		add_action( 'wp_after_insert_post', array( __CLASS__, 'refresh' ), 10, 4 );
 		add_action( 'pre_get_posts', array( __CLASS__, 'order' ) );
 		add_action( 'wp_ajax_devsign_order', array( __CLASS__, 'ajax_order' ) );
 		add_filter( 'wp_insert_post_data', array( __CLASS__, 'append_new' ), 10, 2 );
@@ -117,6 +118,21 @@ class Devsign_Post_Types {
 	}
 
 	/**
+	 * Clear saved pages after a visible item changes. Items appear on other pages (team members on About us),
+	 * and LiteSpeed Cache only clears the address of the item itself.
+	 *
+	 * @param int          $post_id Post ID.
+	 * @param WP_Post      $post    Post.
+	 * @param bool         $update  Whether an existing post was updated.
+	 * @param WP_Post|null $before  Post before the update.
+	 */
+	public static function refresh( $post_id, $post, $update, $before ) {
+		if ( isset( devsign_post_types()[ $post->post_type ] ) && ( 'publish' === $post->post_status || ( $before && 'publish' === $before->post_status ) ) ) {
+			do_action( 'litespeed_purge_all' );
+		}
+	}
+
+	/**
 	 * Add new items at the end of the list instead of the top.
 	 *
 	 * @param array $data    Post data.
@@ -184,6 +200,7 @@ class Devsign_Post_Types {
 				clean_post_cache( $id );
 			}
 		}
+		do_action( 'litespeed_purge_all' ); // Saved pages show the old order.
 		wp_send_json_success();
 	}
 
