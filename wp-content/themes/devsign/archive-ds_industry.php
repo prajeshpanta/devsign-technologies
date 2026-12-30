@@ -51,7 +51,7 @@ devsign_industry_hero(
 						<p class="ind-card__text"><?php echo devsign_kses( $item->post_excerpt ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 						<div class="ind-card__links">
 							<a class="ind-card__book" href="<?php echo esc_url( devsign_industry_contact( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_book' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span></a>
-							<span class="ind-card__arrow" aria-hidden="true"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<a class="ind-card__open" href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_card_link' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span><span class="ind-card__arrow" aria-hidden="true"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></a>
 						</div>
 					</li>
 				<?php endforeach; ?>

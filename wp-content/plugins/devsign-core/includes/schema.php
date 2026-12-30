@@ -768,6 +768,7 @@ function devsign_settings_schema() {
 				'industries_count'         => array( 'type' => 'number', 'label' => __( 'Home page: how many industries', 'devsign-core' ), 'default' => 5, 'help' => __( 'The first ones in the Industries list are shown. 0 shows all.', 'devsign-core' ) ),
 				'industries_button'        => $text( __( 'Home page: button label', 'devsign-core' ), 'Explore Industries' ),
 				'industries_open'          => $text( __( 'Cards: link to the industry', 'devsign-core' ), 'Explore Solutions' ),
+				'industries_card_link'     => $text( __( 'Page: link on each card', 'devsign-core' ), 'Explore' ),
 				'industries_book'          => $text( __( 'Consultation button', 'devsign-core' ), 'Book a Consultation', __( 'Opens the contact form with the industry already filled in.', 'devsign-core' ) ),
 				'industries_title'         => $text( __( 'Page: headline', 'devsign-core' ), 'Digital Solutions Built for *Your Industry*' ),
 				'industries_lead'          => $area( __( 'Page: text below the headline', 'devsign-core' ), 'Every sector faces its own operational hurdles. Our team at Devsign Technologies pairs thoughtful design, modern technology, and hands-on engineering to build custom digital systems that solve real industry challenges, streamline workflows, and drive long-term growth.' ),
