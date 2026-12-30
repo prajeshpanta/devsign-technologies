@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DEVSIGN_THEME_VERSION', '2.11.0' );
+define( 'DEVSIGN_THEME_VERSION', '2.14.0' );
 
 /**
  * The theme needs the Devsign Core plugin. Without it visitors get a short
@@ -32,4 +32,5 @@ if ( ! function_exists( 'devsign_option' ) ) {
 require get_theme_file_path( 'inc/setup.php' );
 require get_theme_file_path( 'inc/template-tags.php' );
 require get_theme_file_path( 'inc/art.php' );
+require get_theme_file_path( 'inc/industries.php' );
 require get_theme_file_path( 'inc/seo.php' );

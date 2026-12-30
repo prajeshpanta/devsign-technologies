@@ -22,10 +22,13 @@ if ( $items ) :
 	?>
 	<div class="services">
 		<div class="panel__inner">
+			<?php if ( devsign_option( 'services_list_heading' ) ) : ?>
+				<div class="section-head section-head--center"><h2 class="headline"><?php echo devsign_heading( devsign_option( 'services_list_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2></div>
+			<?php endif; ?>
 			<ul class="service-cards">
 				<?php
 				foreach ( $items as $i => $item ) {
-					get_template_part( 'template-parts/service-card', null, array( 'post' => $item, 'number' => $i + 1, 'tag' => 'h2' ) );
+					get_template_part( 'template-parts/service-card', null, array( 'post' => $item, 'number' => $i + 1, 'tag' => devsign_option( 'services_list_heading' ) ? 'h3' : 'h2' ) );
 				}
 				?>
 			</ul>

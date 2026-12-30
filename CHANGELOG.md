@@ -2,6 +2,27 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.0 - 2026-12-30
+
+- Popup on the home page: a poster with a title, a close button and up to two buttons with links. It opens each time the website is opened, not again while moving between pages, and can have a last day.
+- Own two-colour icons for the twelve services in the header menu and on the industry pages. They are in the icon library, group "Services".
+- New settings tab "Popup". Plugin 1.15.0.
+
+## 2.13.0 - 2026-12-30
+
+- Industries: a deck of cards in depth on the home page (the first five; the number is a setting), an overview page at /industries/ and a page for each of the ten industries with its solutions, services and projects.
+- The cards of the overview show their solutions while the mouse or keyboard is on them, on touch screens in the middle of the screen.
+- "Book a Consultation" opens the contact form with the industry already filled in.
+- Links to the industries in the services menu and the footer. The update adds the industries once and leaves edited ones alone.
+- New settings tab "Industries". Plugin 1.14.0.
+
+## 2.12.0 - 2026-12-30
+
+- Services: new small title, heading, introduction and card texts. A heading stands above the list on the Services page.
+- Six new services with their own pages and illustrations: web design, cybersecurity, hosting, branding, email and marketing. The update adds them once and leaves edited texts alone.
+- Each service has its own short text for the header menu. A service page links to the next five services instead of all.
+- Plugin 1.13.0.
+
 ## 2.11.0 - 2026-12-30
 
 - Services menu in the header: a light panel with an introduction, and each service with its own line icon and short text in two columns.
