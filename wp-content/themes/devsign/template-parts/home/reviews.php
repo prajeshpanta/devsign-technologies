@@ -11,6 +11,7 @@ if ( ! $items ) {
 }
 wp_enqueue_script( 'devsign-globe', get_theme_file_uri( 'assets/js/globe.js' ), array(), devsign_asset_version( 'assets/js/globe.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
+$team    = (bool) devsign_option( 'reviews_team' ); // Own team: no stars and no figures, these belong to clients.
 $total   = count( $items );
 $places  = array();
 $ratings = array();
@@ -35,6 +36,7 @@ $face      = static function ( $item ) {
 			<?php if ( devsign_option( 'reviews_text' ) ) : ?>
 				<p class="reviews__text"><?php echo devsign_kses( devsign_option( 'reviews_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<?php endif; ?>
+			<?php if ( ! $team ) : ?>
 			<div class="reviews__facts">
 				<ul>
 					<?php /* translators: %s: number of reviews. */ ?>
@@ -54,6 +56,7 @@ $face      = static function ( $item ) {
 				}
 				?>
 			</div>
+			<?php endif; ?>
 		</header>
 
 		<div class="globe" data-globe>
@@ -66,7 +69,7 @@ $face      = static function ( $item ) {
 				}
 				?>
 				<?php /* translators: 1: client, 2: city. */ ?>
-				<button class="globe__pin" type="button" tabindex="<?php echo $i ? -1 : 0; ?>" data-pin="<?php echo (int) $i; ?>" data-lat="<?php echo esc_attr( $place['lat'] ); ?>" data-lng="<?php echo esc_attr( $place['lng'] ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Show the review from %1$s, %2$s', 'devsign' ), get_the_title( $item ), $place['label'] ) ); ?>">
+				<button class="globe__pin" type="button" tabindex="<?php echo $i ? -1 : 0; ?>" data-pin="<?php echo (int) $i; ?>" data-lat="<?php echo esc_attr( $place['lat'] ); ?>" data-lng="<?php echo esc_attr( $place['lng'] ); ?>" aria-label="<?php echo esc_attr( sprintf( $team ? __( 'Show the words of %1$s, %2$s', 'devsign' ) : __( 'Show the review from %1$s, %2$s', 'devsign' ), get_the_title( $item ), $place['label'] ) ); ?>">
 					<span class="globe__ping" aria-hidden="true"></span>
 					<span class="globe__face"><?php echo $face( $item ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				</button>
@@ -77,7 +80,7 @@ $face      = static function ( $item ) {
 			<div class="reviews__stack" data-review-stack>
 				<?php
 				foreach ( $items as $i => $item ) :
-					$rating = (int) devsign_meta( 'rating', $item->ID );
+					$rating = $team ? 0 : (int) devsign_meta( 'rating', $item->ID );
 					$source = devsign_url( devsign_meta( 'source', $item->ID ) );
 					$meta   = implode( ', ', array_filter( array( devsign_meta( 'role', $item->ID ), devsign_meta( 'company', $item->ID ) ) ) );
 					?>
@@ -116,9 +119,9 @@ $face      = static function ( $item ) {
 			</div>
 			<?php if ( $total > 1 ) : ?>
 				<div class="reviews__nav">
-					<button type="button" data-review-step="-1" aria-label="<?php esc_attr_e( 'Previous review', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-left' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+					<button type="button" data-review-step="-1" aria-label="<?php esc_attr_e( 'Previous', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-left' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 					<span><span data-review-number>1</span> / <?php echo (int) $total; ?></span>
-					<button type="button" data-review-step="1" aria-label="<?php esc_attr_e( 'Next review', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+					<button type="button" data-review-step="1" aria-label="<?php esc_attr_e( 'Next', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
 				</div>
 			<?php endif; ?>
 		</div>

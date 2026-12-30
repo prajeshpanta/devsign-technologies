@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.2 - 2026-12-30
+
+- Reviews section: a setting for voices of the own team. Stars, the number of reviews and the average are then hidden.
+- Plugin 1.15.2.
+
 ## 2.14.1 - 2026-12-30
 
 - Own two-colour icons on the industry cards, on the home page and the Industries page. They are in the icon library, group "Industries".

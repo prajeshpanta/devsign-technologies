@@ -662,6 +662,7 @@ function devsign_settings_schema() {
 				'reviews_icon'     => $pick( __( 'Reviews: small title icon', 'devsign-core' ), 'star' ),
 				'reviews_heading'  => $text( __( 'Reviews: heading', 'devsign-core' ), 'What Our Clients *Say*', __( 'Words between *stars* get the brand colours. The reviews themselves are in the Reviews menu.', 'devsign-core' ) ),
 				'reviews_text'     => $area( __( 'Reviews: text', 'devsign-core' ), 'Words from the people we have worked with, and where they are.' ),
+				'reviews_team'     => $toggle( __( 'Reviews: these are voices of our own team', 'devsign-core' ), 0, __( 'Switch on when the people work at Devsign. Stars, the number of reviews and the average are then hidden, and the texts above should say that the team is speaking.', 'devsign-core' ) ),
 				'reviews_label'    => $text( __( 'Reviews: button label', 'devsign-core' ), 'Read all reviews' ),
 				'reviews_url'      => $url( __( 'Reviews: button link', 'devsign-core' ), '', __( 'e.g. your Google Business Profile. Without a link the button is hidden.', 'devsign-core' ) ),
 				'reviews_autoplay' => $toggle( __( 'Reviews: change automatically', 'devsign-core' ), 1, __( 'Pauses while a visitor points at or uses the globe.', 'devsign-core' ) ),
