@@ -1399,8 +1399,12 @@ a.label:hover{border-color:var(--green)}
 .popup__close:hover{background:#fff;color:var(--night)}
 .popup__poster{display:block}
 .popup__image{display:block;width:100%;height:auto}
-.popup__foot{display:flex;justify-content:flex-end;padding:11px 14px}
-.popup__foot .btn{border-radius:50px;background:linear-gradient(95deg,var(--primary),var(--green)) border-box}
+.popup__foot{display:flex;justify-content:flex-end;gap:10px;padding:11px 14px}
+.popup__foot .btn{border-radius:50px}
+.popup__foot .btn--brand{background:linear-gradient(95deg,var(--primary),var(--green)) border-box}
+.popup__foot .btn--ghost{border-color:rgba(255,255,255,.3);color:#fff}
+.popup__foot .btn--ghost:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55)}
+@media (max-height:480px),(max-width:340px){.popup__foot{gap:6px;padding-inline:8px}.popup__foot .btn{flex:1;min-width:0;padding-inline:6px;font-size:14px}.popup__foot .btn__icon{display:none}}
 .popup[open]{animation:popup-in .22s ease-out}
 .popup[open]::backdrop{animation:popup-shade .2s}
 .popup.is-leaving,.popup.is-leaving::backdrop{opacity:0;transition:opacity .12s}

@@ -13,6 +13,9 @@ if ( ! devsign_option( 'popup_show' ) || ! $image || ! wp_attachment_is_image( $
 	return;
 }
 $url    = devsign_option( 'popup_link' );
+$url2   = devsign_option( 'popup_link2' );
+$label  = $url ? devsign_option( 'popup_button' ) : '';
+$label2 = $url2 ? devsign_option( 'popup_button2' ) : '';
 $title  = devsign_option( 'popup_title' );
 $poster = devsign_image( $image, 'full', array( 'class' => 'popup__image', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 520px) 94vw, 480px' ) );
 ?>
@@ -24,11 +27,17 @@ $poster = devsign_image( $image, 'full', array( 'class' => 'popup__image', 'load
 		</div>
 		<?php if ( $url ) : ?>
 			<a class="popup__poster" href="<?php echo esc_url( $url ); ?>"<?php echo devsign_link_attrs( $url ); // phpcs:ignore WordPress.Security.EscapeOutput ?> tabindex="-1"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
-			<?php if ( devsign_option( 'popup_button' ) ) : ?>
-				<div class="popup__foot"><?php devsign_button( devsign_option( 'popup_button' ), $url, array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) ); ?></div>
-			<?php endif; ?>
 		<?php else : ?>
 			<div class="popup__poster"><?php echo $poster; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+		<?php endif; ?>
+		<?php if ( $label || $label2 ) : ?>
+			<div class="popup__foot">
+				<?php
+				// The last button is the main one.
+				devsign_button( $label, $url, array( 'class' => $label2 ? 'btn--ghost' : 'btn--brand', 'icon' => $label2 ? '' : 'arrow-up-right' ) );
+				devsign_button( $label2, $url2, array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) );
+				?>
+			</div>
 		<?php endif; ?>
 	</div>
 </dialog>

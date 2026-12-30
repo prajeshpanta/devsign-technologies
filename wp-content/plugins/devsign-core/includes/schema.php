@@ -766,6 +766,8 @@ function devsign_settings_schema() {
 				'popup_title'  => $text( __( 'Title above the image', 'devsign-core' ), '' ),
 				'popup_link'   => $url( __( 'Link', 'devsign-core' ), '', __( 'Opens with a click on the image or the button. May stay empty.', 'devsign-core' ) ),
 				'popup_button' => $text( __( 'Button label', 'devsign-core' ), 'Register' ),
+				'popup_button2' => $text( __( 'Second button label', 'devsign-core' ), 'Join Now' ),
+				'popup_link2'  => $url( __( 'Second button link', 'devsign-core' ), '', __( 'Without a link there is no second button.', 'devsign-core' ) ),
 				'popup_until'  => array( 'type' => 'date', 'label' => __( 'Last day', 'devsign-core' ), 'default' => '', 'help' => __( 'After this day the popup stays away. Empty = no end.', 'devsign-core' ) ),
 			),
 		),
