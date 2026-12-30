@@ -39,10 +39,9 @@ devsign_industry_hero(
 	<section class="section ind-list" id="industries">
 		<div class="container">
 			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'industries_list_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
-			<button class="deck__button deck__pause ind-tour" type="button" data-tour-pause aria-pressed="false" aria-label="<?php esc_attr_e( 'Stop the movement', 'devsign' ); ?>"><span></span></button>
-			<ul class="ind-grid" data-tour>
+			<ul class="ind-grid">
 				<?php foreach ( $items as $i => $item ) : ?>
-					<li class="ind-card" data-glow>
+					<li class="ind-cell"><div class="ind-card" data-glow>
 						<span class="ind-card__fill" aria-hidden="true"></span>
 						<div class="ind-card__top" aria-hidden="true">
 							<span class="ind-icon"><?php echo devsign_icon( devsign_meta( 'icon', $item->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
@@ -62,7 +61,7 @@ devsign_industry_hero(
 							<a class="ind-card__book" href="<?php echo esc_url( devsign_industry_contact( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_book' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span></a>
 							<a class="ind-card__open" href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_card_link' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span><span class="ind-card__arrow" aria-hidden="true"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></a>
 						</div>
-					</li>
+					</div></li>
 				<?php endforeach; ?>
 				<?php if ( devsign_option( 'industries_other_title' ) ) : ?>
 					<li class="ind-other" style="--s3:<?php echo (int) ( 3 - count( $items ) % 3 ); ?>;--s2:<?php echo (int) ( 2 - count( $items ) % 2 ); ?>">

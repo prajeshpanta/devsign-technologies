@@ -304,63 +304,41 @@
 			draw();
 		}
 
-		/* Industries page: one card at a time shows its solutions. The mouse or the keyboard chooses it; otherwise it walks through the cards in view. On touch screens it is the card in the middle of the screen. */
-		const grid = document.querySelector( '[data-tour]' );
-		if ( grid ) {
-			const cards = Array.from( grid.querySelectorAll( '.ind-card' ) );
-			const button = document.querySelector( '[data-tour-pause]' );
-			const touch = window.matchMedia( '(hover: none), (max-width: 820px)' );
-			const visible = new Set();
-			let chosen = null, now = -1, stopped = reduced, queued = false;
-			const show = function ( list ) { cards.forEach( function ( card ) { card.classList.toggle( 'is-active', list.includes( card ) ); } ); };
-			const next = function () {
-				if ( touch.matches || stopped || chosen || document.hidden || ! visible.size ) { return; }
-				do { now = ( now + 1 ) % cards.length; } while ( ! visible.has( cards[ now ] ) );
-				show( [ cards[ now ] ] );
+		/* Industries page: a card shows its solutions only while the mouse or the keyboard is on it. Touch screens have no pointer: there it is the card in the middle of the screen. */
+		const cells = Array.from( document.querySelectorAll( '.ind-cell' ) );
+		if ( cells.length ) {
+			const touch = window.matchMedia( '(hover: none)' );
+			let queued = false;
+			// The cell stands still and catches the mouse; the card inside it moves.
+			const set = function ( cell, on ) {
+				cell.firstElementChild.classList.toggle( 'is-active', on );
+				if ( ! on ) { [ '--rx', '--ry' ].forEach( function ( name ) { cell.firstElementChild.style.removeProperty( name ); } ); }
 			};
+			const only = function ( cell ) { cells.forEach( function ( other ) { set( other, other === cell ); } ); };
 			const middle = function () {
 				queued = false;
 				if ( signal.aborted || ! touch.matches ) { return; }
 				const line = window.innerHeight * 0.5;
-				show( cards.filter( function ( card ) { const box = card.getBoundingClientRect(); return box.top <= line && box.bottom > line; } ) );
+				cells.forEach( function ( cell ) { const box = cell.getBoundingClientRect(); set( cell, box.top <= line && box.bottom > line ); } );
 			};
 			const queue = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( middle ); } };
-			const choose = function ( card ) { chosen = card; now = cards.indexOf( card ); show( [ card ] ); };
-			const leave = function ( card ) {
-				if ( chosen !== card ) { return; }
-				chosen = null;
-				if ( stopped ) { show( [] ); }
-			};
-			cards.forEach( function ( card ) {
-				card.addEventListener( 'pointerenter', function ( e ) { if ( 'mouse' === e.pointerType ) { choose( card ); } }, { signal: signal } );
-				card.addEventListener( 'pointerleave', function () { card.style.removeProperty( '--rx' ); card.style.removeProperty( '--ry' ); leave( card ); }, { signal: signal } );
-				card.addEventListener( 'focusin', function ( e ) { if ( e.target.matches( ':focus-visible' ) ) { choose( card ); } }, { signal: signal } );
-				card.addEventListener( 'focusout', function ( e ) { if ( ! card.contains( e.relatedTarget ) && ! card.matches( ':hover' ) ) { leave( card ); } }, { signal: signal } );
+			cells.forEach( function ( cell ) {
+				const card = cell.firstElementChild;
+				cell.addEventListener( 'pointerenter', function ( e ) { if ( 'mouse' === e.pointerType ) { only( cell ); } }, { signal: signal } );
+				cell.addEventListener( 'pointerleave', function ( e ) { if ( 'mouse' === e.pointerType ) { set( cell, false ); } }, { signal: signal } );
+				cell.addEventListener( 'focusin', function ( e ) { if ( e.target.matches( ':focus-visible' ) ) { only( cell ); } }, { signal: signal } );
+				cell.addEventListener( 'focusout', function ( e ) { if ( ! touch.matches && ! cell.contains( e.relatedTarget ) && ! cell.matches( ':hover' ) ) { set( cell, false ); } }, { signal: signal } );
 				if ( ! reduced ) {
-					card.addEventListener( 'pointermove', function ( e ) {
+					cell.addEventListener( 'pointermove', function ( e ) {
 						if ( 'mouse' !== e.pointerType ) { return; }
-						const box = card.getBoundingClientRect();
+						const box = cell.getBoundingClientRect();
 						card.style.setProperty( '--ry', ( ( ( e.clientX - box.left ) / box.width - 0.5 ) * 8 ).toFixed( 2 ) + 'deg' );
 						card.style.setProperty( '--rx', ( ( 0.5 - ( e.clientY - box.top ) / box.height ) * 7 ).toFixed( 2 ) + 'deg' );
 					}, { passive: true, signal: signal } );
 				}
 			} );
-			button.hidden = reduced;
-			button.addEventListener( 'click', function () {
-				stopped = ! stopped;
-				button.setAttribute( 'aria-pressed', String( stopped ) );
-				if ( stopped ) { show( [] ); } else { next(); }
-			}, { signal: signal } );
-			const watch = new IntersectionObserver( function ( entries ) {
-				const first = ! visible.size;
-				entries.forEach( function ( entry ) { if ( entry.intersectionRatio >= 0.6 ) { visible.add( entry.target ); } else { visible.delete( entry.target ); } } );
-				if ( first && visible.size ) { window.setTimeout( function () { if ( ! signal.aborted && ! grid.querySelector( '.is-active' ) ) { next(); } }, 500 ); }
-			}, { threshold: [ 0, 0.6 ] } );
-			cards.forEach( function ( card ) { watch.observe( card ); } );
-			const timer = window.setInterval( next, 3000 );
 			window.addEventListener( 'scroll', queue, { passive: true, signal: signal } );
 			window.addEventListener( 'resize', queue, { signal: signal } );
-			signal.addEventListener( 'abort', function () { watch.disconnect(); window.clearInterval( timer ); } );
 			queue();
 		}
 

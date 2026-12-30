@@ -1288,40 +1288,38 @@ a.label:hover{border-color:var(--green)}
 @media (max-width:1099px){.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ind-other{grid-column:span var(--s2)}}
 @media (max-width:820px){.ind-grid{grid-template-columns:minmax(0,1fr)}.ind-other{grid-column:auto}.ind-card{padding-block:24px}}
 
-/* Industries: overview cards in motion. The active card fills with dark from its icon and swaps its text for the solutions. Without a mouse the light walks from card to card */
+/* Industries: overview cards in motion. The active card fills with dark from its icon and swaps its text for the solutions. It opens calmly and closes at once: the times on .is-active are for opening, the others for closing. .ind-cell stays in place, so the mouse never loses the card */
+.ind-cell{display:grid}
 @property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}
-.ind-list .container{position:relative}
-.ind-tour{position:absolute;right:0;top:4px}
-.js .ind-card{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease),border-color .35s,box-shadow .5s}
-.js .ind-card.is-active{transform:perspective(1100px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-color:transparent;box-shadow:0 26px 50px -24px rgba(1,33,44,.5)}
-.ind-card__fill{position:absolute;inset:-1px;z-index:-1;border-radius:26px;background:radial-gradient(360px circle at var(--mx,90%) var(--my,0%),rgba(71,169,236,.34),transparent 70%),linear-gradient(160deg,#06394a,var(--night) 65%);clip-path:circle(0 at 57px 57px);transition:clip-path .75s cubic-bezier(.5,0,.2,1);pointer-events:none}
+.js .ind-card{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .22s ease-out,border-color .15s,box-shadow .2s}
+.js .ind-card.is-active{transform:perspective(1100px) translateY(-8px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-color:transparent;box-shadow:0 26px 50px -24px rgba(1,33,44,.5);transition:transform .35s var(--ease),box-shadow .35s}
+.ind-card__fill{position:absolute;inset:-1px;z-index:-1;border-radius:26px;background:radial-gradient(360px circle at var(--mx,90%) var(--my,0%),rgba(71,169,236,.34),transparent 70%),linear-gradient(160deg,#06394a,var(--night) 65%);clip-path:circle(0 at 57px 57px);transition:clip-path .2s ease-out;pointer-events:none}
 .ind-card__fill::after{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;background:conic-gradient(from var(--turn),transparent 0 52%,var(--primary) 72%,var(--green) 88%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.is-active .ind-card__fill{clip-path:circle(150% at 57px 57px)}
+.is-active .ind-card__fill{clip-path:circle(150% at 57px 57px);transition:clip-path .5s cubic-bezier(.4,0,.2,1)}
 .is-active .ind-card__fill::after{animation:ind-turn 3.6s linear infinite}
 @keyframes ind-turn{to{--turn:360deg}}
-.ind-card :is(.ind-card__title,.ind-card__tagline,.ind-card__number){transition:color .45s}
+.ind-card :is(.ind-card__title,.ind-card__tagline,.ind-card__number){transition:color .18s}
 .is-active .ind-card__title{color:#fff}
 .is-active .ind-card__tagline{color:#8fe3a4}
 .is-active .ind-card__number{color:var(--on-dark)}
-.ind-card .ind-icon{position:relative}
+.ind-card .ind-icon{position:relative;transition-duration:.18s}
 .ind-card .ind-icon::after{content:"";position:absolute;inset:0;border:1px solid var(--green);border-radius:inherit;opacity:0}
 .ind-card.is-active .ind-icon{background:linear-gradient(135deg,var(--primary),var(--green));color:var(--night)}
 .is-active .ind-icon::after{animation:ind-ring 1.9s ease-out infinite}
 @keyframes ind-ring{from{opacity:.8;scale:1}to{opacity:0;scale:1.65}}
 .ind-card__swap{display:grid;margin-top:12px}
 .ind-card__swap>*{grid-area:1/1}
-.ind-card__swap .ind-card__text{margin:0;transition:opacity .3s,translate .45s var(--ease)}
+.ind-card__swap .ind-card__text{margin:0;transition:opacity .18s,translate .2s ease-out}
 .is-active .ind-card__text{opacity:0;translate:0 -12px}
 .ind-card__list{display:grid;align-content:start;gap:6px;font-size:15px;line-height:1.4;color:#dbe7ec}
-.ind-card__list li{display:flex;gap:10px;opacity:0;translate:16px 0;transition:opacity .2s,translate .2s}
-.is-active .ind-card__list li{opacity:1;translate:0 0;transition:opacity .45s,translate .6s var(--ease);transition-delay:calc(.2s + var(--i)*70ms)}
+.ind-card__list li{display:flex;gap:10px;opacity:0;translate:16px 0;transition:opacity .1s,translate .1s}
+.is-active .ind-card__list li{opacity:1;translate:0 0;transition:opacity .3s,translate .4s var(--ease);transition-delay:calc(.1s + var(--i)*45ms)}
 .ind-card__list .ds-icon{margin-top:3px;font-size:14px;color:var(--green)}
 .is-active .ind-card__open{color:#fff}
 .is-active .ind-card__open:hover{color:var(--green)}
 .ind-card.is-active .ind-card__arrow{background:var(--green);color:var(--night);rotate:45deg}
 .is-active .ind-card__book:not(:hover){border-color:transparent}
 .is-active .ind-card__book:hover{background:var(--green);border-color:var(--green);color:var(--night)}
-@media (hover:none),(max-width:820px){.ind-tour{display:none}}
 
 /* Industries: one page */
 .ind-bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(16px,1.7vw,24px)}
@@ -1381,7 +1379,7 @@ a.label:hover{border-color:var(--green)}
 
 /* Cards rise and the line fills while the page scrolls, where the browser can do it without a script */
 @supports (animation-timeline:view()){
-	:is(.ind-card,.ind-tile,.ind-link,.ind-other){animation:ind-rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+	:is(.ind-cell,.ind-tile,.ind-link,.ind-other){animation:ind-rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
 	.ind-line::after{animation:ind-fill linear both;animation-timeline:view();animation-range:entry 60% cover 52%}
 	@media (max-width:991px){.ind-line::after{animation-name:ind-fill-down}}
 }
