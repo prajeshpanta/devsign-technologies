@@ -1198,7 +1198,7 @@ a.label:hover{border-color:var(--green)}
 .deck__controls{display:none}
 .js .deck__track{display:grid;justify-content:center;gap:0;overflow:visible;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .js .deck__track.is-held{cursor:grabbing}
-.js .deck__card{grid-area:1/1;z-index:calc(100 - var(--d)*10);transform:translateX(calc(var(--o)*var(--step))) perspective(1300px) translateZ(calc(var(--d)*-170px)) rotateY(calc(var(--o)*-24deg));opacity:clamp(0,3.4 - var(--d),1)}
+.js .deck__card{grid-area:1/1;z-index:calc(100 - var(--d)*10);transform:translateX(calc(var(--o)*var(--step))) perspective(1300px) translateZ(calc(var(--d)*-170px)) rotateY(calc(var(--o)*-24deg));opacity:clamp(0,(var(--half) - var(--d))*2.2,1)}
 .js .deck__face{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease)}
 .js .deck__face::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:var(--night);opacity:min(.62,var(--d)*.3);pointer-events:none}
 .js .deck__card:not(.is-front) .deck__title a::after{cursor:pointer}

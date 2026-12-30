@@ -4,7 +4,7 @@ Versions follow the theme version. The plugin has its own version.
 
 ## 2.13.0 - 2026-12-30
 
-- Industries: a deck of cards in depth on the home page, an overview page at /industries/ and a page for each of the ten industries with its solutions, services and projects.
+- Industries: a deck of cards in depth on the home page (the first five; the number is a setting), an overview page at /industries/ and a page for each of the ten industries with its solutions, services and projects.
 - "Book a Consultation" opens the contact form with the industry already filled in.
 - Links to the industries in the services menu and the footer. The update adds the industries once and leaves edited ones alone.
 - New settings tab "Industries". Plugin 1.14.0.

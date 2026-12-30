@@ -6,7 +6,8 @@
  * @package Devsign
  */
 
-$items = devsign_items( 'ds_industry' );
+$count = absint( devsign_option( 'industries_count' ) );
+$items = devsign_items( 'ds_industry', $count ? $count : -1 );
 if ( ! $items ) {
 	return;
 }
@@ -15,7 +16,7 @@ $last  = count( $items );
 ?>
 <section class="section industries" id="industries">
 	<div class="container"><?php devsign_section_head( 'industries', true, true ); ?></div>
-	<div class="deck" data-deck role="group" aria-roledescription="<?php esc_attr_e( 'carousel', 'devsign' ); ?>" aria-label="<?php esc_attr_e( 'Industries', 'devsign' ); ?>">
+	<div class="deck" style="--half:<?php echo esc_attr( min( 3.4, count( $items ) / 2 ) ); ?>" data-deck role="group" aria-roledescription="<?php esc_attr_e( 'carousel', 'devsign' ); ?>" aria-label="<?php esc_attr_e( 'Industries', 'devsign' ); ?>">
 		<ul class="deck__track">
 			<?php
 			foreach ( $items as $i => $item ) :

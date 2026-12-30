@@ -765,6 +765,7 @@ function devsign_settings_schema() {
 				'industries_icon'          => $pick( __( 'Small title icon', 'devsign-core' ), 'briefcase' ),
 				'industries_heading'       => $text( __( 'Home page: heading', 'devsign-core' ), 'Explore Our *Industry Solutions*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
 				'industries_text'          => $area( __( 'Home page: text', 'devsign-core' ), 'Every sector faces its own operational hurdles. We build custom digital systems that solve real industry challenges, streamline workflows, and drive long-term growth.' ),
+				'industries_count'         => array( 'type' => 'number', 'label' => __( 'Home page: how many industries', 'devsign-core' ), 'default' => 5, 'help' => __( 'The first ones in the Industries list are shown. 0 shows all.', 'devsign-core' ) ),
 				'industries_button'        => $text( __( 'Home page: button label', 'devsign-core' ), 'Explore Industries' ),
 				'industries_open'          => $text( __( 'Cards: link to the industry', 'devsign-core' ), 'Explore Solutions' ),
 				'industries_book'          => $text( __( 'Consultation button', 'devsign-core' ), 'Book a Consultation', __( 'Opens the contact form with the industry already filled in.', 'devsign-core' ) ),
