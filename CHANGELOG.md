@@ -4,7 +4,8 @@ Versions follow the theme version. The plugin has its own version.
 
 ## 2.14.3 - 2026-12-30
 
-- Home page: the moving industry cards have the design of the solution cards: light, centred, with the blue and green highlight under the pointer.
+- Home page: the moving industry cards are light like the solution cards, with the blue and green highlight under the pointer.
+- Industries page: the cards have the same highlight. They no longer swap their text for the list of solutions.
 - The moving cards no longer cover the fixed header.
 
 ## 2.14.2 - 2026-12-30

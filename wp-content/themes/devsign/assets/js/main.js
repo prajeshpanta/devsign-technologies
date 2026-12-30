@@ -293,15 +293,13 @@
 			draw();
 		}
 
-		/* Industries page: a card shows its solutions only while the mouse or the keyboard is on it. Touch screens have no pointer: there it is the card in the middle of the screen. */
+		/* Industries page: a card is highlighted only while the mouse or the keyboard is on it. Touch screens have no pointer: there it is the card in the middle of the screen. */
 		const cells = Array.from( document.querySelectorAll( '.ind-cell' ) );
 		if ( cells.length ) {
 			const touch = window.matchMedia( '(hover: none)' );
 			let queued = false;
-			// The cell stands still and catches the mouse; the card inside it moves.
 			const set = function ( cell, on ) {
 				cell.firstElementChild.classList.toggle( 'is-active', on );
-				if ( ! on ) { [ '--rx', '--ry' ].forEach( function ( name ) { cell.firstElementChild.style.removeProperty( name ); } ); }
 			};
 			const only = function ( cell ) { cells.forEach( function ( other ) { set( other, other === cell ); } ); };
 			const middle = function () {
@@ -312,19 +310,10 @@
 			};
 			const queue = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( middle ); } };
 			cells.forEach( function ( cell ) {
-				const card = cell.firstElementChild;
 				cell.addEventListener( 'pointerenter', function ( e ) { if ( 'mouse' === e.pointerType ) { only( cell ); } }, { signal: signal } );
 				cell.addEventListener( 'pointerleave', function ( e ) { if ( 'mouse' === e.pointerType ) { set( cell, false ); } }, { signal: signal } );
 				cell.addEventListener( 'focusin', function ( e ) { if ( e.target.matches( ':focus-visible' ) ) { only( cell ); } }, { signal: signal } );
 				cell.addEventListener( 'focusout', function ( e ) { if ( ! touch.matches && ! cell.contains( e.relatedTarget ) && ! cell.matches( ':hover' ) ) { set( cell, false ); } }, { signal: signal } );
-				if ( ! reduced ) {
-					cell.addEventListener( 'pointermove', function ( e ) {
-						if ( 'mouse' !== e.pointerType ) { return; }
-						const box = cell.getBoundingClientRect();
-						card.style.setProperty( '--ry', ( ( ( e.clientX - box.left ) / box.width - 0.5 ) * 8 ).toFixed( 2 ) + 'deg' );
-						card.style.setProperty( '--rx', ( ( 0.5 - ( e.clientY - box.top ) / box.height ) * 7 ).toFixed( 2 ) + 'deg' );
-					}, { passive: true, signal: signal } );
-				}
 			} );
 			window.addEventListener( 'scroll', queue, { passive: true, signal: signal } );
 			window.addEventListener( 'resize', queue, { signal: signal } );
