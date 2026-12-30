@@ -185,6 +185,7 @@ function devsign_meta_schema() {
 		),
 		'ds_industry' => array(
 			'icon'      => array( 'type' => 'icon', 'label' => __( 'Icon', 'devsign-core' ), 'default' => 'line-layers' ),
+			'card_icon' => array( 'type' => 'icon', 'label' => __( 'Icon on the cards', 'devsign-core' ), 'default' => '', 'help' => __( 'Leave empty to use the two-colour icon that belongs to this industry, or the icon above when there is none.', 'devsign-core' ) ),
 			'tagline'   => array( 'type' => 'text', 'label' => __( 'Tagline', 'devsign-core' ), 'help' => __( 'One short line below the name.', 'devsign-core' ) ),
 			'solutions' => array(
 				'type'   => 'repeater',

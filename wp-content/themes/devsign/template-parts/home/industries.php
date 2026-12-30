@@ -28,7 +28,7 @@ $last  = count( $items );
 					<div class="deck__face">
 						<div class="deck__visual" aria-hidden="true">
 							<span class="deck__rings"></span>
-							<span class="deck__icon"><?php echo devsign_icon( devsign_meta( 'icon', $item->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<span class="deck__icon"><?php echo devsign_icon( devsign_industry_icon( $item ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<?php foreach ( array_slice( $solutions, 1, 3 ) as $n => $row ) : ?>
 								<span class="deck__chip deck__chip--<?php echo (int) $n + 1; ?>"><?php echo devsign_icon( $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<?php endforeach; ?>
