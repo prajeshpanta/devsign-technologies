@@ -39,16 +39,25 @@ devsign_industry_hero(
 	<section class="section ind-list" id="industries">
 		<div class="container">
 			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'industries_list_heading' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
-			<ul class="ind-grid">
+			<button class="deck__button deck__pause ind-tour" type="button" data-tour-pause aria-pressed="false" aria-label="<?php esc_attr_e( 'Stop the movement', 'devsign' ); ?>"><span></span></button>
+			<ul class="ind-grid" data-tour>
 				<?php foreach ( $items as $i => $item ) : ?>
 					<li class="ind-card" data-glow>
+						<span class="ind-card__fill" aria-hidden="true"></span>
 						<div class="ind-card__top" aria-hidden="true">
 							<span class="ind-icon"><?php echo devsign_icon( devsign_meta( 'icon', $item->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<span class="ind-card__number"><?php echo esc_html( zeroise( $i + 1, 2 ) ); ?></span>
 						</div>
 						<h3 class="ind-card__title"><a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>
 						<p class="ind-card__tagline"><?php echo esc_html( devsign_meta( 'tagline', $item->ID ) ); ?></p>
-						<p class="ind-card__text"><?php echo devsign_kses( $item->post_excerpt ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+						<div class="ind-card__swap">
+							<p class="ind-card__text"><?php echo devsign_kses( $item->post_excerpt ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+							<ul class="ind-card__list">
+								<?php foreach ( array_slice( devsign_industry_solutions( $item->ID ), 0, 5 ) as $n => $row ) : ?>
+									<li style="--i:<?php echo (int) $n; ?>"><?php echo devsign_icon( 'circle-check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $row['title'] ); ?></span></li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
 						<div class="ind-card__links">
 							<a class="ind-card__book" href="<?php echo esc_url( devsign_industry_contact( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_book' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span></a>
 							<a class="ind-card__open" href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( devsign_option( 'industries_card_link' ) ); ?><span class="screen-reader-text">: <?php echo esc_html( get_the_title( $item ) ); ?></span><span class="ind-card__arrow" aria-hidden="true"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></a>

@@ -304,6 +304,66 @@
 			draw();
 		}
 
+		/* Industries page: one card at a time shows its solutions. The mouse or the keyboard chooses it; otherwise it walks through the cards in view. On touch screens it is the card in the middle of the screen. */
+		const grid = document.querySelector( '[data-tour]' );
+		if ( grid ) {
+			const cards = Array.from( grid.querySelectorAll( '.ind-card' ) );
+			const button = document.querySelector( '[data-tour-pause]' );
+			const touch = window.matchMedia( '(hover: none), (max-width: 820px)' );
+			const visible = new Set();
+			let chosen = null, now = -1, stopped = reduced, queued = false;
+			const show = function ( list ) { cards.forEach( function ( card ) { card.classList.toggle( 'is-active', list.includes( card ) ); } ); };
+			const next = function () {
+				if ( touch.matches || stopped || chosen || document.hidden || ! visible.size ) { return; }
+				do { now = ( now + 1 ) % cards.length; } while ( ! visible.has( cards[ now ] ) );
+				show( [ cards[ now ] ] );
+			};
+			const middle = function () {
+				queued = false;
+				if ( signal.aborted || ! touch.matches ) { return; }
+				const line = window.innerHeight * 0.5;
+				show( cards.filter( function ( card ) { const box = card.getBoundingClientRect(); return box.top <= line && box.bottom > line; } ) );
+			};
+			const queue = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( middle ); } };
+			const choose = function ( card ) { chosen = card; now = cards.indexOf( card ); show( [ card ] ); };
+			const leave = function ( card ) {
+				if ( chosen !== card ) { return; }
+				chosen = null;
+				if ( stopped ) { show( [] ); }
+			};
+			cards.forEach( function ( card ) {
+				card.addEventListener( 'pointerenter', function ( e ) { if ( 'mouse' === e.pointerType ) { choose( card ); } }, { signal: signal } );
+				card.addEventListener( 'pointerleave', function () { card.style.removeProperty( '--rx' ); card.style.removeProperty( '--ry' ); leave( card ); }, { signal: signal } );
+				card.addEventListener( 'focusin', function ( e ) { if ( e.target.matches( ':focus-visible' ) ) { choose( card ); } }, { signal: signal } );
+				card.addEventListener( 'focusout', function ( e ) { if ( ! card.contains( e.relatedTarget ) && ! card.matches( ':hover' ) ) { leave( card ); } }, { signal: signal } );
+				if ( ! reduced ) {
+					card.addEventListener( 'pointermove', function ( e ) {
+						if ( 'mouse' !== e.pointerType ) { return; }
+						const box = card.getBoundingClientRect();
+						card.style.setProperty( '--ry', ( ( ( e.clientX - box.left ) / box.width - 0.5 ) * 8 ).toFixed( 2 ) + 'deg' );
+						card.style.setProperty( '--rx', ( ( 0.5 - ( e.clientY - box.top ) / box.height ) * 7 ).toFixed( 2 ) + 'deg' );
+					}, { passive: true, signal: signal } );
+				}
+			} );
+			button.hidden = reduced;
+			button.addEventListener( 'click', function () {
+				stopped = ! stopped;
+				button.setAttribute( 'aria-pressed', String( stopped ) );
+				if ( stopped ) { show( [] ); } else { next(); }
+			}, { signal: signal } );
+			const watch = new IntersectionObserver( function ( entries ) {
+				const first = ! visible.size;
+				entries.forEach( function ( entry ) { if ( entry.intersectionRatio >= 0.6 ) { visible.add( entry.target ); } else { visible.delete( entry.target ); } } );
+				if ( first && visible.size ) { window.setTimeout( function () { if ( ! signal.aborted && ! grid.querySelector( '.is-active' ) ) { next(); } }, 500 ); }
+			}, { threshold: [ 0, 0.6 ] } );
+			cards.forEach( function ( card ) { watch.observe( card ); } );
+			const timer = window.setInterval( next, 3000 );
+			window.addEventListener( 'scroll', queue, { passive: true, signal: signal } );
+			window.addEventListener( 'resize', queue, { signal: signal } );
+			signal.addEventListener( 'abort', function () { watch.disconnect(); window.clearInterval( timer ); } );
+			queue();
+		}
+
 		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */
 		const slider = document.querySelector( '[data-step-slider]' );
 		if ( slider ) {
