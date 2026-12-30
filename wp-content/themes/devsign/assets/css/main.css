@@ -1170,45 +1170,35 @@ a.label:hover{border-color:var(--green)}
 [data-glow]:is(:hover,:focus-within)::before{opacity:1}
 
 /* Industries on the home page: a deck of cards in depth. --o is the distance of a card from the front, --d the same without sign */
-.industries{overflow:hidden}
+/* isolation keeps the stacked cards below the fixed header */
+.industries{overflow:hidden;isolation:isolate}
 .industries .section-head__text{text-wrap:balance}
-.deck{--card:372px;--step:calc(var(--card)*.7);margin-top:calc(-1*clamp(4px,1vw,14px))}
+.deck{--card:clamp(300px,22.6vw,348px);--step:calc(var(--card)*.92);margin-top:calc(-1*clamp(4px,1vw,14px))}
 .deck__track{display:flex;gap:20px;padding:26px var(--gutter) 46px;overflow-x:auto}
 .deck__card{flex:none;width:var(--card)}
-.deck__face{position:relative;display:flex;flex-direction:column;height:100%;padding:16px 16px 22px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:30px;background:radial-gradient(420px circle at var(--mx,80%) var(--my,0%),rgba(71,169,236,.24),transparent 70%),linear-gradient(165deg,#053646,var(--night) 62%);color:#fff}
-.deck__visual{position:relative;display:grid;place-items:center;height:188px;margin-bottom:22px;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 120%,rgba(80,208,112,.32),transparent 62%),radial-gradient(circle at 12% -10%,rgba(71,169,236,.36),transparent 58%),rgba(255,255,255,.035)}
-.deck__rings{position:absolute;left:50%;top:50%;width:132px;aspect-ratio:1;translate:-50% -50%;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 38px rgba(255,255,255,.028),0 0 0 39px rgba(255,255,255,.11),0 0 0 84px rgba(255,255,255,.018),0 0 0 85px rgba(255,255,255,.07)}
-.deck__icon{position:relative;display:grid;place-items:center;width:88px;height:88px;border-radius:26px;background:#fff;color:var(--blue-ink);font-size:58px}
-.deck__chip{position:absolute;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:#0a3a4a;color:#bfe6d0;font-size:18px}
-.deck__chip--1{left:17%;top:20%}
-.deck__chip--2{right:15%;top:26%}
-.deck__chip--3{right:23%;bottom:10%}
-.deck__number{position:absolute;left:16px;bottom:12px;font:600 13px/1 var(--display);letter-spacing:.04em;color:var(--on-dark)}
-.deck__title{padding-inline:8px;font-size:25px;line-height:1.18;letter-spacing:-.02em;color:#fff;text-wrap:balance}
+.deck__face{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;height:100%;padding:28px 24px 16px;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#fff,var(--tile));color:var(--text);text-align:center;transition:box-shadow .5s,border-color .35s,color .35s}
+.deck__face::before{content:"";position:absolute;inset:-1px;z-index:-1;background:linear-gradient(135deg,var(--primary),var(--green));clip-path:circle(0 at 50% 64px);transition:clip-path .65s var(--ease)}
+.deck__icon{display:grid;place-items:center;flex:none;width:74px;height:74px;margin-bottom:26px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 20%,#fff),color-mix(in srgb,var(--green) 24%,#fff));color:var(--blue-ink);font-size:46px}
+.deck__title{font-size:clamp(22px,1.7vw,25px);line-height:1.15;letter-spacing:-.03em;color:var(--dark);text-wrap:balance}
 .deck__title a::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
 .deck__title a:focus-visible{outline:0}
-.deck__face:has(a:focus-visible){outline:3px solid var(--primary);outline-offset:3px}
-.deck__tagline{margin-top:8px;padding-inline:8px;font-size:16px;line-height:1.5;color:#c3d4db}
-.deck__list{display:grid;gap:9px;margin:18px 8px 22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:15px;line-height:1.4;color:#dbe7ec}
-.deck__list li{display:flex;gap:10px}
-.deck__list .ds-icon{margin-top:3px;font-size:15px;color:var(--green)}
-.deck__more{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-left:8px;font-weight:600;font-size:16px}
-.deck__arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);font-size:14px;transition:background-color .3s,color .3s,rotate .4s var(--ease)}
-.deck__face:hover .deck__arrow{background:var(--green);color:var(--night);rotate:45deg}
+.deck__face:has(a:focus-visible){outline:3px solid var(--dark);outline-offset:3px}
+.deck__tagline{margin:10px 0 20px;font-size:16px;line-height:1.55;text-wrap:balance}
+.deck__more{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-weight:600;font-size:16px;color:var(--dark);transition:border-color .35s}
+.deck__arrow{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:14px;transition:background-color .35s,border-color .35s,color .35s}
+/* Highlight as long as the pointer or the keyboard is on the front card. Colours change, nothing moves */
+.deck__card.is-front .deck__face:is(:hover,:has(:focus-visible)){border-color:transparent;color:var(--dark);box-shadow:0 24px 40px -24px color-mix(in srgb,var(--dark) 55%,transparent)}
+.deck__card.is-front .deck__face:is(:hover,:has(:focus-visible))::before{clip-path:circle(150% at 50% 64px)}
+.deck__card.is-front .deck__face:is(:hover,:has(:focus-visible)) .deck__icon{background:#fff}
+.deck__card.is-front .deck__face:is(:hover,:has(:focus-visible)) .deck__more{border-color:color-mix(in srgb,var(--dark) 22%,transparent)}
+.deck__card.is-front .deck__face:is(:hover,:has(:focus-visible)) .deck__arrow{background:var(--dark);border-color:var(--dark);color:#fff}
 .deck__controls{display:none}
 .js .deck__track{display:grid;justify-content:center;gap:0;overflow:visible;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .js .deck__track.is-held{cursor:grabbing}
 .js .deck__card{grid-area:1/1;z-index:calc(100 - var(--d)*10);transform:translateX(calc(var(--o)*var(--step))) perspective(1300px) translateZ(calc(var(--d)*-170px)) rotateY(calc(var(--o)*-24deg));opacity:clamp(0,(var(--half) - var(--d))*2.2,1)}
-.js .deck__face{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease)}
-.js .deck__face::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:var(--night);opacity:min(.62,var(--d)*.3);pointer-events:none}
+.js .deck__face::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:#fff;opacity:min(.5,var(--d)*.22);pointer-events:none}
 .js .deck__card:not(.is-front) .deck__title a::after{cursor:pointer}
 .js .deck__controls{display:flex;align-items:center;justify-content:center;gap:14px}
-.deck__card.is-front .deck__chip{animation:deck-float 5s ease-in-out infinite}
-.deck__card.is-front .deck__chip--2{animation-delay:-1.7s}
-.deck__card.is-front .deck__chip--3{animation-delay:-3.2s}
-.deck__card.is-front .deck__rings{animation:deck-pulse 5s ease-in-out infinite}
-@keyframes deck-float{50%{translate:0 -9px}}
-@keyframes deck-pulse{50%{scale:1.07}}
 .deck__button{display:grid;place-items:center;flex:none;width:50px;height:50px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--dark);font-size:16px;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
 .deck__button:hover{background:var(--dark);border-color:var(--dark);color:#fff}
 .deck__pause span{width:10px;height:12px;border-inline:3px solid currentColor}
@@ -1224,8 +1214,6 @@ a.label:hover{border-color:var(--green)}
 @media (max-width:767px){
 	.deck{--card:min(320px,80vw);--step:calc(var(--card)*.8)}
 	.deck__track{padding-block:18px 34px}
-	.deck__visual{height:160px}
-	.deck__title{font-size:23px}
 }
 
 /* Industries: hero with the circling icons */

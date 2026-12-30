@@ -283,19 +283,6 @@
 			deck.addEventListener( 'pointerenter', function ( e ) { hover = 'mouse' === e.pointerType; }, { signal: signal } );
 			deck.addEventListener( 'pointerleave', function () { hover = false; }, { signal: signal } );
 			if ( ! reduced ) {
-				// The front card leans towards the mouse.
-				cards.forEach( function ( card ) {
-					const face = card.firstElementChild;
-					card.addEventListener( 'pointermove', function ( e ) {
-						if ( 'mouse' !== e.pointerType || drag || ! card.classList.contains( 'is-front' ) ) { return; }
-						const box = card.getBoundingClientRect(), x = ( e.clientX - box.left ) / box.width, y = ( e.clientY - box.top ) / box.height;
-						face.style.setProperty( '--mx', x * 100 + '%' );
-						face.style.setProperty( '--my', y * 100 + '%' );
-						face.style.setProperty( '--ry', ( ( x - 0.5 ) * 9 ).toFixed( 2 ) + 'deg' );
-						face.style.setProperty( '--rx', ( ( 0.5 - y ) * 7 ).toFixed( 2 ) + 'deg' );
-					}, { passive: true, signal: signal } );
-					card.addEventListener( 'pointerleave', function () { face.removeAttribute( 'style' ); }, { signal: signal } );
-				} );
 				const watch = new IntersectionObserver( function ( entries ) { seen = entries[ entries.length - 1 ].isIntersecting; }, { threshold: 0.35 } );
 				watch.observe( track );
 				const timer = window.setInterval( function () {

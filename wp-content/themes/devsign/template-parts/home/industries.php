@@ -11,8 +11,7 @@ $items = devsign_items( 'ds_industry', $count ? $count : -1 );
 if ( ! $items ) {
 	return;
 }
-$total = zeroise( count( $items ), 2 );
-$last  = count( $items );
+$last = count( $items );
 ?>
 <section class="section industries" id="industries">
 	<div class="container"><?php devsign_section_head( 'industries', true, true ); ?></div>
@@ -21,26 +20,13 @@ $last  = count( $items );
 			<?php
 			foreach ( $items as $i => $item ) :
 				// Start position: the first card in front, the last ones to its left.
-				$offset    = $i > $last / 2 ? $i - $last : $i;
-				$solutions = devsign_industry_solutions( $item->ID );
+				$offset = $i > $last / 2 ? $i - $last : $i;
 				?>
 				<li class="deck__card" style="--o:<?php echo (int) $offset; ?>;--d:<?php echo (int) abs( $offset ); ?>">
 					<div class="deck__face">
-						<div class="deck__visual" aria-hidden="true">
-							<span class="deck__rings"></span>
-							<span class="deck__icon"><?php echo devsign_icon( devsign_industry_icon( $item ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-							<?php foreach ( array_slice( $solutions, 1, 3 ) as $n => $row ) : ?>
-								<span class="deck__chip deck__chip--<?php echo (int) $n + 1; ?>"><?php echo devsign_icon( $row['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-							<?php endforeach; ?>
-							<span class="deck__number"><?php echo esc_html( zeroise( $i + 1, 2 ) . ' / ' . $total ); ?></span>
-						</div>
+						<span class="deck__icon" aria-hidden="true"><?php echo devsign_icon( devsign_industry_icon( $item ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<h3 class="deck__title"><a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>
 						<p class="deck__tagline"><?php echo esc_html( devsign_meta( 'tagline', $item->ID ) ); ?></p>
-						<ul class="deck__list">
-							<?php foreach ( array_slice( $solutions, 0, 3 ) as $row ) : ?>
-								<li><?php echo devsign_icon( 'circle-check' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $row['title'] ); ?></span></li>
-							<?php endforeach; ?>
-						</ul>
 						<span class="deck__more" aria-hidden="true"><?php echo esc_html( devsign_option( 'industries_open' ) ); ?><span class="deck__arrow"><?php echo devsign_icon( 'arrow-up-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></span>
 					</div>
 				</li>
