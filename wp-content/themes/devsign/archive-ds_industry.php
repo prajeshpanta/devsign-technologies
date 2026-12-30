@@ -44,7 +44,7 @@ devsign_industry_hero(
 					<li class="ind-cell"><div class="ind-card" data-glow>
 						<span class="ind-card__fill" aria-hidden="true"></span>
 						<div class="ind-card__top" aria-hidden="true">
-							<span class="ind-icon"><?php echo devsign_icon( devsign_meta( 'icon', $item->ID ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<span class="ind-icon"><?php echo devsign_icon( devsign_industry_icon( $item ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<span class="ind-card__number"><?php echo esc_html( zeroise( $i + 1, 2 ) ); ?></span>
 						</div>
 						<h3 class="ind-card__title"><a href="<?php echo esc_url( get_permalink( $item ) ); ?>"><?php echo esc_html( get_the_title( $item ) ); ?></a></h3>

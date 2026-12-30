@@ -25,6 +25,20 @@ function devsign_industry_solutions( $id ) {
 }
 
 /**
+ * Icon of an industry on its cards: the chosen one, its own two-colour icon, or its line icon.
+ *
+ * @param WP_Post $industry Industry.
+ * @return string Icon name.
+ */
+function devsign_industry_icon( $industry ) {
+	$own = devsign_meta( 'card_icon', $industry->ID );
+	if ( $own ) {
+		return $own;
+	}
+	return isset( devsign_icons()[ 'industry-' . $industry->post_name ] ) ? 'industry-' . $industry->post_name : devsign_meta( 'icon', $industry->ID );
+}
+
+/**
  * Address of the contact form, with the industry filled in.
  *
  * @param WP_Post|null $industry Industry, or nothing for a general question.

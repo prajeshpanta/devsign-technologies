@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.1 - 2026-12-30
+
+- Own two-colour icons on the industry cards, on the home page and the Industries page. They are in the icon library, group "Industries".
+- Plugin 1.15.1.
+
 ## 2.14.0 - 2026-12-30
 
 - Popup on the home page: a poster with a title, a close button and up to two buttons with links. It opens each time the website is opened, not again while moving between pages, and can have a last day.
