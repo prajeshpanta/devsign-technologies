@@ -758,6 +758,17 @@ function devsign_settings_schema() {
 				'work_all_link' => $text( __( 'Project: button to all projects', 'devsign-core' ), 'See All Projects' ),
 			),
 		),
+		'popup'      => array(
+			'label'  => __( 'Popup', 'devsign-core' ),
+			'fields' => array(
+				'popup_show'   => $toggle( __( 'Show the popup on the home page', 'devsign-core' ), 1, __( 'Every visitor sees it once. With a new image it is shown once more. To check it yourself, open the home page with ?popup at the end of the address.', 'devsign-core' ) ),
+				'popup_image'  => $image( __( 'Image', 'devsign-core' ), __( 'Upright poster, best size: 1440 × 1800 pixels. Without an image there is no popup.', 'devsign-core' ) ),
+				'popup_title'  => $text( __( 'Title above the image', 'devsign-core' ), '' ),
+				'popup_link'   => $url( __( 'Link', 'devsign-core' ), '', __( 'Opens with a click on the image or the button. May stay empty.', 'devsign-core' ) ),
+				'popup_button' => $text( __( 'Button label', 'devsign-core' ), 'Register' ),
+				'popup_until'  => array( 'type' => 'date', 'label' => __( 'Last day', 'devsign-core' ), 'default' => '', 'help' => __( 'After this day the popup stays away. Empty = no end.', 'devsign-core' ) ),
+			),
+		),
 		'industries' => array(
 			'label'  => __( 'Industries', 'devsign-core' ),
 			'fields' => array(

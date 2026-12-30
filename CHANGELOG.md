@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.0 - 2026-12-30
+
+- Popup on the home page: a poster with a title, a close button and a link. Every visitor sees it once; it can have a last day.
+- New settings tab "Popup". Plugin 1.15.0.
+
 ## 2.13.0 - 2026-12-30
 
 - Industries: a deck of cards in depth on the home page (the first five; the number is a setting), an overview page at /industries/ and a page for each of the ten industries with its solutions, services and projects.

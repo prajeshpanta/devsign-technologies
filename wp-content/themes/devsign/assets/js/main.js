@@ -342,6 +342,42 @@
 			queue();
 		}
 
+		/* Announcement on the home page: opens once per visitor, and again only when there is a new picture. With ?popup in the address it always opens, for checking. */
+		const popup = document.querySelector( '[data-popup]' );
+		if ( popup && popup.showModal ) {
+			const mark = 'devsign-popup', test = /[?&]popup\b/.test( window.location.search );
+			const store = function ( value ) {
+				// Without storage (some private modes) the visitor would see it on every visit; better not at all.
+				try {
+					if ( value ) { window.localStorage.setItem( mark, value ); }
+					return window.localStorage.getItem( mark );
+				} catch ( error ) { return popup.dataset.popup; }
+			};
+			const over = popup.dataset.until && Date.now() > Number( popup.dataset.until ) * 1000;
+			if ( test || ( ! over && store() !== popup.dataset.popup ) ) {
+				const picture = popup.querySelector( 'img' );
+				const close = function () {
+					if ( ! popup.open || popup.classList.contains( 'is-leaving' ) ) { return; }
+					popup.classList.add( 'is-leaving' );
+					window.setTimeout( function () { popup.close(); popup.classList.remove( 'is-leaving' ); }, reduced ? 0 : 160 );
+				};
+				const open = function () {
+					if ( signal.aborted || popup.open ) { return; }
+					// The logo screen goes first, and a menu or form in use is not interrupted.
+					if ( document.querySelector( '.loader' ) || document.hidden || document.activeElement.matches( 'input, textarea, select' ) ) { window.setTimeout( open, 400 ); return; }
+					popup.showModal();
+					store( popup.dataset.popup );
+				};
+				popup.addEventListener( 'click', function ( e ) {
+					if ( e.target === popup || e.target.closest( '[data-popup-close], a' ) ) { close(); }
+				}, { signal: signal } );
+				popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close(); }, { signal: signal } );
+				picture.addEventListener( 'load', function () { window.setTimeout( open, 700 ); }, { once: true, signal: signal } );
+				picture.loading = 'eager';
+				if ( picture.complete && picture.naturalWidth ) { window.setTimeout( open, 700 ); }
+			}
+		}
+
 		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */
 		const slider = document.querySelector( '[data-step-slider]' );
 		if ( slider ) {

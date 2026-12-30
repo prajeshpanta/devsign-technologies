@@ -1387,6 +1387,25 @@ a.label:hover{border-color:var(--green)}
 @keyframes ind-fill{from{transform:scaleX(0)}}
 @keyframes ind-fill-down{from{transform:scaleY(0)}}
 
+/* Announcement in front of the home page. The width follows the height of the screen, so the whole poster is always visible */
+.popup{width:min(480px,94vw,(100vh - 168px)*.8);width:min(480px,94vw,(100dvh - 168px)*.8);max-width:none;max-height:none;margin:auto;padding:0;overflow:visible;border:0;background:none;color:#fff}
+.popup::backdrop{background:rgba(1,20,27,.76);backdrop-filter:blur(7px)}
+.popup__card{overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:var(--night);box-shadow:0 40px 90px -20px rgba(0,0,0,.6)}
+.popup__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 10px 8px 20px}
+.popup__title{overflow:hidden;font:600 17px/1.3 var(--display);text-overflow:ellipsis;white-space:nowrap}
+.popup__close{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background-color .2s,color .2s}
+.popup__close:hover{background:#fff;color:var(--night)}
+.popup__poster{display:block}
+.popup__image{display:block;width:100%;height:auto}
+.popup__foot{display:flex;justify-content:flex-end;padding:11px 14px}
+.popup__foot .btn{border-radius:50px;background:linear-gradient(95deg,var(--primary),var(--green)) border-box}
+.popup[open]{animation:popup-in .45s var(--ease)}
+.popup[open]::backdrop{animation:popup-shade .3s}
+.popup.is-leaving,.popup.is-leaving::backdrop{opacity:0;transition:opacity .16s}
+@keyframes popup-in{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes popup-shade{from{opacity:0}}
+html:has(.popup[open]){overflow:hidden;scrollbar-gutter:stable}
+
 @media (prefers-reduced-motion:reduce){
 	.orbit__logo{transform:rotate(calc(-1*var(--a)))}
 	*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

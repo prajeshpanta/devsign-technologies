@@ -11,4 +11,5 @@ foreach ( (array) devsign_option( 'home_sections' ) as $devsign_section ) {
 		get_template_part( 'template-parts/home/' . $devsign_section['section'] );
 	}
 }
+get_template_part( 'template-parts/home/popup' );
 get_footer();
