@@ -4,14 +4,16 @@
 
 	/* The logo screen leaves when the page and its fonts are ready: after a short moment at least, and never later than 2.5 seconds */
 	const loader = document.querySelector( '.loader' );
+	let logoDone = Promise.resolve(), popupShown = false;
 	if ( loader ) {
 		const wait = function ( ms ) { return new Promise( function ( resolve ) { window.setTimeout( resolve, ms ); } ); };
 		// Two frames later the logo is on the screen for certain, also when the browser starts slowly.
 		const painted = new Promise( function ( resolve ) { window.requestAnimationFrame( function () { window.requestAnimationFrame( resolve ); } ); } ).then( function () {
 			const paint = performance.getEntriesByName( 'first-contentful-paint' )[ 0 ];
-			return wait( Math.max( 0, 800 - ( paint ? performance.now() - paint.startTime : 0 ) ) );
+			// With an announcement waiting the logo is short.
+			return wait( Math.max( 0, ( document.querySelector( '[data-popup]' ) ? 250 : 800 ) - ( paint ? performance.now() - paint.startTime : 0 ) ) );
 		} );
-		Promise.race( [ Promise.all( [ document.fonts ? document.fonts.ready : 0, painted ] ), wait( 2500 ) ] ).then( function () {
+		logoDone = Promise.race( [ Promise.all( [ document.fonts ? document.fonts.ready : 0, painted ] ), wait( 2500 ) ] ).then( function () {
 			loader.classList.add( 'is-done' );
 			window.setTimeout( function () { loader.remove(); }, 450 );
 		} );
@@ -342,40 +344,24 @@
 			queue();
 		}
 
-		/* Announcement on the home page: opens once per visitor, and again only when there is a new picture. With ?popup in the address it always opens, for checking. */
+		/* Announcement on the home page: opens as soon as its picture is there, every time the website is opened. Moving between the pages does not open it again. */
 		const popup = document.querySelector( '[data-popup]' );
-		if ( popup && popup.showModal ) {
-			const mark = 'devsign-popup', test = /[?&]popup\b/.test( window.location.search );
-			const store = function ( value ) {
-				// Without storage (some private modes) the visitor would see it on every visit; better not at all.
-				try {
-					if ( value ) { window.localStorage.setItem( mark, value ); }
-					return window.localStorage.getItem( mark );
-				} catch ( error ) { return popup.dataset.popup; }
+		if ( popup && popup.showModal && ! popupShown && ! ( popup.dataset.until && Date.now() > Number( popup.dataset.until ) * 1000 ) ) {
+			const picture = popup.querySelector( 'img' );
+			const close = function () {
+				if ( ! popup.open || popup.classList.contains( 'is-leaving' ) ) { return; }
+				popup.classList.add( 'is-leaving' );
+				window.setTimeout( function () { popup.close(); popup.classList.remove( 'is-leaving' ); }, reduced ? 0 : 130 );
 			};
-			const over = popup.dataset.until && Date.now() > Number( popup.dataset.until ) * 1000;
-			if ( test || ( ! over && store() !== popup.dataset.popup ) ) {
-				const picture = popup.querySelector( 'img' );
-				const close = function () {
-					if ( ! popup.open || popup.classList.contains( 'is-leaving' ) ) { return; }
-					popup.classList.add( 'is-leaving' );
-					window.setTimeout( function () { popup.close(); popup.classList.remove( 'is-leaving' ); }, reduced ? 0 : 160 );
-				};
-				const open = function () {
-					if ( signal.aborted || popup.open ) { return; }
-					// The logo screen goes first, and a menu or form in use is not interrupted.
-					if ( document.querySelector( '.loader' ) || document.hidden || document.activeElement.matches( 'input, textarea, select' ) ) { window.setTimeout( open, 400 ); return; }
-					popup.showModal();
-					store( popup.dataset.popup );
-				};
-				popup.addEventListener( 'click', function ( e ) {
-					if ( e.target === popup || e.target.closest( '[data-popup-close], a' ) ) { close(); }
-				}, { signal: signal } );
-				popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close(); }, { signal: signal } );
-				picture.addEventListener( 'load', function () { window.setTimeout( open, 700 ); }, { once: true, signal: signal } );
-				picture.loading = 'eager';
-				if ( picture.complete && picture.naturalWidth ) { window.setTimeout( open, 700 ); }
-			}
+			popup.addEventListener( 'click', function ( e ) {
+				if ( e.target === popup || e.target.closest( '[data-popup-close], a' ) ) { close(); }
+			}, { signal: signal } );
+			popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close(); }, { signal: signal } );
+			Promise.all( [ logoDone, picture.decode() ] ).then( function () {
+				if ( signal.aborted || popupShown ) { return; }
+				popupShown = true;
+				popup.showModal();
+			} ).catch( function () {} ); // Without its picture the popup stays away.
 		}
 
 		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */

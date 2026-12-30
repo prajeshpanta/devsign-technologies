@@ -761,7 +761,7 @@ function devsign_settings_schema() {
 		'popup'      => array(
 			'label'  => __( 'Popup', 'devsign-core' ),
 			'fields' => array(
-				'popup_show'   => $toggle( __( 'Show the popup on the home page', 'devsign-core' ), 1, __( 'Every visitor sees it once. With a new image it is shown once more. To check it yourself, open the home page with ?popup at the end of the address.', 'devsign-core' ) ),
+				'popup_show'   => $toggle( __( 'Show the popup on the home page', 'devsign-core' ), 1, __( 'It opens every time somebody opens the website, but not again while they move between the pages.', 'devsign-core' ) ),
 				'popup_image'  => $image( __( 'Image', 'devsign-core' ), __( 'Upright poster, best size: 1440 × 1800 pixels. Without an image there is no popup.', 'devsign-core' ) ),
 				'popup_title'  => $text( __( 'Title above the image', 'devsign-core' ), '' ),
 				'popup_link'   => $url( __( 'Link', 'devsign-core' ), '', __( 'Opens with a click on the image or the button. May stay empty.', 'devsign-core' ) ),

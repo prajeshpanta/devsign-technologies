@@ -1,6 +1,6 @@
 <?php
 /**
- * Announcement in front of the home page: a poster with a close button. The script opens it once per visitor.
+ * Announcement in front of the home page: a poster with a close button. The script opens it every time the website is opened.
  * Site Settings → Popup.
  *
  * @package Devsign
@@ -14,10 +14,10 @@ if ( ! devsign_option( 'popup_show' ) || ! $image || ! wp_attachment_is_image( $
 }
 $url    = devsign_option( 'popup_link' );
 $title  = devsign_option( 'popup_title' );
-$poster = devsign_image( $image, 'full', array( 'class' => 'popup__image', 'loading' => 'lazy', 'sizes' => '(max-width: 520px) 94vw, 480px' ) );
+$poster = devsign_image( $image, 'full', array( 'class' => 'popup__image', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 520px) 94vw, 480px' ) );
 ?>
-<dialog class="popup" data-popup="<?php echo (int) $image; ?>" data-until="<?php echo $end ? (int) $end->getTimestamp() : ''; ?>" aria-label="<?php echo esc_attr( $title ? $title : __( 'Announcement', 'devsign' ) ); ?>">
-	<div class="popup__card">
+<dialog class="popup" data-popup data-until="<?php echo $end ? (int) $end->getTimestamp() : ''; ?>" aria-label="<?php echo esc_attr( $title ? $title : __( 'Announcement', 'devsign' ) ); ?>">
+	<div class="popup__card" tabindex="-1" autofocus>
 		<div class="popup__head">
 			<p class="popup__title"><?php echo esc_html( $title ); ?></p>
 			<button class="popup__close" type="button" data-popup-close aria-label="<?php esc_attr_e( 'Close', 'devsign' ); ?>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
