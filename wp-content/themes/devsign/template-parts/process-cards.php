@@ -38,5 +38,19 @@ $total = zeroise( count( $steps ), 2 );
 				</li>
 			<?php endforeach; ?>
 		</ol>
+		<?php if ( count( $steps ) > 1 ) : ?>
+			<div class="step-slider" data-step-slider>
+				<div class="step-slider__rail">
+					<span class="step-slider__track" aria-hidden="true"></span>
+					<?php foreach ( array_keys( $steps ) as $i ) : ?>
+						<span class="step-slider__stop" style="--at:<?php echo esc_attr( round( $i / ( count( $steps ) - 1 ), 4 ) ); ?>" aria-hidden="true"></span>
+					<?php endforeach; ?>
+					<span class="step-slider__thumb" aria-hidden="true"><?php echo devsign_icon( 'arrow-left' ) . devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+					<input class="step-slider__input" type="range" min="0" max="<?php echo count( $steps ) - 1; ?>" step="1" value="0" autocomplete="off" aria-label="<?php esc_attr_e( 'Choose a step', 'devsign' ); ?>">
+				</div>
+				<button class="step-slider__button" type="button" data-move="-1" aria-label="<?php esc_attr_e( 'Previous step', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-left' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+				<button class="step-slider__button" type="button" data-move="1" aria-label="<?php esc_attr_e( 'Next step', 'devsign' ); ?>"><?php echo devsign_icon( 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></button>
+			</div>
+		<?php endif; ?>
 	</div>
 </section>

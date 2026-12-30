@@ -163,6 +163,75 @@
 			}
 		}
 
+		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */
+		const slider = document.querySelector( '[data-step-slider]' );
+		if ( slider ) {
+			const row = slider.parentElement.querySelector( '.step-cards' );
+			const cards = Array.from( row.children );
+			const range = slider.querySelector( 'input' );
+			const moves = Array.from( slider.querySelectorAll( '[data-move]' ) );
+			const last = cards.length - 1;
+			let held = false, settle = 0, target = null;
+			// Scroll position of each card. The last ones cannot always reach the left edge.
+			const stops = function () {
+				const end = row.scrollWidth - row.clientWidth;
+				return cards.map( function ( card, i ) { return i === last ? end : Math.min( card.offsetLeft - cards[ 0 ].offsetLeft, end ); } );
+			};
+			const show = function ( value ) {
+				const step = Math.round( value );
+				slider.style.setProperty( '--p', ( value / last ).toFixed( 4 ) );
+				range.setAttribute( 'aria-valuetext', ( step + 1 ) + ' / ' + cards.length + ': ' + cards[ step ].querySelector( '.step-card__title' ).textContent );
+				moves.forEach( function ( button ) { button.setAttribute( 'aria-disabled', String( step === ( '1' === button.dataset.move ? last : 0 ) ) ); } );
+			};
+			const place = function ( value ) {
+				const at = stops(), from = Math.min( Math.floor( value ), last - 1 );
+				return at[ from ] + ( at[ from + 1 ] - at[ from ] ) * ( value - from );
+			};
+			const go = function ( step ) {
+				target = Math.max( 0, Math.min( last, step ) );
+				range.value = target;
+				row.classList.add( 'is-sliding' );
+				row.scrollTo( { left: stops()[ target ], behavior: reduced ? 'auto' : 'smooth' } );
+				rest();
+			};
+			const rest = function () {
+				window.clearTimeout( settle );
+				settle = window.setTimeout( function () { if ( ! held ) { target = null; row.classList.remove( 'is-sliding' ); } }, 160 );
+			};
+			// While a finger holds the slider it moves freely; with the keyboard it goes step by step.
+			range.addEventListener( 'pointerdown', function () { held = true; target = null; range.step = 'any'; row.classList.add( 'is-sliding' ); }, { signal: signal } );
+			range.addEventListener( 'input', function () {
+				if ( ! held ) { return; }
+				show( Number( range.value ) );
+				row.scrollLeft = place( Number( range.value ) );
+			}, { signal: signal } );
+			const release = function () {
+				const step = Math.round( Number( range.value ) );
+				held = false;
+				range.step = '1';
+				go( step );
+			};
+			range.addEventListener( 'change', release, { signal: signal } );
+			[ 'pointerup', 'pointercancel' ].forEach( function ( name ) {
+				window.addEventListener( name, function () { if ( held ) { window.setTimeout( function () { if ( held ) { release(); } }, 0 ); } }, { signal: signal } );
+			} );
+			slider.addEventListener( 'click', function ( e ) {
+				const button = e.target.closest( '[data-move]' );
+				if ( button ) { go( ( null === target ? Math.round( Number( range.value ) ) : target ) + Number( button.dataset.move ) ); }
+			}, { signal: signal } );
+			row.addEventListener( 'scroll', function () {
+				rest();
+				if ( held ) { return; }
+				const at = stops(), x = row.scrollLeft;
+				let from = 0;
+				while ( from < last - 1 && x >= at[ from + 1 ] ) { from++; }
+				const value = from + Math.max( 0, Math.min( 1, ( x - at[ from ] ) / ( at[ from + 1 ] - at[ from ] || 1 ) ) );
+				if ( null === target ) { range.value = Math.round( value ); }
+				show( value );
+			}, { passive: true, signal: signal } );
+			show( 0 );
+		}
+
 		/* Hero example: tabs play one after another in an endless loop. It waits only while the pointer or keyboard focus is on the card. */
 		const flow = document.querySelector( '[data-flow]' );
 		if ( flow ) {
