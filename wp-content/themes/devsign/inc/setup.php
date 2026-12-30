@@ -230,14 +230,22 @@ add_filter(
 			'design'   => 'line-pen-tool',
 			'ai'       => 'line-brain-circuit',
 			'shop'     => 'line-shopping-cart',
-			'cms'      => 'line-layout-template',
+			'cms'      => 'line-code-xml',
+			'web'      => 'line-layout-template',
+			'security' => 'line-shield-check',
+			'cloud'    => 'line-cloud',
+			'brand'    => 'line-palette',
+			'email'    => 'mail-outline',
+			'marketing' => 'line-megaphone',
 		);
 		$art     = devsign_meta( 'art', $service->ID );
 		$icon    = devsign_meta( 'menu_icon', $service->ID );
 		$icon    = $icon ? $icon : ( isset( $icons[ $art ] ) ? $icons[ $art ] : '' );
+		$text    = devsign_meta( 'menu_text', $service->ID );
+		$text    = $text ? $text : wp_strip_all_tags( $service->post_excerpt );
 		return ( $icon ? '<span class="nav-icon">' . devsign_icon( $icon ) . '</span>' : devsign_post_icon( $service->ID, 'media-icon nav-icon' ) )
 			. '<span class="nav-copy"><span class="nav-name">' . $title . '</span>'
-			. ( trim( $service->post_excerpt ) ? '<span class="nav-text">' . esc_html( wp_strip_all_tags( $service->post_excerpt ) ) . '</span>' : '' ) . '</span>';
+			. ( trim( $text ) ? '<span class="nav-text">' . esc_html( $text ) . '</span>' : '' ) . '</span>';
 	},
 	10,
 	2

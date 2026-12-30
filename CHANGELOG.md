@@ -2,6 +2,13 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.12.0 - 2026-12-30
+
+- Services: new small title, heading, introduction and card texts. A heading stands above the list on the Services page.
+- Six new services with their own pages and illustrations: web design, cybersecurity, hosting, branding, email and marketing. The update adds them once and leaves edited texts alone.
+- Each service has its own short text for the header menu. A service page links to the next five services instead of all.
+- Plugin 1.13.0.
+
 ## 2.11.0 - 2026-12-30
 
 - Services menu in the header: a light panel with an introduction, and each service with its own line icon and short text in two columns.

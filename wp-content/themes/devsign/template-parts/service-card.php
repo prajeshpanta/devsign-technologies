@@ -6,7 +6,7 @@
  */
 
 $item = $args['post'];
-$tag  = $args['tag'] ?? 'h3'; // h2 on the Services page, where the cards have no heading above them.
+$tag  = $args['tag'] ?? 'h3'; // h2 on the Services page while the cards have no heading above them.
 ?>
 <li class="service-card">
 	<div class="service-card__top" aria-hidden="true">

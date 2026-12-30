@@ -9,12 +9,10 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	$current = get_the_ID();
-	$others  = array_filter(
-		devsign_items( 'ds_service' ),
-		static function ( $item ) use ( $current ) {
-			return $item->ID !== $current;
-		}
-	);
+	// The five services that follow this one in the list; after the last comes the first.
+	$others = devsign_items( 'ds_service' );
+	$place  = (int) array_search( $current, wp_list_pluck( $others, 'ID' ), true );
+	$others = array_slice( array_merge( array_slice( $others, $place + 1 ), array_slice( $others, 0, $place ) ), 0, 5 );
 	// The text of a new service is often just its card text; show it once.
 	$excerpt = trim( get_post()->post_excerpt );
 	$content = apply_filters( 'the_content', get_the_content() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- core filter.
