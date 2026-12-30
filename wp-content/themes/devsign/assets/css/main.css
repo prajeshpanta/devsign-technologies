@@ -89,39 +89,37 @@ button,input,select,textarea{font:inherit;color:inherit}
 .site-nav__list>li>a{padding:8px 13px;border-radius:50px}
 .site-nav__list a:hover,.site-nav__list :is(.current-menu-item,.current-menu-ancestor,.current_page_parent)>a{color:var(--header-hover)}
 .site-nav__list>.menu-item-has-children>a::after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;rotate:45deg;transition:rotate .2s,margin .2s}
-.nav-icon{display:grid!important;place-items:center;flex:none;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.94);color:var(--blue-ink)}
-.nav-icon img{width:26px;height:26px;object-fit:contain}
-.nav-icon .ds-icon{font-size:18px}
-.site-nav.is-leaving .nav-preview{visibility:hidden!important}
+.nav-icon{display:grid!important;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 20%,#fff),color-mix(in srgb,var(--green) 24%,#fff));color:var(--blue-ink);transition:color .2s}
+.nav-icon img{width:28px;height:28px;object-fit:contain}
+.nav-icon .ds-icon{font-size:23px}
 @media (min-width:992px){
 	.site-nav__list>li>a:hover,.site-nav__list>:is(.current-menu-item,.current-menu-ancestor,.current_page_parent)>a{background:color-mix(in srgb,var(--header-hover) 11%,transparent)}
 	.site-nav__list>.menu-item-has-children:is(:hover,:focus-within)>a::after{rotate:225deg;margin-top:4px}
-	.site-nav .sub-menu{position:absolute;top:calc(100% + 26px);left:50%;min-width:220px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:var(--header-bg);box-shadow:0 30px 50px -20px rgba(0,20,28,.55);opacity:0;visibility:hidden;translate:-50% 8px;transition:.25s var(--ease)}
+	.site-nav .sub-menu{position:absolute;top:calc(100% + 26px);left:50%;min-width:220px;padding:10px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--dark);box-shadow:0 30px 50px -20px rgba(0,20,28,.55);opacity:0;visibility:hidden;translate:-50% 8px;transition:.25s var(--ease)}
 	/* Bridges the gap, so the menu stays open on the way down. */
 	.site-nav .sub-menu::before{content:"";position:absolute;inset:-28px 0 auto;height:28px}
 	.site-nav li:is(:hover,:focus-within)>.sub-menu{opacity:1;visibility:visible;translate:-50% 0}
 	.site-nav.is-leaving .sub-menu{opacity:0!important;visibility:hidden!important}
 	.site-nav .sub-menu a{gap:12px;padding:10px 12px;border-radius:13px;line-height:1.3}
-	.site-nav .sub-menu a:hover{background:color-mix(in srgb,var(--header-hover) 10%,transparent)}
-	/* Services: a list with a live preview beside it, as wide as the header allows. */
+	.site-nav .sub-menu :is(a:hover,.current-menu-item>a){background:var(--tile);color:var(--blue-ink)}
+	/* Services: an introduction, and beside it each service with its icon and a short text. As wide as the header. */
 	.site-nav__list>.has-services{position:static}
 	.site-nav__list>.has-services:is(:hover,:focus-within)>a{color:var(--header-hover);background:color-mix(in srgb,var(--header-hover) 11%,transparent)}
-	.site-nav .has-services>.sub-menu{--list:338px;top:calc(100% + 12px);left:0;right:0;width:min(880px,100%);padding:12px;border-radius:28px;white-space:normal;translate:0 8px}
+	.site-nav .has-services>.sub-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px;top:calc(100% + 12px);left:0;right:0;padding:14px;border-radius:28px;white-space:normal;translate:0 8px}
+	.site-nav .has-services>.sub-menu:has(.nav-intro){grid-template-columns:minmax(0,.74fr) repeat(2,minmax(0,1fr))}
 	.site-nav .has-services:is(:hover,:focus-within)>.sub-menu{translate:0 0}
-	.has-services .sub-menu li{width:var(--list)}
-	.has-services .sub-menu li a{min-height:60px;padding:8px 16px 8px 11px;border-radius:17px}
-	.has-services .sub-menu li a>.ds-icon{margin-left:auto;font-size:13px;opacity:0;translate:-8px 6px;transition:opacity .25s,translate .25s var(--ease)}
-	.has-services .sub-menu li:is(:hover,:focus-within) a{background:color-mix(in srgb,var(--header-hover) 12%,transparent);color:var(--header-hover)}
-	.has-services .sub-menu li:is(:hover,:focus-within) a>.ds-icon{opacity:1;translate:0 0}
-	/* The first preview lies under the others, so the card is never empty. The next one is wiped in at the angle of the logo. */
-	.nav-preview{position:absolute;z-index:1;inset:12px 12px 12px calc(var(--list) + 12px);padding-left:12px;visibility:hidden;pointer-events:none;transition:visibility 0s .45s}
-	.has-services .sub-menu li:first-child .nav-preview{z-index:0;visibility:inherit}
-	.has-services .sub-menu li:is(:hover,:focus-within) .nav-preview{z-index:2;visibility:inherit;pointer-events:auto;transition-delay:0s}
-	.nav-preview__card{display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:18px;background:#eef7fc;color:var(--dark);clip-path:polygon(0 0,0 0,-35% 100%,-35% 100%);transition:clip-path 0s .45s}
-	.has-services .sub-menu li:is(:first-child,:hover,:focus-within) .nav-preview__card{clip-path:polygon(0 0,135% 0,100% 100%,-35% 100%);transition:clip-path .45s var(--ease)}
-	.nav-preview .art-panel{flex:1;min-height:0;margin:0;border-radius:0}
-	.nav-preview .art{height:100%;object-fit:contain}
-	.nav-preview__text{padding:16px 22px 18px;background:#fff;font-size:15.5px;font-weight:500;line-height:1.5;text-wrap:pretty}
+	.nav-intro{grid-row:1/span 30;display:flex;flex-direction:column;align-items:flex-start;margin-right:10px;padding:24px 22px;border-radius:18px;background:var(--tile)}
+	.nav-intro__title{font:600 22px/1.2 var(--display);letter-spacing:-.025em;color:var(--dark)}
+	.nav-intro__text{margin-top:10px;font-size:15px;font-weight:400;line-height:1.55;color:var(--muted)}
+	.site-nav .sub-menu .nav-intro__link{gap:8px;margin-top:auto;padding:18px 0 0;border-radius:4px;background:none;font-weight:600;color:var(--blue-ink)}
+	.nav-intro__link .ds-icon{font-size:13px;transition:translate .25s var(--ease)}
+	.nav-intro__link:hover .ds-icon{translate:4px 0}
+	.site-nav .has-services .sub-menu .menu-item a{align-items:flex-start;gap:14px;height:100%;padding:14px;border-radius:18px;color:var(--dark)}
+	.nav-copy{display:block;min-width:0}
+	.nav-name{display:block;font-size:16px;font-weight:600;line-height:1.3;transition:color .2s}
+	.nav-text{display:block;margin-top:4px;font-size:14px;font-weight:400;line-height:1.45;color:var(--muted);text-wrap:pretty}
+	.has-services .sub-menu a:is(:hover,:focus-visible) .nav-name,.has-services .sub-menu .current-menu-item .nav-name{color:var(--blue-ink)}
+	.has-services .sub-menu a:is(:hover,:focus-visible) .nav-icon,.has-services .sub-menu .current-menu-item .nav-icon{background:linear-gradient(135deg,var(--primary),var(--green));color:var(--dark)}
 }
 .btn--header{font-size:15px;padding-inline:20px;border-radius:50px}
 .nav-toggle{display:none;place-content:center;width:46px;height:46px;padding:0;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:50%;background:none;cursor:pointer}

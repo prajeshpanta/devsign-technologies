@@ -152,6 +152,25 @@ add_filter(
 			}
 			$item->classes[] = 'menu-item-has-children';
 			$item->classes[] = 'has-services';
+			if ( devsign_option( 'header_services_title' ) || devsign_option( 'header_services_text' ) ) {
+				$items[] = (object) array(
+					'ID'               => 9000000,
+					'db_id'            => 9000000,
+					'menu_item_parent' => (string) $item->ID,
+					'object_id'        => 0,
+					'object'           => 'devsign_intro',
+					'type'             => 'custom',
+					'title'            => devsign_option( 'header_services_title' ),
+					'url'              => $item->url,
+					'target'           => '',
+					'attr_title'       => '',
+					'description'      => '',
+					'xfn'              => '',
+					'classes'          => array( 'nav-intro' ),
+					'current'          => false,
+					'menu_order'       => 999,
+				);
+			}
 			foreach ( devsign_items( 'ds_service' ) as $i => $service ) {
 				$current = get_queried_object_id() === $service->ID && is_singular( 'ds_service' );
 				$items[] = (object) array(
@@ -179,7 +198,25 @@ add_filter(
 	2
 );
 
-// Icon and preview of each service in the header menu. The preview repeats the linked page, so screen readers skip it.
+// Introduction beside the services in the header menu.
+add_filter(
+	'walker_nav_menu_start_el',
+	static function ( $html, $item ) {
+		if ( 'devsign_intro' !== $item->object ) {
+			return $html;
+		}
+		$title = devsign_option( 'header_services_title' );
+		$text  = devsign_option( 'header_services_text' );
+		$label = devsign_option( 'header_services_label' );
+		return ( $title ? '<p class="nav-intro__title">' . esc_html( $title ) . '</p>' : '' )
+			. ( $text ? '<p class="nav-intro__text">' . devsign_kses( $text ) . '</p>' : '' )
+			. ( $label ? '<a class="nav-intro__link" href="' . esc_url( $item->url ) . '">' . esc_html( $label ) . devsign_icon( 'arrow-right' ) . '</a>' : '' );
+	},
+	10,
+	2
+);
+
+// Icon, name and short text of each service in the header menu.
 add_filter(
 	'nav_menu_item_title',
 	static function ( $title, $item ) {
@@ -187,8 +224,20 @@ add_filter(
 			return $title;
 		}
 		$service = get_post( $item->object_id );
-		return devsign_post_icon( $service->ID, 'media-icon nav-icon' ) . '<span class="nav-name">' . $title . '</span>' . devsign_icon( 'arrow-up-right' )
-			. '<span class="nav-preview" aria-hidden="true"><span class="nav-preview__card">' . devsign_service_art( $service ) . '<span class="nav-preview__text">' . esc_html( $service->post_excerpt ) . '</span></span></span>';
+		$icons   = array(
+			'software' => 'line-monitor-code',
+			'mobile'   => 'line-smartphone',
+			'design'   => 'line-pen-tool',
+			'ai'       => 'line-brain-circuit',
+			'shop'     => 'line-shopping-cart',
+			'cms'      => 'line-layout-template',
+		);
+		$art     = devsign_meta( 'art', $service->ID );
+		$icon    = devsign_meta( 'menu_icon', $service->ID );
+		$icon    = $icon ? $icon : ( isset( $icons[ $art ] ) ? $icons[ $art ] : '' );
+		return ( $icon ? '<span class="nav-icon">' . devsign_icon( $icon ) . '</span>' : devsign_post_icon( $service->ID, 'media-icon nav-icon' ) )
+			. '<span class="nav-copy"><span class="nav-name">' . $title . '</span>'
+			. ( trim( $service->post_excerpt ) ? '<span class="nav-text">' . esc_html( wp_strip_all_tags( $service->post_excerpt ) ) . '</span>' : '' ) . '</span>';
 	},
 	10,
 	2
