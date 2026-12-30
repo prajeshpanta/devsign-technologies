@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.11.0 - 2026-12-30
+
+- Services menu in the header: a light panel with an introduction, and each service with its own line icon and short text in two columns.
+- Header settings have the title, text and link label of this menu. Each service can have its own menu icon.
+- Plugin 1.12.0.
+
 ## 2.10.0 - 2026-12-30
 
 - Working process on phones: a slider with arrows below the cards. It moves the cards and follows when they are swiped.
