@@ -181,27 +181,13 @@ function devsign_service_art( $post ) {
 }
 
 /**
- * Line icon of a service: the one chosen for the menu, or the one that belongs to its illustration.
+ * Icon of a service: the one chosen for the menu, or the one that belongs to its illustration.
  *
  * @param int $id Service.
  * @return string Icon name, empty when there is none.
  */
 function devsign_service_icon( $id ) {
-	$icons = array(
-		'software'  => 'line-monitor-code',
-		'mobile'    => 'line-smartphone',
-		'design'    => 'line-pen-tool',
-		'ai'        => 'line-brain-circuit',
-		'shop'      => 'line-shopping-cart',
-		'cms'       => 'line-code-xml',
-		'web'       => 'line-layout-template',
-		'security'  => 'line-shield-check',
-		'cloud'     => 'line-cloud',
-		'brand'     => 'line-palette',
-		'email'     => 'mail-outline',
-		'marketing' => 'line-megaphone',
-	);
 	$own = devsign_meta( 'menu_icon', $id );
 	$art = devsign_meta( 'art', $id );
-	return $own ? $own : ( isset( $icons[ $art ] ) ? $icons[ $art ] : '' );
+	return $own ? $own : ( isset( devsign_icons()[ 'service-' . $art ] ) ? 'service-' . $art : '' );
 }

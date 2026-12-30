@@ -5,6 +5,7 @@ Versions follow the theme version. The plugin has its own version.
 ## 2.14.0 - 2026-12-30
 
 - Popup on the home page: a poster with a title, a close button and a link. It opens each time the website is opened, not again while moving between pages, and can have a last day.
+- Own two-colour icons for the twelve services in the header menu and on the industry pages. They are in the icon library, group "Services".
 - New settings tab "Popup". Plugin 1.15.0.
 
 ## 2.13.0 - 2026-12-30
