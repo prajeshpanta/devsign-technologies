@@ -1164,7 +1164,7 @@ a.label:hover{border-color:var(--green)}
 }
 
 /* Industries: icon tile and light that follows the pointer, shared by the cards */
-.ind-icon{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,color-mix(in srgb,var(--primary) 16%,#fff),color-mix(in srgb,var(--green) 18%,#fff));color:var(--blue-ink);font-size:26px;transition:background-color .35s,color .35s,transform .45s var(--ease)}
+.ind-icon{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,color-mix(in srgb,var(--primary) 16%,#fff),color-mix(in srgb,var(--green) 18%,#fff));color:var(--blue-ink);font-size:26px;transition:background-color .35s,color .35s}
 [data-glow]{position:relative;isolation:isolate}
 [data-glow]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--green) 13%,transparent),color-mix(in srgb,var(--primary) 8%,transparent) 45%,transparent 72%);opacity:0;transition:opacity .4s}
 [data-glow]:is(:hover,:focus-within)::before{opacity:1}
@@ -1264,7 +1264,6 @@ a.label:hover{border-color:var(--green)}
 .ind-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.7vw,24px)}
 .ind-card{display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:26px;background:#fff;transition:border-color .35s}
 .ind-card:is(:hover,:focus-within){border-color:color-mix(in srgb,var(--primary) 55%,var(--line))}
-.ind-card:hover .ind-icon,.ind-tile:hover .ind-icon,.ind-link:hover .ind-icon{transform:rotate(-6deg) scale(1.06)}
 .ind-card__top{display:flex;justify-content:space-between;margin-bottom:24px}
 .ind-card__number{font:600 15px/1 var(--display);color:#8fa3ac}
 .ind-card__title{font-size:23px;line-height:1.22;letter-spacing:-.015em;text-wrap:balance}
@@ -1306,7 +1305,7 @@ a.label:hover{border-color:var(--green)}
 .is-active .ind-card__number{color:var(--on-dark)}
 .ind-card .ind-icon{position:relative}
 .ind-card .ind-icon::after{content:"";position:absolute;inset:0;border:1px solid var(--green);border-radius:inherit;opacity:0}
-.ind-card.is-active .ind-icon{background:linear-gradient(135deg,var(--primary),var(--green));color:var(--night);transform:rotate(-6deg) scale(1.08)}
+.ind-card.is-active .ind-icon{background:linear-gradient(135deg,var(--primary),var(--green));color:var(--night)}
 .is-active .ind-icon::after{animation:ind-ring 1.9s ease-out infinite}
 @keyframes ind-ring{from{opacity:.8;scale:1}to{opacity:0;scale:1.65}}
 .ind-card__swap{display:grid;margin-top:12px}
