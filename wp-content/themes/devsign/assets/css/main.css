@@ -395,6 +395,8 @@ html:not(.js) .flow__tabs{display:none}
 @media (min-width:768px){
 	.step-card+.step-card{margin-top:22px}
 }
+/* Slider below the cards, on phones only. --p runs from 0 (first step) to 1 (last step). */
+.step-slider{display:none}
 @media (min-width:768px) and (min-height:680px){
 	.step-card{position:sticky;top:calc(106px + var(--wp-admin--admin-bar--height,0px) + var(--i)*13px);box-shadow:0 -16px 40px -22px rgba(0,14,20,.75)}
 }
@@ -405,6 +407,22 @@ html:not(.js) .flow__tabs{display:none}
 	.step-card__visual .diagram{max-width:220px}
 	.step-card__copy{padding-inline:6px}
 	.step-card__points{margin-top:20px}
+	.step-cards.is-sliding{scroll-snap-type:none}
+	.js .step-slider{--p:0;--thumb:48px;display:flex;align-items:center;gap:8px;margin-top:24px}
+	.step-slider__rail{position:relative;flex:1;height:var(--thumb);margin-right:8px}
+	.step-slider__track,.step-slider__stop,.step-slider__thumb{position:absolute;top:50%;pointer-events:none}
+	.step-slider__track{left:0;right:0;height:6px;margin-top:-3px;border-radius:6px;background:linear-gradient(90deg,var(--primary),var(--green)) 0/calc(var(--thumb)/2 + (100% - var(--thumb))*var(--p)) 100% no-repeat,rgba(255,255,255,.16)}
+	.step-slider__stop{left:calc(var(--thumb)/2 + (100% - var(--thumb))*var(--at));width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.75}
+	.step-slider__thumb{left:calc((100% - var(--thumb))*var(--p));display:flex;align-items:center;justify-content:center;gap:3px;width:var(--thumb);height:34px;margin-top:-17px;border-radius:34px;background:#fff;color:var(--dark);font-size:12px;box-shadow:0 0 0 5px rgba(80,208,112,.22),0 10px 20px -8px rgba(0,14,20,.8);transition:box-shadow .2s}
+	.step-slider__input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;opacity:0;cursor:grab;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+	.step-slider__input::-webkit-slider-runnable-track{height:100%}
+	.step-slider__input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--thumb);height:100%}
+	.step-slider__input::-moz-range-thumb{width:var(--thumb);height:100%;border:0}
+	.step-slider__rail:has(:active) .step-slider__thumb{box-shadow:0 0 0 9px rgba(80,208,112,.28),0 10px 20px -8px rgba(0,14,20,.8)}
+	.step-slider__rail:has(:focus-visible) .step-slider__thumb{outline:3px solid var(--primary);outline-offset:6px}
+	.step-slider__button{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:16px;cursor:pointer;transition:opacity .2s,background-color .2s}
+	.step-slider__button:active{background:rgba(255,255,255,.18)}
+	.step-slider__button[aria-disabled=true]{opacity:.38}
 }
 
 /* Photo gallery: two full-width rows moving in opposite directions, as on devsignacademy.com */
