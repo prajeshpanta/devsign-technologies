@@ -2,6 +2,14 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.3 - 2026-12-30
+
+- Home page: the moving industry cards are light like the solution cards, with the blue and green highlight under the pointer.
+- Industries page: the cards have the same highlight. They no longer swap their text for the list of solutions.
+- The moving cards no longer cover the fixed header.
+- Services: a short text, and a wider heading that fits on one line on computers.
+- Plugin 1.15.3.
+
 ## 2.14.2 - 2026-12-30
 
 - Reviews section: a setting for voices of the own team. Stars, the number of reviews and the average are then hidden.

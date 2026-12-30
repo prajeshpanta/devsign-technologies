@@ -707,7 +707,7 @@ function devsign_settings_schema() {
 				'services_eyebrow'  => $text( __( 'Services: small title', 'devsign-core' ), 'Our Services' ),
 				'services_icon'      => $pick( __( 'Services: small title icon', 'devsign-core' ), 'laptop-code' ),
 				'services_heading'  => $text( __( 'Services: heading', 'devsign-core' ), 'Services That Move Your *Business Forward*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
-				'services_text'     => $area( __( 'Services: text', 'devsign-core' ), 'From high-converting websites and custom software to secure cloud infrastructure and results-driven marketing, Devsign Technologies builds digital systems that help your business operate smarter, scale faster, and stand out online.' ),
+				'services_text'     => $area( __( 'Services: text', 'devsign-core' ), 'Websites, software, cloud and marketing that help your business work smarter and grow.' ),
 				'services_list_heading' => $text( __( 'Services page: heading above the list', 'devsign-core' ), 'Explore Our *Digital Services*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
 				'services_count'    => array( 'type' => 'number', 'label' => __( 'Services: how many on the home page', 'devsign-core' ), 'default' => 4, 'help' => __( 'The first ones in the Services list are shown. 0 shows all.', 'devsign-core' ) ),
 				'services_label1'   => $text( __( 'Single service page: button label', 'devsign-core' ), 'Schedule a Meeting' ),
