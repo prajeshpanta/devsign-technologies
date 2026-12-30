@@ -208,9 +208,13 @@ add_filter(
 		$title = devsign_option( 'header_services_title' );
 		$text  = devsign_option( 'header_services_text' );
 		$label = devsign_option( 'header_services_label' );
+		$more  = get_post_type_archive_link( 'ds_industry' ) ? devsign_option( 'header_industries_label' ) : '';
 		return ( $title ? '<p class="nav-intro__title">' . esc_html( $title ) . '</p>' : '' )
 			. ( $text ? '<p class="nav-intro__text">' . devsign_kses( $text ) . '</p>' : '' )
-			. ( $label ? '<a class="nav-intro__link" href="' . esc_url( $item->url ) . '">' . esc_html( $label ) . devsign_icon( 'arrow-right' ) . '</a>' : '' );
+			. '<span class="nav-intro__links">'
+			. ( $label ? '<a class="nav-intro__link" href="' . esc_url( $item->url ) . '">' . esc_html( $label ) . devsign_icon( 'arrow-right' ) . '</a>' : '' )
+			. ( $more ? '<a class="nav-intro__link" href="' . esc_url( get_post_type_archive_link( 'ds_industry' ) ) . '">' . esc_html( $more ) . devsign_icon( 'arrow-right' ) . '</a>' : '' )
+			. '</span>';
 	},
 	10,
 	2
@@ -224,23 +228,7 @@ add_filter(
 			return $title;
 		}
 		$service = get_post( $item->object_id );
-		$icons   = array(
-			'software' => 'line-monitor-code',
-			'mobile'   => 'line-smartphone',
-			'design'   => 'line-pen-tool',
-			'ai'       => 'line-brain-circuit',
-			'shop'     => 'line-shopping-cart',
-			'cms'      => 'line-code-xml',
-			'web'      => 'line-layout-template',
-			'security' => 'line-shield-check',
-			'cloud'    => 'line-cloud',
-			'brand'    => 'line-palette',
-			'email'    => 'mail-outline',
-			'marketing' => 'line-megaphone',
-		);
-		$art     = devsign_meta( 'art', $service->ID );
-		$icon    = devsign_meta( 'menu_icon', $service->ID );
-		$icon    = $icon ? $icon : ( isset( $icons[ $art ] ) ? $icons[ $art ] : '' );
+		$icon    = devsign_service_icon( $service->ID );
 		$text    = devsign_meta( 'menu_text', $service->ID );
 		$text    = $text ? $text : wp_strip_all_tags( $service->post_excerpt );
 		return ( $icon ? '<span class="nav-icon">' . devsign_icon( $icon ) . '</span>' : devsign_post_icon( $service->ID, 'media-icon nav-icon' ) )

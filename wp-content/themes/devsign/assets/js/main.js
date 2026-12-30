@@ -163,6 +163,147 @@
 			}
 		}
 
+		/* Light that follows the pointer on the cards of the industries. */
+		document.querySelectorAll( '[data-glow]' ).forEach( function ( card ) {
+			card.addEventListener( 'pointermove', function ( e ) {
+				const box = card.getBoundingClientRect();
+				card.style.setProperty( '--mx', ( e.clientX - box.left ) + 'px' );
+				card.style.setProperty( '--my', ( e.clientY - box.top ) + 'px' );
+			}, { passive: true, signal: signal } );
+		} );
+
+		/* Industries on the home page: one number (position) places every card; it glides to its goal. */
+		const deck = document.querySelector( '[data-deck]' );
+		if ( deck ) {
+			const track = deck.querySelector( '.deck__track' );
+			const cards = Array.from( track.children );
+			const dots = Array.from( deck.querySelectorAll( '[data-deck-go]' ) );
+			const pause = deck.querySelector( '[data-deck-pause]' );
+			const status = document.createElement( 'p' );
+			const count = cards.length;
+			let position = 0, goal = 0, front = -1, frame = 0, before = 0, seen = false, hover = false, stopped = reduced, drag = null, dragged = false;
+			status.className = 'screen-reader-text';
+			status.setAttribute( 'role', 'status' );
+			deck.append( status );
+			pause.hidden = reduced;
+			const wrap = function ( value ) { return ( ( value % count ) + count ) % count; };
+			const offset = function ( i ) { const o = wrap( i - position ); return o > count / 2 ? o - count : o; };
+			const draw = function () {
+				cards.forEach( function ( card, i ) {
+					const o = offset( i ), far = Math.abs( o );
+					card.style.setProperty( '--o', o.toFixed( 4 ) );
+					card.style.setProperty( '--d', far.toFixed( 4 ) );
+					card.style.visibility = far > 3.4 ? 'hidden' : '';
+				} );
+				const now = wrap( Math.round( position ) );
+				if ( now === front ) { return; }
+				front = now;
+				cards.forEach( function ( card, i ) {
+					card.classList.toggle( 'is-front', i === now );
+					card.setAttribute( 'aria-hidden', String( i !== now ) );
+					card.querySelector( 'a' ).tabIndex = i === now ? 0 : -1;
+				} );
+				dots.forEach( function ( dot, i ) { if ( i === now ) { dot.setAttribute( 'aria-current', 'true' ); } else { dot.removeAttribute( 'aria-current' ); } } );
+			};
+			const tick = function ( time ) {
+				frame = 0;
+				if ( signal.aborted ) { return; }
+				const passed = Math.min( 50, time - before );
+				before = time;
+				position += ( goal - position ) * ( 1 - Math.exp( -passed / 150 ) );
+				if ( Math.abs( goal - position ) < 0.001 ) { position = goal; }
+				draw();
+				if ( position !== goal ) { frame = window.requestAnimationFrame( tick ); }
+			};
+			const go = function ( value, say ) {
+				goal = value;
+				if ( say ) { status.textContent = cards[ wrap( Math.round( goal ) ) ].querySelector( '.deck__title' ).textContent; }
+				if ( reduced ) { position = goal; draw(); return; }
+				if ( ! frame ) { before = performance.now(); frame = window.requestAnimationFrame( tick ); }
+			};
+			const goTo = function ( i, say ) { const from = wrap( i - Math.round( goal ) ); go( Math.round( goal ) + ( from > count / 2 ? from - count : from ), say ); };
+
+			deck.addEventListener( 'click', function ( e ) {
+				const move = e.target.closest( '[data-deck-move]' ), dot = e.target.closest( '[data-deck-go]' );
+				if ( move ) { go( Math.round( goal ) + Number( move.dataset.deckMove ), true ); }
+				if ( dot ) { goTo( Number( dot.dataset.deckGo ), true ); }
+				if ( e.target.closest( '[data-deck-pause]' ) ) {
+					stopped = ! stopped;
+					pause.setAttribute( 'aria-pressed', String( stopped ) );
+				}
+			}, { signal: signal } );
+			// A card at the side comes to the front first; the end of a drag is not a click.
+			track.addEventListener( 'click', function ( e ) {
+				const card = e.target.closest( '.deck__card' );
+				if ( ! dragged && ( ! card || card.classList.contains( 'is-front' ) ) ) { return; }
+				e.preventDefault();
+				e.stopPropagation();
+				if ( ! dragged ) { goTo( cards.indexOf( card ), true ); }
+			}, { capture: true, signal: signal } );
+			deck.addEventListener( 'keydown', function ( e ) {
+				const way = { ArrowLeft: -1, ArrowRight: 1 }[ e.key ];
+				if ( ! way || e.altKey || e.ctrlKey || e.metaKey ) { return; }
+				e.preventDefault();
+				const inCard = track.contains( document.activeElement );
+				go( Math.round( goal ) + way, true );
+				if ( inCard ) { const link = cards[ wrap( goal ) ].querySelector( 'a' ); link.tabIndex = 0; link.focus( { preventScroll: true } ); }
+			}, { signal: signal } );
+
+			track.addEventListener( 'dragstart', function ( e ) { e.preventDefault(); }, { signal: signal } );
+			track.addEventListener( 'pointerdown', function ( e ) {
+				dragged = false;
+				if ( e.button || ! e.isPrimary ) { return; }
+				drag = { id: e.pointerId, x: e.clientX, from: position, step: cards[ 0 ].offsetWidth * 0.75, last: e.clientX, time: e.timeStamp, speed: 0 };
+			}, { signal: signal } );
+			window.addEventListener( 'pointermove', function ( e ) {
+				if ( ! drag || e.pointerId !== drag.id ) { return; }
+				const way = e.clientX - drag.x;
+				if ( ! dragged ) {
+					if ( Math.abs( way ) < 7 ) { return; }
+					dragged = true;
+					track.classList.add( 'is-held' );
+				}
+				const passed = e.timeStamp - drag.time;
+				if ( passed > 0 ) { drag.speed = 0.6 * ( e.clientX - drag.last ) / passed + 0.4 * drag.speed; drag.last = e.clientX; drag.time = e.timeStamp; }
+				position = goal = drag.from - way / drag.step;
+				draw();
+			}, { passive: true, signal: signal } );
+			[ 'pointerup', 'pointercancel' ].forEach( function ( name ) {
+				window.addEventListener( name, function ( e ) {
+					if ( ! drag || e.pointerId !== drag.id ) { return; }
+					const speed = e.timeStamp - drag.time > 90 ? 0 : drag.speed, step = drag.step;
+					drag = null;
+					track.classList.remove( 'is-held' );
+					if ( dragged ) { go( Math.round( position - Math.max( -1.4, Math.min( 1.4, speed * 180 / step ) ) ), true ); }
+				}, { signal: signal } );
+			} );
+
+			deck.addEventListener( 'pointerenter', function ( e ) { hover = 'mouse' === e.pointerType; }, { signal: signal } );
+			deck.addEventListener( 'pointerleave', function () { hover = false; }, { signal: signal } );
+			if ( ! reduced ) {
+				// The front card leans towards the mouse.
+				cards.forEach( function ( card ) {
+					const face = card.firstElementChild;
+					card.addEventListener( 'pointermove', function ( e ) {
+						if ( 'mouse' !== e.pointerType || drag || ! card.classList.contains( 'is-front' ) ) { return; }
+						const box = card.getBoundingClientRect(), x = ( e.clientX - box.left ) / box.width, y = ( e.clientY - box.top ) / box.height;
+						face.style.setProperty( '--mx', x * 100 + '%' );
+						face.style.setProperty( '--my', y * 100 + '%' );
+						face.style.setProperty( '--ry', ( ( x - 0.5 ) * 9 ).toFixed( 2 ) + 'deg' );
+						face.style.setProperty( '--rx', ( ( 0.5 - y ) * 7 ).toFixed( 2 ) + 'deg' );
+					}, { passive: true, signal: signal } );
+					card.addEventListener( 'pointerleave', function () { face.removeAttribute( 'style' ); }, { signal: signal } );
+				} );
+				const watch = new IntersectionObserver( function ( entries ) { seen = entries[ entries.length - 1 ].isIntersecting; }, { threshold: 0.35 } );
+				watch.observe( track );
+				const timer = window.setInterval( function () {
+					if ( seen && ! hover && ! stopped && ! drag && ! document.hidden && ! deck.querySelector( ':focus-visible' ) ) { go( Math.round( goal ) + 1 ); }
+				}, 3800 );
+				signal.addEventListener( 'abort', function () { watch.disconnect(); window.clearInterval( timer ); } );
+			}
+			draw();
+		}
+
 		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */
 		const slider = document.querySelector( '[data-step-slider]' );
 		if ( slider ) {

@@ -20,6 +20,31 @@ class Devsign_SEO {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 99 );
 		add_filter( 'oembed_response_data', array( __CLASS__, 'preview_data' ), 20 );
 		add_filter( 'rank_math/opengraph/slack_enhanced_data', array( __CLASS__, 'preview_labels' ) );
+		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'industries_title' ) );
+		add_filter( 'rank_math/frontend/description', array( __CLASS__, 'industries_text' ) );
+		add_filter( 'pre_get_document_title', array( __CLASS__, 'industries_title' ), 5 );
+	}
+
+	/**
+	 * Page title of the Industries page from Site Settings.
+	 *
+	 * @param string $title Title.
+	 * @return string
+	 */
+	public static function industries_title( $title ) {
+		$own = is_post_type_archive( 'ds_industry' ) ? devsign_option( 'industries_meta_title' ) : '';
+		return $own ? $own : $title;
+	}
+
+	/**
+	 * Description of the Industries page from Site Settings.
+	 *
+	 * @param string $text Description.
+	 * @return string
+	 */
+	public static function industries_text( $text ) {
+		$own = is_post_type_archive( 'ds_industry' ) ? devsign_option( 'industries_meta_text' ) : '';
+		return $own ? $own : $text;
 	}
 
 	/**
