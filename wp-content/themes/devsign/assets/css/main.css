@@ -319,7 +319,9 @@ html:not(.js) .flow__tabs{display:none}
 .panel__inner{width:min(1240px,100% - 2*(var(--gutter) - clamp(10px,1.4vw,20px)));margin-inline:auto}
 :is(.services,.process,.svc-changes,.gallery,.goal) .headline{color:#fff}
 :is(.services,.process,.gallery,.goal) .section-head__text{color:var(--on-dark)}
-.services .section-head__text{text-wrap:balance}
+/* Heading and text on one line each above the wide cards */
+.services>.panel__inner>.section-head{max-width:1060px}
+.services .section-head__text{max-width:44em;text-wrap:balance}
 .service-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .service-card{position:relative;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(20px,2.2vw,30px);border:1px solid rgba(255,255,255,.1);border-radius:26px;background:rgba(255,255,255,.055);transition:background-color .3s,border-color .3s}
 .service-card:is(:hover,:focus-within){background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--green) 55%,transparent)}
