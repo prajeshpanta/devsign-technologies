@@ -160,6 +160,25 @@ function devsign_footer_menu( $location ) {
 }
 
 /**
+ * Footer column with all published entries of a type; the heading leads to the overview.
+ *
+ * @param string $type  Post type.
+ * @param string $title Heading; empty hides the column.
+ */
+function devsign_footer_items( $type, $title ) {
+	$items = $title ? devsign_items( $type ) : array();
+	if ( ! $items ) {
+		return;
+	}
+	$url = get_post_type_archive_link( $type );
+	echo '<nav class="footer-menu footer-menu--' . esc_attr( $type ) . '" aria-label="' . esc_attr( $title ) . '"><h2 class="footer-menu__title">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ) ) . '</h2><ul class="footer-menu__list">';
+	foreach ( $items as $item ) {
+		echo '<li><a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( html_entity_decode( get_the_title( $item ), ENT_QUOTES, 'UTF-8' ) ) . '</a></li>';
+	}
+	echo '</ul></nav>';
+}
+
+/**
  * Footer contact lines.
  */
 function devsign_footer_contacts() {

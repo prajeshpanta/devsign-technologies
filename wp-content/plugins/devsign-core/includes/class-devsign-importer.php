@@ -195,14 +195,8 @@ class Devsign_Importer {
 			'Career'       => 'ds_job',
 			'Contact Us'   => $pages['contact-us'],
 		);
-		$services = array();
-		foreach ( $content['footer_services'] as $label => $title ) {
-			$match              = $title ? get_posts( array( 'post_type' => 'ds_service', 'name' => sanitize_title( $title ), 'numberposts' => 1, 'fields' => 'ids' ) ) : array();
-			$services[ $label ] = $match ? (int) $match[0] : 'ds_service';
-		}
 		self::menu( 'primary', 'Primary', $main );
-		self::menu( 'footer-1', 'Services', $services );
-		self::menu( 'footer-2', 'Company', $main );
+		self::menu( 'footer-2', 'Pages', $main );
 
 		// Legal pages start with a placeholder; the real text has to come from the site owner.
 		$legal   = array();

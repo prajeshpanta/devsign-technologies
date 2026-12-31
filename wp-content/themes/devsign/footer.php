@@ -39,11 +39,16 @@ $social = devsign_footer_social();
 			</div>
 			<?php
 			devsign_footer_menu( 'footer-2' );
-			devsign_footer_menu( 'footer-1' );
-			devsign_footer_menu( has_nav_menu( 'footer-3' ) ? 'footer-3' : 'footer-legal' );
+			devsign_footer_items( 'ds_service', devsign_option( 'footer_services_title' ) );
+			devsign_footer_items( 'ds_industry', devsign_option( 'footer_industries_title' ) );
 			?>
 		</div>
-		<p class="footer-copy"><?php echo esc_html( str_replace( '{year}', wp_date( 'Y' ), devsign_option( 'footer_copyright' ) ) ); ?></p>
+		<div class="footer-bottom">
+			<p><?php echo esc_html( str_replace( '{year}', wp_date( 'Y' ), devsign_option( 'footer_copyright' ) ) ); ?></p>
+			<?php if ( has_nav_menu( 'footer-legal' ) ) : ?>
+				<nav aria-label="<?php echo esc_attr( wp_get_nav_menu_name( 'footer-legal' ) ); ?>"><?php wp_nav_menu( array( 'theme_location' => 'footer-legal', 'container' => false, 'depth' => 1, 'menu_class' => 'footer-legal' ) ); ?></nav>
+			<?php endif; ?>
+		</div>
 	</div>
 </footer>
 <?php devsign_floating_buttons(); ?>

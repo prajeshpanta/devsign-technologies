@@ -954,6 +954,8 @@ function devsign_settings_schema() {
 				'newsletter_text'         => $area( __( 'Newsletter: text', 'devsign-core' ), 'News about our work, services and updates.' ),
 				'newsletter_button'       => $text( __( 'Newsletter: button label', 'devsign-core' ), 'Subscribe' ),
 				'newsletter_success'      => $text( __( 'Newsletter: success message', 'devsign-core' ), 'Thank you! You are on our list.' ),
+				'footer_services_title'   => $text( __( 'Services column: heading', 'devsign-core' ), 'Services', __( 'Lists all published services. Empty hides the column.', 'devsign-core' ) ),
+				'footer_industries_title' => $text( __( 'Industries column: heading', 'devsign-core' ), 'Industries', __( 'Lists all published industries. Empty hides the column.', 'devsign-core' ) ),
 				'footer_copyright'  => $text( __( 'Copyright', 'devsign-core' ), '© {year} Devsign Technologies. All rights reserved.', __( '{year} becomes the current year.', 'devsign-core' ) ),
 				'footer_bg'         => $color( __( 'Background', 'devsign-core' ), '#0a323f' ),
 				'float_buttons'     => array(

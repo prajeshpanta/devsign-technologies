@@ -23,10 +23,8 @@ add_action(
 		register_nav_menus(
 			array(
 				'primary'  => __( 'Header', 'devsign' ),
-				'footer-1' => __( 'Footer: second column (services)', 'devsign' ),
-				'footer-2' => __( 'Footer: first column (pages)', 'devsign' ),
-				'footer-3' => __( 'Footer: third column', 'devsign' ),
-				'footer-legal' => __( 'Footer: third column, when that one is empty', 'devsign' ),
+				'footer-2' => __( 'Footer: pages', 'devsign' ),
+				'footer-legal' => __( 'Footer: links beside the copyright', 'devsign' ),
 			)
 		);
 		$GLOBALS['content_width'] = 860;
