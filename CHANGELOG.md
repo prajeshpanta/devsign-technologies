@@ -6,6 +6,7 @@ Versions follow the theme version. The plugin has its own version.
 
 - Quote request: the "Discuss your project" buttons on the home and industry pages open a popup with two steps, Information and Budget. What was typed stays when it is closed.
 - Requests are stored under Messages and sent by email like the contact form, with the same spam protection. Texts, budgets and times: Site Settings > Quote request.
+- Footer: a call to action with two buttons takes the place of the newsletter form, which is gone.
 - Any link with the address #request-quote opens the popup.
 - Plugin 1.17.0.
 
