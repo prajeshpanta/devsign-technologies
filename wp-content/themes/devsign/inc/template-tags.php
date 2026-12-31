@@ -161,13 +161,14 @@ function devsign_footer_menu( $location ) {
 }
 
 /**
- * Footer column with all published entries of a type; the heading leads to the overview.
+ * Footer column with the first entries of a type; the heading leads to the overview of all.
  *
  * @param string $type  Post type.
  * @param string $title Heading; empty hides the column.
  */
 function devsign_footer_items( $type, $title ) {
-	$items = $title ? devsign_items( $type ) : array();
+	$count = absint( devsign_option( 'footer_count' ) );
+	$items = $title ? devsign_items( $type, $count ? $count : -1 ) : array();
 	if ( ! $items ) {
 		return;
 	}

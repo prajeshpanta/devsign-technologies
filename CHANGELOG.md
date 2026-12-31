@@ -11,7 +11,7 @@ Versions follow the theme version. The plugin has its own version.
 
 ## 2.15.1 - 2026-12-31
 
-- Footer: lists all services and all industries by itself; their headings lead to the overview pages. The "Connects" column is gone, and the legal links stand beside the copyright.
+- Footer: lists the first eight services and industries by itself, the number can be changed; their headings lead to the overview pages. The "Connects" column is gone, and the legal links stand beside the copyright.
 - Plugin 1.16.1.
 
 ## 2.15.0 - 2026-12-31
