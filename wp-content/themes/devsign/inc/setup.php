@@ -23,10 +23,10 @@ add_action(
 		register_nav_menus(
 			array(
 				'primary'  => __( 'Header', 'devsign' ),
-				'footer-1' => __( 'Footer column 1', 'devsign' ),
-				'footer-2' => __( 'Footer column 2', 'devsign' ),
-				'footer-3' => __( 'Footer column 3 (optional)', 'devsign' ),
-				'footer-legal' => __( 'Footer bottom links', 'devsign' ),
+				'footer-1' => __( 'Footer: second column (services)', 'devsign' ),
+				'footer-2' => __( 'Footer: first column (pages)', 'devsign' ),
+				'footer-3' => __( 'Footer: third column', 'devsign' ),
+				'footer-legal' => __( 'Footer: third column, when that one is empty', 'devsign' ),
 			)
 		);
 		$GLOBALS['content_width'] = 860;
@@ -80,7 +80,6 @@ function devsign_color_css() {
 		'button'      => 'button_color',
 		'cta'         => 'cta_bg',
 		'footer'      => 'footer_bg',
-		'footer-glow' => 'footer_glow',
 	);
 	foreach ( $colors as $name => $key ) {
 		$value = sanitize_hex_color( devsign_option( $key ) );

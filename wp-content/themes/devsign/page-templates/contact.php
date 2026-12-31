@@ -51,4 +51,15 @@ devsign_page_hero(
 </div>
 <?php
 get_template_part( 'template-parts/home/contact' );
+$map = devsign_option( 'contact_map_show' ) ? devsign_map_url( devsign_option( 'contact_map' ) ) : '';
+if ( $map ) :
+	?>
+	<section class="section contact-map" id="map">
+		<div class="container">
+			<h2 class="headline"><?php echo devsign_heading( devsign_option( 'contact_map_title' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<iframe src="<?php echo esc_url( $map ); ?>" title="<?php esc_attr_e( 'Map with our office', 'devsign' ); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+		</div>
+	</section>
+	<?php
+endif;
 get_footer();

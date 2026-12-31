@@ -899,6 +899,14 @@ function devsign_settings_schema() {
 				'form_success'     => $text( __( 'Form: success message', 'devsign-core' ), 'Thank you! Your message has been sent.' ),
 				'form_recipient'   => array( 'type' => 'email', 'label' => __( 'Form: send notifications to', 'devsign-core' ), 'default' => '', 'help' => __( 'Leave empty to use the administrator email. Every message is also stored under Messages.', 'devsign-core' ) ),
 				'form_google_id'   => $text( __( 'Form: Google Client ID', 'devsign-core' ), '', __( 'When filled in, visitors must continue with a real Google account before they can send a message. It ends in .apps.googleusercontent.com. Leave empty to turn this off. Never enter the Client Secret here.', 'devsign-core' ) ),
+				'contact_map_show'  => $toggle( __( 'Map: show on the contact page', 'devsign-core' ) ),
+				'contact_map_title' => $text( __( 'Map: heading', 'devsign-core' ), 'Find *Our Office*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'contact_map'       => array(
+					'type'    => 'map',
+					'label'   => __( 'Map: location', 'devsign-core' ),
+					'default' => 'Devsign Academy IT Training Center, Bharatpur',
+					'help'    => __( 'Type the place name or address as you would search it in Google Maps, or paste the code from Google Maps → Share → Embed a map.', 'devsign-core' ),
+				),
 			),
 		),
 		'footer'   => array(
@@ -907,15 +915,13 @@ function devsign_settings_schema() {
 			'fields' => array(
 				'footer_logo'       => $image( __( 'Logo', 'devsign-core' ), __( 'A white or light logo works best on the dark background.', 'devsign-core' ) ),
 				'footer_logo_width' => array( 'type' => 'number', 'label' => __( 'Logo width (px)', 'devsign-core' ), 'default' => 210 ),
-				'footer_text'       => $area( __( 'About text', 'devsign-core' ), 'Devsign Technologies is a complete software and digital solutions company helping businesses transform ideas into meaningful digital products.', $html_help ),
 				'footer_contacts'   => array(
 					'type'    => 'repeater',
 					'label'   => __( 'Contact lines', 'devsign-core' ),
 					'help'    => __( 'Email and phone lines follow the Contact tab automatically.', 'devsign-core' ),
 					'default' => array(
-						array( 'icon' => 'envelope', 'source' => 'email', 'text' => '', 'url' => '' ),
-						array( 'icon' => 'phone', 'source' => 'phone', 'text' => '', 'url' => '' ),
-						array( 'icon' => 'location-dot', 'source' => 'custom', 'text' => 'Dursanchar road, Chaubiskoti, Chitwan', 'url' => 'https://www.google.com/maps/search/?api=1&query=Devsign+Academy+IT+Training+Center+Bharatpur' ),
+						array( 'icon' => 'envelope', 'source' => 'email', 'text' => '', 'url' => '', 'note' => 'Start email chat' ),
+						array( 'icon' => 'phone', 'source' => 'phone', 'text' => '', 'url' => '', 'note' => 'Speak to an expert' ),
 					),
 					'fields'  => array(
 						'icon'   => $icon(),
@@ -930,6 +936,7 @@ function devsign_settings_schema() {
 						),
 						'text'   => $text( __( 'Own text', 'devsign-core' ) ),
 						'url'    => $url( __( 'Link (optional)', 'devsign-core' ) ),
+						'note'   => $text( __( 'Small text below', 'devsign-core' ) ),
 					),
 				),
 				'footer_social'     => array( 'help' => __( 'Icons without a link are hidden.', 'devsign-core' ) ) + $social(
@@ -941,18 +948,14 @@ function devsign_settings_schema() {
 						array( 'icon' => 'brand-x-twitter', 'label' => 'X', 'url' => '' ),
 					)
 				),
-				'footer_map_show'   => $toggle( __( 'Show map', 'devsign-core' ) ),
-				'footer_map_title'  => $text( __( 'Map heading', 'devsign-core' ), 'Our Location' ),
-				'footer_map'        => array(
-					'type'    => 'map',
-					'label'   => __( 'Map location', 'devsign-core' ),
-					'default' => 'Devsign Academy IT Training Center, Bharatpur',
-					'help'    => __( 'Type the place name or address as you would search it in Google Maps, or paste the code from Google Maps → Share → Embed a map.', 'devsign-core' ),
-				),
-				'footer_map_gray'   => $toggle( __( 'Grey map (colour on hover)', 'devsign-core' ) ),
+				'footer_follow'     => $text( __( 'Text before the social icons', 'devsign-core' ), 'Follow us:' ),
+				'newsletter_show'         => $toggle( __( 'Newsletter: show', 'devsign-core' ), 1, __( 'Addresses are stored under Messages → Newsletter, where the list can be downloaded.', 'devsign-core' ) ),
+				'newsletter_heading'      => $text( __( 'Newsletter: heading', 'devsign-core' ), 'Our Newsletter Delivers Fresh Updates to Your Inbox' ),
+				'newsletter_text'         => $area( __( 'Newsletter: text', 'devsign-core' ), 'News about our work, services and updates.' ),
+				'newsletter_button'       => $text( __( 'Newsletter: button label', 'devsign-core' ), 'Subscribe' ),
+				'newsletter_success'      => $text( __( 'Newsletter: success message', 'devsign-core' ), 'Thank you! You are on our list.' ),
 				'footer_copyright'  => $text( __( 'Copyright', 'devsign-core' ), '© {year} Devsign Technologies. All rights reserved.', __( '{year} becomes the current year.', 'devsign-core' ) ),
-				'footer_bg'         => $color( __( 'Background', 'devsign-core' ), '#1f2937' ),
-				'footer_glow'       => $color( __( 'Gradient colour', 'devsign-core' ), '#10b981' ),
+				'footer_bg'         => $color( __( 'Background', 'devsign-core' ), '#0a323f' ),
 				'float_buttons'     => array(
 					'type'    => 'repeater',
 					'label'   => __( 'Floating buttons', 'devsign-core' ),
