@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.14.4 - 2026-12-31
+
+- Reviews: a white globe with a blue map. Without a photo, the initial comes from the name and not from a title such as "Er.".
+
 ## 2.14.3 - 2026-12-30
 
 - Home page: the moving industry cards are light like the solution cards, with the blue and green highlight under the pointer.

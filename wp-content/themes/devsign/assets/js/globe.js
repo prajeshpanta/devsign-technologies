@@ -223,8 +223,8 @@
 		try {
 			globe = window.devsignGlobe( canvas, {
 				devicePixelRatio: Math.min( window.devicePixelRatio || 1, 2 ), width: size, height: size, phi: phi, theta: THETA,
-				dark: 1, diffuse: 1.2, mapSamples: 18000, mapBrightness: 5, shading: 0, mapFade: 0.45,
-				baseColor: [ 0.004, 0.15, 0.2 ], mapColor: [ 0.33, 0.76, 0.8 ], markerColor: [ 0.31, 0.82, 0.44 ], glowColor: [ 1, 1, 1 ],
+				dark: 0, diffuse: 0.5, mapSamples: 18000, mapBrightness: 1.4, shading: 0, mapFade: 0.45,
+				baseColor: [ 1, 1, 1 ], mapColor: [ 0.12, 0.46, 0.68 ], markerColor: [ 0.31, 0.82, 0.44 ], glowColor: [ 1, 1, 1 ],
 				markerElevation: 0, markers: pins.map( function ( pin ) { return { location: [ pin.lat, pin.lng ], size: 0.03 }; } )
 			} );
 		} catch ( e ) { globe = null; }
