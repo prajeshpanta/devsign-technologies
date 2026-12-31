@@ -505,6 +505,69 @@
 			solutions.forEach( function ( card ) { middle.observe( card ); } );
 		}
 
+		/* Photos that change by themselves. The next photo is loaded first, so nothing flashes. */
+		const reel = document.querySelector( '[data-reel]' );
+		if ( reel ) {
+			const slides = Array.from( reel.querySelectorAll( '.reel__slide' ) );
+			const bars = Array.from( reel.querySelectorAll( '.reel__bars button' ) );
+			const pause = reel.querySelector( '.reel__pause' );
+			let now = 0, turn = 0, from = null;
+			const load = function ( i ) {
+				const img = slides[ i ].querySelector( 'img' );
+				img.loading = 'eager';
+				return img.decode().catch( function () {} );
+			};
+			const setPaused = function ( on ) {
+				reel.classList.toggle( 'is-paused', on );
+				pause.setAttribute( 'aria-label', on ? pause.dataset.play : pause.dataset.pause );
+			};
+			const show = function ( to ) {
+				const mine = ++turn;
+				to = ( to + slides.length ) % slides.length;
+				load( to ).then( function () {
+					if ( signal.aborted || mine !== turn ) { return; }
+					slides[ to ].classList.remove( 'is-moving' );
+					void slides[ to ].offsetWidth; // Starts the slow zoom again.
+					slides.forEach( function ( slide, i ) {
+						slide.classList.toggle( 'is-active', i === to );
+						if ( i === to ) { slide.removeAttribute( 'aria-hidden' ); } else { slide.setAttribute( 'aria-hidden', 'true' ); }
+					} );
+					slides[ to ].classList.add( 'is-moving' );
+					bars.forEach( function ( bar, i ) {
+						bar.classList.toggle( 'is-done', i < to );
+						if ( i === to ) { bar.setAttribute( 'aria-current', 'true' ); } else { bar.removeAttribute( 'aria-current' ); }
+					} );
+					now = to;
+					load( ( to + 1 ) % slides.length );
+				} );
+			};
+			reel.addEventListener( 'animationend', function ( e ) { if ( 'reel-clock' === e.animationName ) { show( now + 1 ); } } );
+			bars.forEach( function ( bar, i ) { bar.addEventListener( 'click', function () { if ( i !== now ) { show( i ); } } ); } );
+			reel.addEventListener( 'pointerdown', function ( e ) { from = e.target.closest( 'button' ) ? null : e.clientX; } );
+			reel.addEventListener( 'pointerup', function ( e ) {
+				const way = null === from ? 0 : e.clientX - from;
+				from = null;
+				if ( Math.abs( way ) > 40 ) { show( now + ( way < 0 ? 1 : -1 ) ); }
+			} );
+			reel.addEventListener( 'pointercancel', function () { from = null; } );
+			reel.addEventListener( 'dragstart', function ( e ) { e.preventDefault(); } );
+			if ( reduced || ! ( 'IntersectionObserver' in window ) ) {
+				pause.hidden = true; // Nothing moves by itself; the lines still change the photo.
+			} else {
+				pause.addEventListener( 'click', function () { setPaused( ! reel.classList.contains( 'is-paused' ) ); } );
+				reel.classList.add( 'is-away' );
+				const watch = new IntersectionObserver( function ( entries ) {
+					const seen = entries[ entries.length - 1 ].isIntersecting;
+					reel.classList.toggle( 'is-away', ! seen );
+					if ( seen && ! reel.classList.contains( 'is-running' ) ) {
+						load( 0 ).then( function () { reel.classList.add( 'is-running' ); slides[ now ].classList.add( 'is-moving' ); load( ( now + 1 ) % slides.length ); } );
+					}
+				}, { threshold: 0.25 } );
+				watch.observe( reel );
+				signal.addEventListener( 'abort', function () { watch.disconnect(); } );
+			}
+		}
+
 		/* Contact and application form */
 		const form = document.querySelector( '.contact-form' );
 		if ( form && window.fetch ) {
