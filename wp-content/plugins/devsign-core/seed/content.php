@@ -98,12 +98,4 @@ return array(
 		'quote_photo'  => array( 'dipendra-sir.jpeg', 'Dipendra Sunuwar' ),
 		'footer_logo'  => array( 'logo-white.svg', 'Devsign Technologies' ),
 	),
-	'footer_services' => array(
-		'Web Development'        => 'WordPress CMS',
-		'Mobile App Development' => 'Mobile App Development',
-		'UI/UX Design'           => 'UI/UX Design & Audit',
-		'AI Solutions'           => 'AI Development',
-		'Cloud Services'         => '',
-		'IT Consulting'          => '',
-	),
 );

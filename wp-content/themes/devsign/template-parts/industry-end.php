@@ -17,7 +17,7 @@ $industry = isset( $args['industry'] ) ? $args['industry'] : null;
 		<p class="ind-end__text"><?php echo devsign_kses( devsign_option( 'industries_end_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		<div class="ind-end__buttons">
 			<?php
-			devsign_button( devsign_option( 'industries_end_label1' ), devsign_industry_contact( $industry ), array( 'class' => 'btn--night btn--large', 'icon' => 'arrow-up-right' ) );
+			devsign_button( devsign_option( 'industries_end_label1' ), devsign_industry_contact( $industry ), array( 'class' => 'btn--night btn--large', 'icon' => 'arrow-up-right', 'quote' => $industry ? html_entity_decode( get_the_title( $industry ), ENT_QUOTES, 'UTF-8' ) : '' ) );
 			devsign_button( devsign_option( 'industries_end_label2' ), devsign_meeting_url(), array( 'class' => 'btn--clear btn--large' ) );
 			?>
 		</div>

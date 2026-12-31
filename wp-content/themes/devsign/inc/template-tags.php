@@ -18,12 +18,13 @@ function devsign_button( $label, $url, $args = array() ) {
 	if ( '' === (string) $label || '' === (string) $url ) {
 		return;
 	}
-	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => '' ) );
+	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => '', 'quote' => null ) );
 	printf(
-		'<a class="btn %s" href="%s"%s><span>%s</span>%s</a>',
+		'<a class="btn %s" href="%s"%s%s><span>%s</span>%s</a>',
 		esc_attr( $args['class'] ),
 		esc_url( $url ),
 		devsign_link_attrs( $url ), // phpcs:ignore WordPress.Security.EscapeOutput -- static strings.
+		null !== $args['quote'] && devsign_option( 'request_show' ) ? ' data-quote-open="' . esc_attr( $args['quote'] ) . '" aria-haspopup="dialog"' : '',
 		esc_html( $label ),
 		$args['icon'] ? '<span class="btn__icon">' . devsign_icon( $args['icon'] ) . '</span>' : '' // phpcs:ignore WordPress.Security.EscapeOutput
 	);
@@ -157,6 +158,26 @@ function devsign_footer_menu( $location ) {
 	echo '<nav class="footer-menu footer-menu--' . esc_attr( $location ) . '" aria-label="' . esc_attr( $name ) . '"><h2 class="footer-menu__title">' . esc_html( $name ) . '</h2>';
 	wp_nav_menu( array( 'theme_location' => $location, 'container' => false, 'depth' => 1, 'menu_class' => 'footer-menu__list' ) );
 	echo '</nav>';
+}
+
+/**
+ * Footer column with the first entries of a type; the heading leads to the overview of all.
+ *
+ * @param string $type  Post type.
+ * @param string $title Heading; empty hides the column.
+ */
+function devsign_footer_items( $type, $title ) {
+	$count = absint( devsign_option( 'footer_count' ) );
+	$items = $title ? devsign_items( $type, $count ? $count : -1 ) : array();
+	if ( ! $items ) {
+		return;
+	}
+	$url = get_post_type_archive_link( $type );
+	echo '<nav class="footer-menu footer-menu--' . esc_attr( $type ) . '" aria-label="' . esc_attr( $title ) . '"><h2 class="footer-menu__title">' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>' : esc_html( $title ) ) . '</h2><ul class="footer-menu__list">';
+	foreach ( $items as $item ) {
+		echo '<li><a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( html_entity_decode( get_the_title( $item ), ENT_QUOTES, 'UTF-8' ) ) . '</a></li>';
+	}
+	echo '</ul></nav>';
 }
 
 /**

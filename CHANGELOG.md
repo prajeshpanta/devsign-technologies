@@ -2,6 +2,19 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.16.0 - 2026-12-31
+
+- Quote request: the "Discuss your project" buttons on the home and industry pages open a popup with two steps, Information and Budget. What was typed stays when it is closed.
+- Requests are stored under Messages and sent by email like the contact form, with the same spam protection. Texts, budgets and times: Site Settings > Quote request.
+- Footer: a call to action with two buttons takes the place of the newsletter form, which is gone.
+- Any link with the address #request-quote opens the popup.
+- Plugin 1.17.0.
+
+## 2.15.1 - 2026-12-31
+
+- Footer: lists the first eight services and industries by itself, the number can be changed; their headings lead to the overview pages. The "Connects" column is gone, and the legal links stand beside the copyright.
+- Plugin 1.16.1.
+
 ## 2.15.0 - 2026-12-31
 
 - New footer: logo, email and phone on top, newsletter form and social links on the left, three link columns on the right. Background #0a323f.

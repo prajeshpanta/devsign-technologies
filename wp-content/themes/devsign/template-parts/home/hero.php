@@ -27,7 +27,7 @@ $flow_note = devsign_option( 'hero_flow_note' );
 			<div class="hero__lead"><?php echo devsign_kses( devsign_option( 'hero_lead' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<div class="hero__cta">
 				<?php
-				devsign_button( devsign_option( 'hero_cta_label' ), devsign_url( devsign_option( 'hero_cta_url' ), devsign_meeting_url() ), array( 'class' => 'btn--brand btn--large', 'icon' => 'arrow-up-right' ) );
+				devsign_button( devsign_option( 'hero_cta_label' ), devsign_url( devsign_option( 'hero_cta_url' ), devsign_meeting_url() ), array( 'class' => 'btn--brand btn--large', 'icon' => 'arrow-up-right', 'quote' => devsign_option( 'hero_cta_url' ) ? null : '' ) );
 				devsign_button( devsign_option( 'hero_cta2_label' ), devsign_url( devsign_option( 'hero_cta2_url' ) ), array( 'class' => 'btn--ghost btn--large', 'icon' => '' ) );
 				?>
 			</div>
