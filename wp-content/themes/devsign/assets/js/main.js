@@ -537,6 +537,30 @@
 		}
 	};
 
+	/* Newsletter in the footer, which stays while pages change */
+	const news = document.querySelector( '.news-form' );
+	if ( news && window.fetch ) {
+		const status = news.querySelector( '.news-form__status' );
+		const button = news.querySelector( '.news-form__button' );
+		const report = function ( text, ok ) {
+			status.classList.toggle( 'is-error', ! ok );
+			status.textContent = text;
+		};
+		news.addEventListener( 'submit', function ( e ) {
+			e.preventDefault();
+			button.disabled = true;
+			fetch( news.dataset.endpoint, { method: 'POST', body: new FormData( news ), credentials: 'omit' } )
+				.then( function ( res ) {
+					return res.json().then( function ( data ) {
+						report( data.message || news.dataset.error, res.ok );
+						if ( res.ok ) { news.reset(); }
+					} );
+				} )
+				.catch( function () { report( news.dataset.error, false ); } )
+				.finally( function () { button.disabled = false; } );
+		} );
+	}
+
 	let page = new AbortController();
 	startPage( page.signal );
 

@@ -171,30 +171,10 @@ function devsign_footer_contacts() {
 		}
 		$url   = devsign_contact_url( $item['source'], $item['url'] );
 		$icon  = devsign_icon( $item['icon'] );
-		$inner = ( $icon ? '<span class="footer-contacts__icon">' . $icon . '</span>' : '' ) . '<span class="footer-contacts__text">' . esc_html( $text ) . '</span>';
+		$inner = ( $icon ? '<span class="footer-contacts__icon">' . $icon . '</span>' : '' ) . '<span class="footer-contacts__text"><strong>' . str_replace( '@', '@<wbr>', esc_html( $text ) ) . '</strong>' . ( empty( $item['note'] ) ? '' : '<small>' . esc_html( $item['note'] ) . '</small>' ) . '</span>';
 		$html .= '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '"' . devsign_link_attrs( $url ) . '>' . $inner . '</a>' : '<span>' . $inner . '</span>' ) . '</li>';
 	}
 	echo $html ? '<ul class="footer-contacts">' . $html . '</ul>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
-}
-
-/**
- * Location map in the footer.
- */
-function devsign_footer_map() {
-	$src = devsign_option( 'footer_map_show' ) ? devsign_map_url( devsign_option( 'footer_map' ) ) : '';
-	if ( ! $src ) {
-		return;
-	}
-	$title = devsign_option( 'footer_map_title' );
-	echo '<div class="footer-map' . ( devsign_option( 'footer_map_gray' ) ? ' footer-map--gray' : '' ) . '">';
-	if ( $title ) {
-		echo '<h2 class="footer-menu__title">' . esc_html( $title ) . '</h2>';
-	}
-	printf(
-		'<iframe src="%s" title="%s" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>',
-		esc_url( $src ),
-		esc_attr( $title ? $title : __( 'Map', 'devsign' ) )
-	);
 }
 
 /**

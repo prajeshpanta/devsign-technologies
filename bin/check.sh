@@ -22,6 +22,19 @@ while IFS= read -r file; do
 	node --check "$file" || fail "$file"
 done < <(git ls-files "$plugin/*.js" "$theme/*.js")
 
+echo "Checking stylesheet brackets"
+while IFS= read -r file; do
+	node -e '
+		const css = require("fs").readFileSync(process.argv[1], "utf8").replace(/\/\*[^]*?\*\/|"[^"\n]*"/g, "");
+		let open = 0;
+		for (const sign of css) {
+			if (sign === "{") open++;
+			if (sign === "}" && --open < 0) break;
+		}
+		process.exit(open ? 1 : 0);
+	' "$file" || fail "$file has unbalanced brackets"
+done < <(git ls-files "$plugin/*.css" "$theme/*.css")
+
 echo "Checking versions"
 header=$(sed -n 's/^ \* Version: *//p' "$plugin/devsign-core.php" | tr -d '\r')
 constant=$(sed -n "s/^define( 'DEVSIGN_CORE_VERSION', '\(.*\)' );.*/\1/p" "$plugin/devsign-core.php")
