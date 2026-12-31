@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.17.0 - 2026-12-31
+
+- About page, "Giving back": several photos that change by themselves like a video, with captions, a progress line and a pause button. Photos: Site Settings > About page > Giving back: moving photos.
+- Plugin 1.18.0.
+
 ## 2.16.0 - 2026-12-31
 
 - Quote request: the "Discuss your project" buttons on the home and industry pages open a popup with two steps, Information and Budget. What was typed stays when it is closed.

@@ -9,7 +9,8 @@ $items = array_filter( (array) devsign_option( 'giving_items' ), static fn( $ite
 if ( ! $items ) {
 	return;
 }
-$photo = devsign_image( devsign_option( 'giving_image' ), 'large', array( 'class' => 'giving__photo', 'loading' => 'lazy', 'sizes' => '(max-width:991px) 90vw, 540px' ) );
+$slides = array_values( array_filter( wp_parse_id_list( devsign_option( 'giving_slides' ) ), 'wp_attachment_is_image' ) );
+$photo  = devsign_image( devsign_option( 'giving_image' ), 'large', array( 'class' => 'giving__photo', 'loading' => 'lazy', 'sizes' => '(max-width:991px) 90vw, 540px' ) );
 ?>
 <section class="section section--tint giving" id="giving-back">
 	<div class="container giving__grid">
@@ -19,7 +20,29 @@ $photo = devsign_image( devsign_option( 'giving_image' ), 'large', array( 'class
 			<?php if ( devsign_option( 'giving_text' ) ) : ?>
 				<p class="giving__text"><?php echo devsign_kses( devsign_option( 'giving_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<?php endif; ?>
-			<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php if ( count( $slides ) > 1 ) : ?>
+				<div class="reel" data-reel role="group" aria-roledescription="<?php esc_attr_e( 'slideshow', 'devsign' ); ?>" aria-label="<?php esc_attr_e( 'Photos of events we support', 'devsign' ); ?>">
+					<?php foreach ( $slides as $i => $id ) : ?>
+						<figure class="reel__slide<?php echo $i ? '' : ' is-active'; ?>"<?php echo $i ? ' aria-hidden="true"' : ''; ?>>
+							<?php echo devsign_image( $id, 'large', array( 'loading' => 'lazy', 'sizes' => '(max-width:991px) 90vw, 700px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<?php if ( wp_get_attachment_caption( $id ) ) : ?>
+								<figcaption><?php echo esc_html( wp_get_attachment_caption( $id ) ); ?></figcaption>
+							<?php endif; ?>
+						</figure>
+					<?php endforeach; ?>
+					<div class="reel__controls">
+						<button class="reel__pause" type="button" aria-label="<?php esc_attr_e( 'Pause', 'devsign' ); ?>" data-play="<?php esc_attr_e( 'Play', 'devsign' ); ?>" data-pause="<?php esc_attr_e( 'Pause', 'devsign' ); ?>"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="reel__icon-pause" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/><path class="reel__icon-play" d="M8 5v14l11-7z"/></svg></button>
+						<div class="reel__bars">
+							<?php foreach ( $slides as $i => $id ) : ?>
+								<?php /* translators: 1: number of the photo, 2: number of photos. */ ?>
+								<button type="button" aria-label="<?php echo esc_attr( sprintf( __( 'Photo %1$d of %2$d', 'devsign' ), $i + 1, count( $slides ) ) ); ?>"<?php echo $i ? '' : ' aria-current="true"'; ?>><span></span></button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				</div>
+			<?php else : ?>
+				<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php endif; ?>
 		</div>
 		<ul class="giving__list">
 			<?php

@@ -634,6 +634,7 @@ function devsign_settings_schema() {
 				'giving_heading' => $text( __( 'Giving back: heading', 'devsign-core' ), 'We Sponsor and *Contribute*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
 				'giving_text'    => $area( __( 'Giving back: text', 'devsign-core' ), 'We learned a lot from communities that share what they know. Supporting them is our way of passing it on.' ),
 				'giving_image'   => $image( __( 'Giving back: photo', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
+				'giving_slides'  => array( 'type' => 'gallery', 'label' => __( 'Giving back: moving photos', 'devsign-core' ), 'default' => '', 'help' => __( 'Two or more photos change by themselves and take the place of the single photo. Shown 3:2, best size: 1500 × 1000 pixels. Drag to reorder. The caption of a photo in the media library appears on it.', 'devsign-core' ) ),
 				'giving_items'   => array(
 					'type'    => 'repeater',
 					'label'   => __( 'Giving back: events and organisations', 'devsign-core' ),
