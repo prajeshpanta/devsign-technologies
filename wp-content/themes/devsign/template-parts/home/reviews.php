@@ -25,7 +25,7 @@ $countries = count( array_unique( array_filter( array_column( $places, 'country'
 $link      = devsign_url( devsign_option( 'reviews_url' ) );
 $face      = static function ( $item ) {
 	$photo = devsign_image( get_post_thumbnail_id( $item ), 'thumbnail', array( 'alt' => '', 'draggable' => 'false', 'sizes' => '64px' ) );
-	return $photo ? $photo : '<span class="review-initial">' . esc_html( mb_strtoupper( mb_substr( trim( get_the_title( $item ) ), 0, 1 ) ) ) . '</span>';
+	return $photo ? $photo : '<span class="review-initial">' . esc_html( mb_strtoupper( mb_substr( preg_replace( '/^\s*(?:\p{L}{1,3}\.\s*)+/u', '', get_the_title( $item ) ), 0, 1 ) ) ) . '</span>';
 };
 ?>
 <section class="section reviews" id="reviews" data-reviews data-autoplay="<?php echo devsign_option( 'reviews_autoplay' ) ? 1 : 0; ?>" data-cobe="<?php echo esc_url( add_query_arg( 'ver', '2.2.1', get_theme_file_uri( 'assets/js/cobe.js' ) ) ); ?>">
