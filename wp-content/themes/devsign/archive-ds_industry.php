@@ -14,7 +14,7 @@ devsign_industry_hero(
 		'title'     => devsign_option( 'industries_title' ),
 		'tagline'   => '',
 		'text'      => devsign_option( 'industries_lead' ),
-		'buttons'   => array( array( devsign_option( 'industries_cta1' ), devsign_industry_contact() ), array( devsign_option( 'industries_cta2' ), $items ? '#industries' : '' ) ),
+		'buttons'   => array( array( devsign_option( 'industries_cta1' ), devsign_industry_contact(), '' ), array( devsign_option( 'industries_cta2' ), $items ? '#industries' : '' ) ),
 		'core'      => 'line-layers',
 		'icons'     => array_map(
 			static function ( $item ) {
@@ -59,7 +59,7 @@ devsign_industry_hero(
 					<li class="ind-other" style="--s3:<?php echo (int) ( 3 - count( $items ) % 3 ); ?>;--s2:<?php echo (int) ( 2 - count( $items ) % 2 ); ?>">
 						<h3 class="ind-other__title"><?php echo esc_html( devsign_option( 'industries_other_title' ) ); ?></h3>
 						<p><?php echo devsign_kses( devsign_option( 'industries_other_text' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
-						<?php devsign_button( devsign_option( 'industries_cta1' ), devsign_industry_contact(), array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right' ) ); ?>
+						<?php devsign_button( devsign_option( 'industries_cta1' ), devsign_industry_contact(), array( 'class' => 'btn--brand', 'icon' => 'arrow-up-right', 'quote' => '' ) ); ?>
 					</li>
 				<?php endif; ?>
 			</ul>

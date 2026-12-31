@@ -52,6 +52,7 @@ $social = devsign_footer_social();
 	</div>
 </footer>
 <?php devsign_floating_buttons(); ?>
+<?php get_template_part( 'template-parts/quote' ); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

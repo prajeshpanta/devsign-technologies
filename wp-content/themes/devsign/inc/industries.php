@@ -94,7 +94,7 @@ function devsign_industry_hero( $args ) {
 				<div class="page-hero__text"><?php echo devsign_kses( $args['text'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 				<div class="ind-hero__buttons">
 					<?php
-					devsign_button( $args['buttons'][0][0], $args['buttons'][0][1], array( 'class' => 'btn--brand btn--large', 'icon' => 'arrow-up-right' ) );
+					devsign_button( $args['buttons'][0][0], $args['buttons'][0][1], array( 'class' => 'btn--brand btn--large', 'icon' => 'arrow-up-right', 'quote' => isset( $args['buttons'][0][2] ) ? $args['buttons'][0][2] : null ) );
 					devsign_button( $args['buttons'][1][0], $args['buttons'][1][1], array( 'class' => 'btn--ghost btn--large' ) );
 					?>
 				</div>

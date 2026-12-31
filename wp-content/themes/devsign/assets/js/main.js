@@ -61,14 +61,14 @@
 	 * "Continue with Google" in the contact form. Google's script loads only when the form comes near the screen.
 	 * The server checks the confirmation again, so nothing here has to be trusted.
 	 */
-	let googleScript = null;
-	const loadGoogle = function () {
+	let googleScript = null, googleAnswer = null;
+	const loadGoogle = function ( client ) {
 		if ( ! googleScript ) {
 			googleScript = new Promise( function ( resolve, reject ) {
 				const script = document.createElement( 'script' );
 				script.src = 'https://accounts.google.com/gsi/client?hl=' + document.documentElement.lang.split( '-' )[ 0 ];
 				script.async = true;
-				script.onload = function () { if ( window.google && window.google.accounts ) { resolve( window.google.accounts.id ); } else { script.onerror(); } };
+				script.onload = function () { if ( window.google && window.google.accounts ) { window.google.accounts.id.initialize( { client_id: client, callback: function ( answer ) { googleAnswer( answer ); } } ); resolve( window.google.accounts.id ); } else { script.onerror(); } };
 				script.onerror = function () { googleScript = null; script.remove(); reject(); };
 				document.head.append( script );
 			} );
@@ -94,7 +94,7 @@
 			} catch ( e ) { report( box.dataset.required, false ); return; }
 			token.value = answer.credential;
 			show( person.email );
-			[ [ 'first_name', person.given_name ], [ 'last_name', person.family_name ] ].forEach( function ( pair ) {
+			[ [ 'first_name', person.given_name ], [ 'last_name', person.family_name ], [ 'full_name', person.name ] ].forEach( function ( pair ) {
 				const input = form.elements[ pair[ 0 ] ];
 				if ( input && ! input.value && pair[ 1 ] ) { input.value = pair[ 1 ].slice( 0, input.maxLength ); }
 			} );
@@ -102,11 +102,10 @@
 			done.querySelector( 'button' ).focus();
 		};
 		const draw = function () {
-			return loadGoogle().then( function ( id ) {
+			return loadGoogle( box.dataset.client ).then( function ( id ) {
 				if ( ! form.isConnected ) { return; }
-				id.initialize( { client_id: box.dataset.client, callback: confirmed } );
 				holder.replaceChildren();
-				id.renderButton( holder, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min( 400, Math.max( 200, holder.clientWidth ) ) } );
+				id.renderButton( holder, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', click_listener: function () { googleAnswer = confirmed; }, width: Math.min( 400, Math.max( 200, holder.clientWidth ) ) } );
 			} );
 		};
 		const reset = function () { token.value = ''; show( '' ); draw().catch( function () {} ); };
@@ -334,7 +333,7 @@
 			}, { signal: signal } );
 			popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close(); }, { signal: signal } );
 			Promise.all( [ logoDone, picture.decode() ] ).then( function () {
-				if ( signal.aborted || popupShown ) { return; }
+				if ( signal.aborted || popupShown || document.querySelector( '[data-quote][open]' ) ) { return; }
 				popupShown = true;
 				popup.showModal();
 			} ).catch( function () {} ); // Without its picture the popup stays away.
@@ -536,6 +535,152 @@
 			} );
 		}
 	};
+
+	/* Quote request: two steps in a popup. It stays while pages change, and keeps what was typed when it is closed. */
+	const quote = document.querySelector( '[data-quote]' );
+	if ( quote && quote.showModal && window.fetch ) {
+		const form = quote.querySelector( 'form' );
+		const scroll = quote.querySelector( '.quote__scroll' );
+		const steps = Array.from( quote.querySelectorAll( '.quote__step' ) );
+		const tabs = Array.from( quote.querySelectorAll( '[data-step]' ) );
+		const done = quote.querySelector( '.quote__done' );
+		const status = quote.querySelector( '.quote__status' );
+		const back = quote.querySelector( '[data-quote-back]' );
+		const send = quote.querySelector( '.quote__foot [type="submit"]' );
+		const label = send.querySelector( 'span' );
+		let step = 0, sent = false, busy = false, prefilled = '';
+		const report = function ( text ) { status.textContent = text; };
+		const google = googleCheck( form, report );
+		const show = function ( to ) {
+			steps.forEach( function ( part, i ) { part.hidden = i !== to; } );
+			tabs.forEach( function ( tab, i ) {
+				tab.classList.toggle( 'is-done', i < to );
+				if ( i === to ) { tab.setAttribute( 'aria-current', 'step' ); } else { tab.removeAttribute( 'aria-current' ); }
+			} );
+			quote.classList.toggle( 'is-second', to === 1 );
+			back.hidden = ! to;
+			label.textContent = to ? label.dataset.send : label.dataset.next;
+			report( '' );
+			step = to;
+		};
+		const go = function ( to ) {
+			if ( to === step ) { return; }
+			show( to );
+			scroll.scrollTop = 0;
+			steps[ to ].focus( { preventScroll: true } );
+		};
+		const valid = function ( input ) {
+			if ( 'phone' === input.name ) { const digits = input.value.replace( /\D/g, '' ).length; return digits > 6 && digits < 16; }
+			return input.validity.valid && ( 'checkbox' === input.type || 'radio' === input.type || '' !== input.value.trim() );
+		};
+		// Shows or removes the message below a field.
+		const mark = function ( box, ok ) {
+			let note = box.querySelector( '.field__error' );
+			const inputs = box.querySelectorAll( 'input, select, textarea' );
+			if ( ! ok && ! note ) {
+				note = document.createElement( 'p' );
+				note.className = 'field__error';
+				note.id = 'qe-' + inputs[ 0 ].name;
+				note.textContent = box.dataset.error;
+				box.append( note );
+			} else if ( ok && note ) { note.remove(); }
+			inputs.forEach( function ( input ) {
+				if ( ok ) { input.removeAttribute( 'aria-invalid' ); input.removeAttribute( 'aria-describedby' ); } else { input.setAttribute( 'aria-invalid', 'true' ); input.setAttribute( 'aria-describedby', note.id ); }
+			} );
+		};
+		const check = function ( part ) {
+			const wrong = Array.from( part.querySelectorAll( '[data-error]' ) ).filter( function ( box ) {
+				const ok = valid( box.querySelector( '[required]' ) );
+				mark( box, ok );
+				return ! ok;
+			} );
+			if ( wrong.length ) {
+				wrong[ 0 ].querySelector( '[required]' ).focus( { preventScroll: true } );
+				wrong[ 0 ].scrollIntoView( { block: 'center', behavior: reduced ? 'auto' : 'smooth' } );
+				return false;
+			}
+			return true;
+		};
+		const move = function ( to ) {
+			if ( busy || ( to > step && ( ! check( steps[ 0 ] ) || ( google && ! google.ready() ) ) ) ) { return; }
+			go( to );
+		};
+		const close = function () {
+			if ( ! quote.open || quote.classList.contains( 'is-leaving' ) ) { return; }
+			quote.classList.add( 'is-leaving' );
+			window.setTimeout( function () { quote.close(); quote.classList.remove( 'is-leaving' ); }, reduced ? 0 : 150 );
+		};
+		const openQuote = function ( industry ) {
+			if ( sent ) {
+				sent = false;
+				quote.classList.remove( 'is-sent' );
+				done.hidden = true;
+				show( 0 );
+			}
+			const about = form.elements.about;
+			const hint = industry ? quoteHint.replace( '%s', industry ) : '';
+			if ( ! about.value.trim() || about.value === prefilled ) { about.value = prefilled = hint; }
+			const poster = document.querySelector( '[data-popup][open]' );
+			if ( poster ) { poster.close(); }
+			if ( ! quote.open ) { quote.showModal(); scroll.scrollTop = 0; }
+		};
+		const quoteHint = form.dataset.hint;
+		document.addEventListener( 'click', function ( e ) {
+			if ( e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) { return; }
+			const link = e.target.closest( '[data-quote-open], a[href$="#request-quote"]' );
+			if ( link ) { e.preventDefault(); openQuote( link.dataset.quoteOpen ); }
+		} );
+		// Only a press that starts on the dark area closes it, not one that ends there while text is being selected.
+		let outside = false;
+		quote.addEventListener( 'pointerdown', function ( e ) { outside = e.target === quote; } );
+		quote.addEventListener( 'click', function ( e ) {
+			if ( ( e.target === quote && outside ) || e.target.closest( '[data-quote-close]' ) ) { close(); }
+			const tab = e.target.closest( '[data-step]' );
+			if ( tab ) { move( Number( tab.dataset.step ) ); }
+		} );
+		quote.addEventListener( 'cancel', function ( e ) { if ( e.target === quote ) { e.preventDefault(); close(); } } );
+		back.addEventListener( 'click', function () { move( 0 ); } );
+		[ 'input', 'change' ].forEach( function ( name ) {
+			form.addEventListener( name, function ( e ) {
+				const box = e.target.closest( '[data-error]' );
+				if ( box && box !== form && box.querySelector( '.field__error' ) && valid( box.querySelector( '[required]' ) ) ) { mark( box, true ); }
+			} );
+		} );
+		form.addEventListener( 'submit', function ( e ) {
+			e.preventDefault();
+			if ( ! step ) { move( 1 ); return; }
+			if ( busy || ! check( steps[ 1 ] ) ) { return; }
+			busy = send.disabled = back.disabled = true;
+			label.textContent = label.dataset.wait;
+			report( '' );
+			fetch( form.dataset.endpoint, { method: 'POST', body: new FormData( form ), credentials: 'omit' } )
+				.then( function ( res ) {
+					return res.json().then( function ( data ) {
+						if ( ! res.ok ) {
+							if ( google && 401 === res.status ) { google.reset(); show( 0 ); }
+							report( data.message || form.dataset.error );
+							return;
+						}
+						form.reset();
+						prefilled = '';
+						if ( google ) { google.reset(); }
+						sent = true;
+						steps.forEach( function ( part ) { part.hidden = true; } );
+						done.querySelector( 'p' ).textContent = data.message;
+						done.hidden = false;
+						quote.classList.add( 'is-sent' );
+						scroll.scrollTop = 0;
+						done.focus();
+					} );
+				} )
+				.catch( function () { report( form.dataset.error ); } )
+				.finally( function () {
+					busy = send.disabled = back.disabled = false;
+					label.textContent = step ? label.dataset.send : label.dataset.next;
+				} );
+		} );
+		if ( '#request-quote' === window.location.hash ) { logoDone.then( function () { openQuote(); } ); }
+	}
 
 	/* Newsletter in the footer, which stays while pages change */
 	const news = document.querySelector( '.news-form' );

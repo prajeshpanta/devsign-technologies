@@ -212,16 +212,11 @@ class Devsign_Leads {
 		if ( '' !== $get( 'website' ) ) {
 			return true;
 		}
-		$account = null;
-		$email   = trim( $get( 'email' ) );
-		if ( Devsign_Google::client_id() ) {
-			$account = Devsign_Google::verify( $get( 'google_token', 4096 ) );
-			if ( is_wp_error( $account ) ) {
-				$code = $account->get_error_code();
-				return new WP_Error( $code, self::message( $code ), array( 'status' => 'google' === $code ? 401 : 503 ) );
-			}
-			$email = $account['email']; // The confirmed address counts, not a typed one.
+		$sender = self::sender( $input );
+		if ( is_wp_error( $sender ) ) {
+			return $sender;
 		}
+		$email    = $sender['email'];
 		$subject  = sanitize_text_field( $get( 'subject' ) );
 		$subjects = array_map( 'sanitize_text_field', wp_list_pluck( (array) devsign_option( 'form_subjects' ), 'text' ) );
 		$data     = array(
@@ -233,6 +228,38 @@ class Devsign_Leads {
 		if ( '' === trim( $get( 'first_name' ) ) || $email !== $data['email'] || ! is_email( $email ) || '' === $data['message'] ) {
 			return new WP_Error( 'invalid', self::message( 'invalid' ), array( 'status' => 422 ) );
 		}
+		return self::save( $data, $sender['account'] );
+	}
+
+	/**
+	 * Email address of the sender: the one confirmed by Google when that is switched on, otherwise the typed one.
+	 *
+	 * @param array $input Unslashed input.
+	 * @return array|WP_Error Email, and the Google account or null.
+	 */
+	public static function sender( $input ) {
+		$get = static function ( $key, $max ) use ( $input ) {
+			return isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? substr( $input[ $key ], 0, $max ) : '';
+		};
+		if ( ! Devsign_Google::client_id() ) {
+			return array( 'email' => trim( $get( 'email', 200 ) ), 'account' => null );
+		}
+		$account = Devsign_Google::verify( $get( 'google_token', 4096 ) );
+		if ( is_wp_error( $account ) ) {
+			$code = $account->get_error_code();
+			return new WP_Error( $code, self::message( $code ), array( 'status' => 'google' === $code ? 401 : 503 ) );
+		}
+		return array( 'email' => $account['email'], 'account' => $account );
+	}
+
+	/**
+	 * Count, store and notify.
+	 *
+	 * @param array      $data    Checked name, email, subject and message.
+	 * @param array|null $account Confirmed Google account.
+	 * @return true|WP_Error
+	 */
+	public static function save( $data, $account ) {
 		if ( ! self::allow( self::visitor(), self::MAX_PER_HOUR ) || ( $account && ! self::allow( 'google-' . $account['sub'], self::MAX_PER_HOUR ) ) ) {
 			return new WP_Error( 'limit', self::message( 'limit' ), array( 'status' => 429 ) );
 		}

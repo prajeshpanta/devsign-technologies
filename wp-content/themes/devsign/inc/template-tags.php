@@ -18,12 +18,13 @@ function devsign_button( $label, $url, $args = array() ) {
 	if ( '' === (string) $label || '' === (string) $url ) {
 		return;
 	}
-	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => '' ) );
+	$args = wp_parse_args( $args, array( 'class' => '', 'icon' => '', 'quote' => null ) );
 	printf(
-		'<a class="btn %s" href="%s"%s><span>%s</span>%s</a>',
+		'<a class="btn %s" href="%s"%s%s><span>%s</span>%s</a>',
 		esc_attr( $args['class'] ),
 		esc_url( $url ),
 		devsign_link_attrs( $url ), // phpcs:ignore WordPress.Security.EscapeOutput -- static strings.
+		null !== $args['quote'] && devsign_option( 'request_show' ) ? ' data-quote-open="' . esc_attr( $args['quote'] ) . '" aria-haspopup="dialog"' : '',
 		esc_html( $label ),
 		$args['icon'] ? '<span class="btn__icon">' . devsign_icon( $args['icon'] ) . '</span>' : '' // phpcs:ignore WordPress.Security.EscapeOutput
 	);

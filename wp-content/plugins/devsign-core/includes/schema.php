@@ -458,7 +458,7 @@ function devsign_settings_schema() {
 				'hero_word_to' => $color( __( 'Animated words: second colour', 'devsign-core' ), '#52d16d' ),
 				'hero_lead'        => $area( __( 'Introduction', 'devsign-core' ), 'We design, build and support custom software, AI automation, and web and mobile apps that bring your orders, records and approvals into one place. Your team spends its day on customers, not on copying data.', $html_help ),
 				'hero_cta_label'   => $text( __( 'Main button label', 'devsign-core' ), 'Discuss your project' ),
-				'hero_cta_url'     => $url( __( 'Main button link', 'devsign-core' ), '', __( 'Leave empty to use the meeting link.', 'devsign-core' ) ),
+				'hero_cta_url'     => $url( __( 'Main button link', 'devsign-core' ), '', __( 'Leave empty to open the quote request.', 'devsign-core' ) ),
 				'hero_cta2_label'  => $text( __( 'Second button label', 'devsign-core' ), 'See what we build' ),
 				'hero_cta2_url'    => $url( __( 'Second button link', 'devsign-core' ), '/services/' ),
 				'hero_marquee'     => $toggle( __( 'Show the moving technology strip', 'devsign-core' ), 0 ),
@@ -758,6 +758,29 @@ function devsign_settings_schema() {
 				'work_tech'     => $text( __( 'Project: heading of the technology', 'devsign-core' ), 'Technology *Behind It*' ),
 				'work_more'     => $text( __( 'Project: heading of other projects', 'devsign-core' ), 'More of *Our Work*' ),
 				'work_all_link' => $text( __( 'Project: button to all projects', 'devsign-core' ), 'See All Projects' ),
+			),
+		),
+		'request'    => array(
+			'label'  => __( 'Quote request', 'devsign-core' ),
+			'fields' => array(
+				'request_show'    => $toggle( __( 'Open the quote request with the "Discuss your project" buttons', 'devsign-core' ), 1, __( 'When switched off, these buttons lead to the contact page. Any other link can open it too: use #request-quote as its address. Requests are stored under Messages.', 'devsign-core' ) ),
+				'request_eyebrow' => $text( __( 'Small title', 'devsign-core' ), 'Request a Quote' ),
+				'request_heading' => $text( __( 'Heading', 'devsign-core' ), 'Tell Us About *Your Project*', __( 'Words between *stars* get the brand colours.', 'devsign-core' ) ),
+				'request_text'    => $area( __( 'Text', 'devsign-core' ), 'Share what you need for your website, software, app or marketing. We will review it and contact you soon.' ),
+				'request_budgets' => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Budgets', 'devsign-core' ),
+					'default' => array( array( 'text' => 'Below NPR 50,000' ), array( 'text' => 'NPR 50,000 to 100,000' ), array( 'text' => 'NPR 100,000 to 300,000' ), array( 'text' => 'NPR 300,000 to 500,000' ), array( 'text' => 'Above NPR 500,000' ), array( 'text' => 'Not sure yet' ) ),
+					'fields'  => array( 'text' => $text( __( 'Budget', 'devsign-core' ) ) ),
+				),
+				'request_times'   => array(
+					'type'    => 'repeater',
+					'label'   => __( 'Times', 'devsign-core' ),
+					'default' => array( array( 'text' => '1 month' ), array( 'text' => '3 months' ), array( 'text' => '6 months' ) ),
+					'fields'  => array( 'text' => $text( __( 'Time', 'devsign-core' ) ) ),
+				),
+				'request_button'  => $text( __( 'Button label', 'devsign-core' ), 'Request a Quote' ),
+				'request_success' => $area( __( 'Success message', 'devsign-core' ), 'Thank you! We have received your request and will contact you soon.' ),
 			),
 		),
 		'popup'      => array(
