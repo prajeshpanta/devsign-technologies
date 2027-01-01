@@ -154,12 +154,15 @@ class Devsign_Fields {
 				break;
 			case 'icon':
 				$icons = devsign_icons();
+				$auto  = ! $value && ! empty( $field['auto'] ) && isset( $icons[ $field['auto'] ] ) ? $field['auto'] : '';
+				/* translators: %s: icon name. */
+				$empty = $auto ? sprintf( __( 'Automatic: %s', 'devsign-core' ), $icons[ $auto ]['label'] ) : __( 'Choose icon', 'devsign-core' );
 				printf(
 					'<div class="ds-iconpick" data-ds-icon><input type="hidden" name="%s" value="%s"><button type="button" class="button ds-iconpick__btn" data-ds-icon-open><span class="ds-iconpick__preview">%s</span><span class="ds-iconpick__name">%s</span></button></div>',
 					esc_attr( $name ),
 					esc_attr( $value ),
-					devsign_icon( (string) $value ), // phpcs:ignore WordPress.Security.EscapeOutput
-					esc_html( isset( $icons[ $value ] ) ? $icons[ $value ]['label'] : __( 'Choose icon', 'devsign-core' ) )
+					devsign_icon( $value ? (string) $value : $auto ), // phpcs:ignore WordPress.Security.EscapeOutput
+					esc_html( isset( $icons[ $value ] ) ? $icons[ $value ]['label'] : $empty )
 				);
 				break;
 			case 'repeater':

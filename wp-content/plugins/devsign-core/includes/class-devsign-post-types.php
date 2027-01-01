@@ -90,6 +90,9 @@ class Devsign_Post_Types {
 		wp_nonce_field( 'devsign_meta', 'devsign_meta_nonce' );
 		echo '<p class="ds-hint">' . esc_html( devsign_post_types()[ $post->post_type ]['hint'] ) . '</p>';
 		foreach ( isset( $schema[ $post->post_type ] ) ? $schema[ $post->post_type ] : array() as $key => $field ) {
+			if ( 'menu_icon' === $key || 'card_icon' === $key ) {
+				$field['auto'] = self::shown_icon( $post ); // Shown while nothing is chosen.
+			}
 			Devsign_Fields::row( 'devsign_meta[' . $key . ']', $field, devsign_meta( $key, $post->ID ) );
 		}
 	}
@@ -220,6 +223,22 @@ class Devsign_Post_Types {
 	}
 
 	/**
+	 * The library icon the website shows for a service or an industry. The theme chooses it.
+	 *
+	 * @param WP_Post $post Item.
+	 * @return string Icon name, empty when the item shows its picture.
+	 */
+	private static function shown_icon( $post ) {
+		if ( 'ds_service' === $post->post_type && function_exists( 'devsign_service_icon' ) ) {
+			return (string) devsign_service_icon( $post->ID );
+		}
+		if ( 'ds_industry' === $post->post_type && function_exists( 'devsign_industry_icon' ) ) {
+			return (string) devsign_industry_icon( $post );
+		}
+		return '';
+	}
+
+	/**
 	 * Column output.
 	 *
 	 * @param string $column Column.
@@ -229,7 +248,8 @@ class Devsign_Post_Types {
 		if ( 'ds_handle' === $column ) {
 			echo '<span class="dashicons dashicons-menu ds-drag" title="' . esc_attr__( 'Drag to reorder', 'devsign-core' ) . '"></span>';
 		} elseif ( 'ds_icon' === $column ) {
-			echo devsign_post_icon( $id, 'ds-thumb' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in helper.
+			$icon = self::shown_icon( get_post( $id ) );
+			echo $icon ? '<span class="ds-thumb">' . devsign_icon( $icon ) . '</span>' : devsign_post_icon( $id, 'ds-thumb' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in helper.
 		}
 	}
 }
