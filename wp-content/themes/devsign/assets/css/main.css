@@ -1452,15 +1452,28 @@ a.label:hover{border-color:var(--green)}
 @keyframes ind-fill-down{from{transform:scaleY(0)}}
 
 /* Announcement in front of the home page. The width follows the height of the screen, so the whole poster is always visible */
-.popup{width:min(480px,94vw,(100vh - 168px)*.8);width:min(480px,94vw,(100dvh - 168px)*.8);max-width:none;max-height:none;margin:auto;padding:0;overflow:visible;border:0;background:none;color:#fff}
+/* --ratio is width / height of the picture; --other is the height of everything around it */
+.popup{--widest:480px;--other:168px;width:min(var(--widest),94vw,max(280px,(100vh - var(--other))*var(--ratio)));width:min(var(--widest),94vw,max(280px,(100dvh - var(--other))*var(--ratio)));max-width:none;max-height:none;margin:auto;padding:0;overflow:visible;border:0;background:none;color:#fff}
 .popup::backdrop{background:rgba(1,20,27,.8)}
 @media (hover:hover) and (min-width:992px){.popup::backdrop{backdrop-filter:blur(4px)}}
 .popup__card:focus{outline:0}
-.popup__card{overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:var(--night);box-shadow:0 40px 90px -20px rgba(0,0,0,.6)}
+.popup--wide{--widest:680px}
+.popup--both{--other:290px}
+.popup--text{width:min(480px,94vw)}
+.popup__card{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:var(--night);box-shadow:0 40px 90px -20px rgba(0,0,0,.6)}
 .popup__head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 10px 8px 20px}
 .popup__title{overflow:hidden;font:600 17px/1.3 var(--display);text-overflow:ellipsis;white-space:nowrap}
 .popup__close{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:auto;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:background-color .2s,color .2s}
 .popup__close:hover{background:#fff;color:var(--night)}
+.popup__body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.popup__text{padding:18px 20px;font-size:17px;line-height:1.6;color:rgba(255,255,255,.86);overflow-wrap:anywhere}
+.popup__text p+p{margin-top:10px}
+.popup__text a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.popup--text .popup__head{align-items:flex-start;padding:16px 14px 0 24px}
+.popup--text .popup__title{padding-top:7px;font-size:clamp(22px,2vw,26px);line-height:1.25;white-space:normal}
+.popup--text .popup__text{padding:12px 24px 20px}
+.popup--text .popup__foot{padding:0 20px 20px}
+.popup__head,.popup__foot{flex:none}
 .popup__poster{display:block}
 .popup__image{display:block;width:100%;height:auto}
 .popup__foot{display:flex;justify-content:flex-end;gap:10px;padding:11px 14px}

@@ -30,6 +30,7 @@ require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-google.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-leads.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-quotes.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-applications.php';
+require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-popups.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-importer.php';
 require_once DEVSIGN_CORE_DIR . 'includes/class-devsign-seo.php';
 require_once DEVSIGN_CORE_DIR . 'includes/services-update.php';
@@ -42,6 +43,7 @@ Devsign_Settings::init();
 Devsign_Leads::init();
 Devsign_Quotes::init();
 Devsign_Applications::init();
+Devsign_Popups::init();
 Devsign_Importer::init();
 Devsign_SEO::init();
 
