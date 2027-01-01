@@ -319,24 +319,65 @@
 			queue();
 		}
 
-		/* Announcement on the home page: opens as soon as its picture is there, every time the website is opened. Moving between the pages does not open it again. */
-		const popup = document.querySelector( '[data-popup]' );
-		if ( popup && popup.showModal && ! popupShown && ! ( popup.dataset.until && Date.now() > Number( popup.dataset.until ) * 1000 ) ) {
-			const picture = popup.querySelector( 'img' );
-			const close = function () {
-				if ( ! popup.open || popup.classList.contains( 'is-leaving' ) ) { return; }
-				popup.classList.add( 'is-leaving' );
-				window.setTimeout( function () { popup.close(); popup.classList.remove( 'is-leaving' ); }, reduced ? 0 : 130 );
+		/*
+		 * Popups: open as soon as their picture is there, when the website is opened. Moving between the pages opens none again.
+		 * Several take turns, or follow each other. What a visitor has seen is kept in their browser only.
+		 */
+		const popups = Array.from( document.querySelectorAll( '[data-popup]' ) );
+		if ( popups.length && popups[ 0 ].showModal && ! popupShown ) {
+			let memory = {};
+			try { memory = JSON.parse( window.localStorage.getItem( 'devsign-popups' ) ) || {}; } catch ( e ) {} // Blocked storage: every visit is a first one.
+			const seen = memory.seen || {};
+			const due = popups.filter( function ( popup ) {
+				const last = seen[ popup.dataset.popup ];
+				if ( popup.dataset.until && Date.now() > Number( popup.dataset.until ) * 1000 ) { return false; }
+				if ( 'once' === popup.dataset.often ) { return ! last; }
+				return 'day' !== popup.dataset.often || ! last || new Date( last ).toDateString() !== new Date().toDateString();
+			} );
+			const queue = 'all' === popups[ 0 ].dataset.mode ? due : ( function () {
+				// The one that comes after the one shown last time.
+				const ids = popups.map( function ( popup ) { return popup.dataset.popup; } );
+				const from = ids.indexOf( memory.last );
+				const after = due.find( function ( popup ) { return ids.indexOf( popup.dataset.popup ) > from; } );
+				return due.length ? [ after || due[ 0 ] ] : [];
+			} )();
+			const load = function ( popup ) {
+				const picture = popup && popup.querySelector( '.popup__image' );
+				if ( ! picture ) { return Promise.resolve(); }
+				picture.loading = 'eager';
+				return picture.decode();
 			};
-			popup.addEventListener( 'click', function ( e ) {
-				if ( e.target === popup || e.target.closest( '[data-popup-close], a' ) ) { close(); }
-			}, { signal: signal } );
-			popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close(); }, { signal: signal } );
-			Promise.all( [ logoDone, picture.decode() ] ).then( function () {
-				if ( signal.aborted || popupShown || document.querySelector( '[data-quote][open]' ) ) { return; }
-				popupShown = true;
-				popup.showModal();
-			} ).catch( function () {} ); // Without its picture the popup stays away.
+			const next = function () {
+				const popup = queue.shift();
+				if ( ! popup ) { return; }
+				Promise.all( [ logoDone, load( popup ) ] ).then( function () {
+					if ( signal.aborted || document.querySelector( 'dialog[open]' ) ) { return; }
+					popupShown = true;
+					popup.showModal();
+					memory.last = popup.dataset.popup;
+					seen[ memory.last ] = Date.now();
+					memory.seen = seen;
+					try { window.localStorage.setItem( 'devsign-popups', JSON.stringify( memory ) ); } catch ( e ) {}
+					load( queue[ 0 ] ).catch( function () {} );
+				} ).catch( next ); // Without its picture a popup stays away.
+			};
+			popups.forEach( function ( popup ) {
+				const close = function ( more ) {
+					if ( ! popup.open || popup.classList.contains( 'is-leaving' ) ) { return; }
+					popup.classList.add( 'is-leaving' );
+					window.setTimeout( function () {
+						popup.close();
+						popup.classList.remove( 'is-leaving' );
+						if ( more ) { next(); }
+					}, reduced ? 0 : 130 );
+				};
+				popup.addEventListener( 'click', function ( e ) {
+					// Who follows a link has chosen something, so no other popup comes after it.
+					if ( e.target.closest( 'a' ) ) { close( false ); } else if ( e.target === popup || e.target.closest( '[data-popup-close]' ) ) { close( true ); }
+				}, { signal: signal } );
+				popup.addEventListener( 'cancel', function ( e ) { e.preventDefault(); close( true ); }, { signal: signal } );
+			} );
+			next();
 		}
 
 		/* Working process on phones: the slider below the cards moves them, and follows when the cards are swiped. */

@@ -101,6 +101,13 @@ function devsign_post_types() {
 			'slug'     => 'careers',
 			'hint'     => __( 'Title = job title, content = job description, excerpt = short text on the Careers page. Vacancies leave the Careers page when they are closed or their deadline has passed.', 'devsign-core' ),
 		),
+		'ds_popup'    => array(
+			'one'      => __( 'Popup', 'devsign-core' ),
+			'many'     => __( 'Popups', 'devsign-core' ),
+			'icon'     => 'dashicons-megaphone',
+			'supports' => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
+			'hint'     => __( 'Title = heading of the popup, featured image = poster (upright, best size 1440 × 1800), excerpt = message. A popup needs an image or a message; it can have both. Publish = on, draft = off. To start later, choose a future date beside "Publish". Drag the list to change the order.', 'devsign-core' ),
+		),
 	);
 }
 
@@ -295,6 +302,34 @@ function devsign_meta_schema() {
 			'deadline'     => array( 'type' => 'date', 'label' => __( 'Application deadline', 'devsign-core' ), 'help' => __( 'Applications are accepted up to and including this day. Leave empty for no deadline.', 'devsign-core' ) ),
 			'requirements' => array( 'type' => 'textarea', 'rows' => 8, 'label' => __( 'Requirements', 'devsign-core' ), 'help' => __( 'One per line.', 'devsign-core' ) ),
 			'apply'        => array( 'type' => 'url', 'label' => __( 'Other application page', 'devsign-core' ), 'help' => __( 'Leave empty to use the application form of this website.', 'devsign-core' ) ),
+		),
+		'ds_popup'    => array(
+			'link'    => array( 'type' => 'url', 'label' => __( 'Link', 'devsign-core' ), 'help' => __( 'Opens with a click on the image or the first button. May stay empty. #request-quote opens the quote form.', 'devsign-core' ) ),
+			'button'  => array( 'type' => 'text', 'label' => __( 'Button label', 'devsign-core' ), 'help' => __( 'e.g. Register. Without a label or a link there is no button.', 'devsign-core' ) ),
+			'link2'   => array( 'type' => 'url', 'label' => __( 'Second button link', 'devsign-core' ) ),
+			'button2' => array( 'type' => 'text', 'label' => __( 'Second button label', 'devsign-core' ), 'help' => __( 'e.g. Join Now. Optional; this one gets the brand colours.', 'devsign-core' ) ),
+			'where'   => array(
+				'type'    => 'select',
+				'label'   => __( 'Shown on', 'devsign-core' ),
+				'default' => 'home',
+				'options' => array(
+					'home'  => __( 'Home page', 'devsign-core' ),
+					'all'   => __( 'All pages', 'devsign-core' ),
+					'pages' => __( 'Chosen pages (fill in below)', 'devsign-core' ),
+				),
+			),
+			'pages'   => array( 'type' => 'textarea', 'rows' => 3, 'label' => __( 'Chosen pages', 'devsign-core' ), 'help' => __( 'One address per line, e.g. /about-us/ or /services/. Only used with "Chosen pages".', 'devsign-core' ) ),
+			'often'   => array(
+				'type'    => 'select',
+				'label'   => __( 'How often', 'devsign-core' ),
+				'default' => 'always',
+				'options' => array(
+					'always' => __( 'Every time the website is opened or reloaded', 'devsign-core' ),
+					'day'    => __( 'Once a day for each visitor', 'devsign-core' ),
+					'once'   => __( 'Only once for each visitor', 'devsign-core' ),
+				),
+			),
+			'until'   => array( 'type' => 'date', 'label' => __( 'Last day', 'devsign-core' ), 'help' => __( 'After this day the popup stays away by itself. Empty = no end.', 'devsign-core' ) ),
 		),
 	);
 }
@@ -793,14 +828,16 @@ function devsign_settings_schema() {
 		'popup'      => array(
 			'label'  => __( 'Popup', 'devsign-core' ),
 			'fields' => array(
-				'popup_show'   => $toggle( __( 'Show the popup on the home page', 'devsign-core' ), 1, __( 'It opens every time somebody opens the website, but not again while they move between the pages.', 'devsign-core' ) ),
-				'popup_image'  => $image( __( 'Image', 'devsign-core' ), __( 'Upright poster, best size: 1440 × 1800 pixels. Without an image there is no popup.', 'devsign-core' ) ),
-				'popup_title'  => $text( __( 'Title above the image', 'devsign-core' ), '' ),
-				'popup_link'   => $url( __( 'Link', 'devsign-core' ), '', __( 'Opens with a click on the image or the button. May stay empty.', 'devsign-core' ) ),
-				'popup_button' => $text( __( 'Button label', 'devsign-core' ), 'Register' ),
-				'popup_button2' => $text( __( 'Second button label', 'devsign-core' ), 'Join Now' ),
-				'popup_link2'  => $url( __( 'Second button link', 'devsign-core' ), '', __( 'Without a link there is no second button.', 'devsign-core' ) ),
-				'popup_until'  => array( 'type' => 'date', 'label' => __( 'Last day', 'devsign-core' ), 'default' => '', 'help' => __( 'After this day the popup stays away. Empty = no end.', 'devsign-core' ) ),
+				'popup_show' => $toggle( __( 'Show popups', 'devsign-core' ), 1, __( 'Turns all popups on or off. Add and change them in the Popups menu on the left. They open when somebody opens or reloads the website, not while they move between the pages.', 'devsign-core' ) ),
+				'popup_mode' => array(
+					'type'    => 'select',
+					'label'   => __( 'When there are several popups', 'devsign-core' ),
+					'default' => 'turns',
+					'options' => array(
+						'turns' => __( 'Take turns: one each time the website is opened', 'devsign-core' ),
+						'all'   => __( 'One after the other: closing one opens the next', 'devsign-core' ),
+					),
+				),
 			),
 		),
 		'industries' => array(

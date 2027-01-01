@@ -6,6 +6,7 @@
  */
 
 $social = devsign_footer_social();
+get_template_part( 'template-parts/popups' );
 ?>
 </main>
 <?php get_template_part( 'template-parts/cta' ); ?>
