@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.19.2 - 2027-01-01
+
+- Dashboard: the lists of services and industries show the same icons as the website, and the edit screen names the icon that is used automatically.
+- Plugin 1.19.1.
+
 ## 2.19.1 - 2027-01-01
 
 - Client reviews: the globe no longer disappears after moving between pages, and the reviews no longer turn into a long list.
