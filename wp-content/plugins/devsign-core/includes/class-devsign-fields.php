@@ -51,6 +51,7 @@ class Devsign_Fields {
 				'strings' => array(
 					'choose' => __( 'Choose image', 'devsign-core' ),
 					'photos' => __( 'Choose photos', 'devsign-core' ),
+					'video'  => __( 'Choose video', 'devsign-core' ),
 					'delete' => __( 'Remove photo', 'devsign-core' ),
 					'use'    => __( 'Use this image', 'devsign-core' ),
 					'search' => __( 'Search icons…', 'devsign-core' ),
@@ -72,7 +73,7 @@ class Devsign_Fields {
 	 */
 	public static function row( $name, $field, $value ) {
 		$id    = self::id( $name );
-		$group = in_array( $field['type'], array( 'repeater', 'icon', 'image', 'gallery' ), true );
+		$group = in_array( $field['type'], array( 'repeater', 'icon', 'image', 'video', 'gallery' ), true );
 		echo '<div class="ds-field ds-field--' . esc_attr( $field['type'] ) . '">';
 		if ( $group ) {
 			echo '<span class="ds-field__label">' . esc_html( $field['label'] ) . '</span>';
@@ -129,6 +130,18 @@ class Devsign_Fields {
 					$src ? '<img src="' . esc_url( $src ) . '" alt="">' : '',
 					esc_html__( 'Choose image', 'devsign-core' ),
 					$src ? '' : ' hidden',
+					esc_html__( 'Remove', 'devsign-core' )
+				);
+				break;
+			case 'video':
+				$file = $value ? get_attached_file( (int) $value ) : '';
+				printf(
+					'<div class="ds-image" data-ds-image="video"><input type="hidden" name="%s" value="%s"><span class="ds-image__preview">%s</span><button type="button" class="button" data-ds-pick>%s</button> <button type="button" class="button-link button-link-delete" data-ds-clear%s>%s</button></div>',
+					esc_attr( $name ),
+					esc_attr( $value ? (int) $value : '' ),
+					$file ? '<code>' . esc_html( wp_basename( $file ) ) . '</code>' : '',
+					esc_html__( 'Choose video', 'devsign-core' ),
+					$value ? '' : ' hidden',
 					esc_html__( 'Remove', 'devsign-core' )
 				);
 				break;
@@ -247,6 +260,7 @@ class Devsign_Fields {
 			case 'number':
 				return is_numeric( $value ) ? $value + 0 : '';
 			case 'image':
+			case 'video':
 				return absint( $value );
 			case 'gallery':
 				return implode( ',', array_filter( wp_parse_id_list( $value ) ) );

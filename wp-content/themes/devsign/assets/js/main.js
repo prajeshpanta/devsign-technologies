@@ -574,6 +574,60 @@
 			} );
 		}
 
+		/* Video beside the introduction: plays without sound while it can be seen. It is loaded only when the visitor comes near. */
+		const film = document.querySelector( '[data-film]' );
+		if ( film ) {
+			const video = film.querySelector( 'video' );
+			const play = film.querySelector( '[data-film-play]' );
+			const sound = film.querySelector( '[data-film-sound]' );
+			const volume = film.querySelector( '[data-film-volume]' );
+			const saving = navigator.connection && navigator.connection.saveData;
+			// With less motion or saved data it waits for the play button.
+			let wanted = ! reduced && ! saving, seen = false;
+			const start = function () { const run = video.play(); if ( run ) { run.catch( function () {} ); } };
+			const tell = function () {
+				film.classList.toggle( 'is-playing', ! video.paused );
+				play.setAttribute( 'aria-label', video.paused ? play.dataset.play : play.dataset.pause );
+			};
+			video.controls = false;
+			video.muted = true;
+			[ 'play', 'pause' ].forEach( function ( name ) { video.addEventListener( name, tell ); } );
+			video.addEventListener( 'playing', function () { film.classList.add( 'has-started' ); } );
+			play.addEventListener( 'click', function () {
+				wanted = video.paused;
+				if ( wanted ) { start(); } else { video.pause(); }
+			} );
+			// The sound button keeps the chosen level; a level of 0 is the same as no sound.
+			let level = 70;
+			const loud = function ( on ) {
+				const now = on ? level : 0;
+				video.muted = ! on;
+				if ( on ) { video.volume = level / 100; }
+				volume.value = now;
+				volume.style.setProperty( '--v', now + '%' );
+				film.classList.toggle( 'is-loud', on );
+				sound.setAttribute( 'aria-pressed', String( on ) );
+				if ( on && video.paused ) { wanted = true; start(); }
+			};
+			sound.addEventListener( 'click', function () { loud( video.muted ); } );
+			volume.addEventListener( 'input', function () {
+				const now = Number( volume.value );
+				if ( now ) { level = now; }
+				loud( now > 0 );
+			} );
+			// iPhones and iPads let only their own side buttons change the level.
+			video.volume = 0.5;
+			volume.hidden = 0.5 !== video.volume;
+			if ( 'IntersectionObserver' in window ) {
+				const view = new IntersectionObserver( function ( entries ) {
+					seen = entries[ entries.length - 1 ].isIntersecting;
+					if ( seen && wanted ) { start(); } else if ( ! seen ) { video.pause(); }
+				}, { threshold: 0.2 } );
+				view.observe( film );
+				signal.addEventListener( 'abort', function () { view.disconnect(); video.pause(); } );
+			} else if ( wanted ) { start(); }
+		}
+
 		/* Photos that change by themselves. The next photo is loaded first, so nothing flashes. */
 		const reel = document.querySelector( '[data-reel]' );
 		if ( reel ) {

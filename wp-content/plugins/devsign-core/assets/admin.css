@@ -10,6 +10,7 @@
 .ds-row .ds-field input:not([type=checkbox]):not([type=hidden]),.ds-row select{width:100%}
 .ds-row__handle{cursor:move;color:#8c8f94;padding-top:4px}
 .ds-row__actions{display:flex;gap:10px;align-items:flex-start}
+.ds-image__preview code{display:inline-block;margin-bottom:8px}
 .ds-image__preview img{display:block;max-width:150px;max-height:90px;margin-bottom:8px;padding:4px;border:1px solid #dcdcde;border-radius:4px;background:#8c8f94}
 .ds-gallery__list{margin:0 0 4px}
 .ds-gallery__list li{position:relative;display:inline-block;vertical-align:top;width:96px;height:72px;margin:0 8px 8px 0;border-radius:6px;overflow:hidden;background:#dcdcde;cursor:move}
