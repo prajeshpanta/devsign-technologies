@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.19.1 - 2027-01-01
+
+- Client reviews: the globe no longer disappears after moving between pages, and the reviews no longer turn into a long list.
+- The globe is drawn on a 2D canvas instead of WebGL, so it looks the same with and without a graphics card and is there at once. cobe is no longer loaded.
+- Content for visitors without JavaScript stays hidden when a page is opened without a reload.
+
 ## 2.19.0 - 2027-01-01
 
 - Home and About page: a video takes the place of the large photo beside the introduction. It plays by itself without sound while it can be seen, with a pause button and a volume control, and is loaded only when the visitor comes near.

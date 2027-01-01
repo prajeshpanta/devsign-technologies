@@ -1023,6 +1023,8 @@
 		return get( strip( url ) ).then( function ( result ) {
 			if ( mine !== visit ) { return; }
 			const next = new DOMParser().parseFromString( result.html, 'text/html' );
+			// A parsed page shows what is meant for visitors without JavaScript.
+			next.querySelectorAll( 'noscript' ).forEach( function ( el ) { el.remove(); } );
 			showEmails( next );
 			if ( needsReload( next ) ) { reload(); return; }
 			return loadStyles( next ).then( function () { return change( next, result ); } );
