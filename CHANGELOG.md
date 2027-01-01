@@ -2,6 +2,12 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.19.0 - 2027-01-01
+
+- Home and About page: a video takes the place of the large photo beside the introduction. It plays by itself without sound while it can be seen, with a pause button and a volume control, and is loaded only when the visitor comes near.
+- Site Settings has a new kind of field for videos. Without a video the large photo is shown as before.
+- Plugin 1.19.0.
+
 ## 2.18.1 - 2027-01-01
 
 - About page, "Giving back": all cards of the pile have the height of the longest text. Where a card would not fit on the screen, the cards stand in a list.

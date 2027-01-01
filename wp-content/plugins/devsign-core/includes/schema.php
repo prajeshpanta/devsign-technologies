@@ -366,6 +366,9 @@ function devsign_settings_schema() {
 	$image = static function ( $label, $help = '' ) {
 		return array( 'type' => 'image', 'label' => $label, 'default' => 0, 'help' => $help );
 	};
+	$video = static function ( $label, $help = '' ) {
+		return array( 'type' => 'video', 'label' => $label, 'default' => 0, 'help' => $help );
+	};
 	$icon  = static function () {
 		return array( 'type' => 'icon', 'label' => __( 'Icon', 'devsign-core' ) );
 	};
@@ -513,7 +516,10 @@ function devsign_settings_schema() {
 						'label'  => $text( __( 'Label', 'devsign-core' ) ),
 					),
 				),
-				'about_image2'  => $image( __( 'Large photo (top)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1600 × 1200 pixels.', 'devsign-core' ) ),
+				'about_video'   => $video( __( 'Video (top)', 'devsign-core' ), __( 'Shown on the home page and the About page. Plays by itself without sound, again and again, in place of the large photo. MP4, 16:9, best 1280 × 720 pixels and below 15 MB. Without a video the large photo is shown.', 'devsign-core' ) ),
+				'about_video_poster' => $image( __( 'Picture before the video starts', 'devsign-core' ), __( 'Shown 16:9. Best size: 1280 × 720 pixels.', 'devsign-core' ) ),
+				'about_video_label' => $text( __( 'What the video shows', 'devsign-core' ), 'Film about Devsign Technologies: our team, our services and our work', __( 'Read aloud to visitors who cannot see the video.', 'devsign-core' ) ),
+				'about_image2'  => $image( __( 'Large photo (top)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1600 × 1200 pixels. Shown only while no video is chosen.', 'devsign-core' ) ),
 				'about_image1'  => $image( __( 'Small photo (left)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
 				'about_image4'  => $image( __( 'Small photo (right)', 'devsign-core' ), __( 'Shown 4:3. Best size: 1200 × 900 pixels.', 'devsign-core' ) ),
 				'quote_text'    => $area( __( 'CEO message: text', 'devsign-core' ), 'Technology is not just about code. It is about <b>solving real problems</b>, creating meaningful experiences, and <b>driving growth</b> for businesses and communities.', __( 'Shown large on the home page and the About page. Put important words between <b> and </b>.', 'devsign-core' ) ),

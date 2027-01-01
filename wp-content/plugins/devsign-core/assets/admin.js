@@ -3,15 +3,16 @@
 	'use strict';
 	const S = devsignAdmin.strings;
 
-	/* Image picker */
+	/* Image and video picker */
 	$( document ).on( 'click', '[data-ds-pick]', function () {
 		const box = $( this ).closest( '[data-ds-image]' );
-		const frame = wp.media( { title: S.choose, button: { text: S.use }, library: { type: 'image' }, multiple: false } );
+		const video = 'video' === box.attr( 'data-ds-image' );
+		const frame = wp.media( { title: video ? S.video : S.choose, button: { text: video ? S.video : S.use }, library: { type: video ? 'video' : 'image' }, multiple: false } );
 		frame.on( 'select', function () {
 			const file = frame.state().get( 'selection' ).first().toJSON();
 			const src = file.sizes && file.sizes.medium ? file.sizes.medium.url : file.url;
 			box.find( 'input' ).val( file.id );
-			box.find( '.ds-image__preview' ).empty().append( $( '<img>', { src: src, alt: '' } ) );
+			box.find( '.ds-image__preview' ).empty().append( video ? $( '<code>' ).text( file.filename ) : $( '<img>', { src: src, alt: '' } ) );
 			box.find( '[data-ds-clear]' ).prop( 'hidden', false );
 		} );
 		frame.open();
