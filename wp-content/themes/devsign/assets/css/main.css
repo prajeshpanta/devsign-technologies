@@ -650,7 +650,7 @@ html:not(.js) .flow__tabs{display:none}
 .giving__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:44px clamp(40px,6vw,96px);align-items:center}
 .giving__text{max-width:32em;margin-top:16px;font-size:18px;text-wrap:pretty}
 .giving__photo{display:block;width:100%;height:auto;aspect-ratio:4/3;margin-top:30px;border-radius:24px;object-fit:cover;object-position:50% 40%}
-.giving__list{display:grid;gap:12px}
+.giving__list{--card:0px;display:grid;gap:12px}
 /* Photos that change by themselves. The line below the active photo is the clock: when it is full, the next one comes. */
 .reel{position:relative;isolation:isolate;aspect-ratio:3/2;margin-top:30px;overflow:hidden;border-radius:24px;background:var(--night);touch-action:pan-y pinch-zoom}
 .reel__slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s}
@@ -679,18 +679,32 @@ html:not(.js) .flow__tabs{display:none}
 .reel button:focus-visible{outline:3px solid var(--green);outline-offset:-3px;border-radius:12px}
 .reel .reel__pause:focus-visible{border-radius:50%}
 @media (max-width:600px){.reel{border-radius:20px}.reel__slide figcaption{padding:40px 18px 48px;font-size:15px}.reel__controls{inset:auto 12px 4px 8px;gap:6px}.reel__pause{background:none}}
-.cause{position:relative;display:grid;grid-template-columns:clamp(84px,9vw,116px) minmax(0,1fr);gap:clamp(16px,1.7vw,24px);align-items:center;padding:clamp(18px,1.6vw,24px);border:1px solid var(--line);border-radius:20px;background:#fff;transition:border-color .3s,box-shadow .3s}
-.cause:hover{border-color:color-mix(in srgb,var(--green) 65%,#fff);box-shadow:0 20px 38px -30px rgba(0,42,55,.45)}
-.cause__icon{display:grid;place-items:center;width:100%;height:clamp(76px,7vw,92px);border-radius:16px;background:#e4f8ea;color:var(--green-ink);font-size:32px}
-.cause:nth-child(even) .cause__icon{background:#e3f2fd;color:var(--blue-ink)}
-.cause:nth-child(n) .cause__icon--logo{padding:8px;border:1px solid var(--line);background:#fff}
-.cause__icon img{width:100%;height:100%;min-height:0;object-fit:contain}
-.cause__name{font-size:clamp(20px,1.6vw,23px);letter-spacing:-.02em}
-.cause__name a::after{content:"";position:absolute;inset:0;border-radius:20px}
-.cause__name .ds-icon{margin-left:10px;font-size:14px;color:var(--green-ink)}
-.cause__tag{margin-top:2px;font-weight:600;font-size:15.5px;color:var(--green-ink)}
-.cause__text{margin-top:4px;font-size:16.5px;line-height:1.5;text-wrap:pretty}
-@media (max-width:480px){.cause{grid-template-columns:74px minmax(0,1fr);gap:14px}.cause__icon{height:68px}.cause__name .ds-icon{margin-left:6px}}
+/* The cards lie on a pile: while the page scrolls, each one comes up and covers the one before. --top and --rest come from main.js. */
+.cause{position:relative;display:flex;flex-direction:column;min-height:var(--card);padding:clamp(12px,1.1vw,16px);border:1px solid var(--line);border-radius:28px;background:#fff;transition:border-color .3s}
+.cause:hover{border-color:color-mix(in srgb,var(--green) 65%,#fff)}
+.cause>div{padding:clamp(18px,1.8vw,28px) clamp(8px,1vw,16px) clamp(10px,1vw,16px)}
+.cause__icon{flex:1 1 0;display:grid;place-items:center;min-height:120px;border-radius:18px;background:#e6f7eb;color:var(--green-ink);font-size:56px}
+.cause:nth-child(even) .cause__icon{background:#e5f2fb;color:var(--blue-ink)}
+.cause__icon img{width:min(64%,260px);height:min(68%,170px);min-height:0;object-fit:contain;mix-blend-mode:multiply}
+.cause__name{font-size:clamp(23px,2.1vw,32px);line-height:1.15;letter-spacing:-.03em}
+.cause__name a::after{content:"";position:absolute;inset:0;border-radius:28px}
+.cause__name .ds-icon{margin-left:12px;font-size:.6em;color:var(--green-ink)}
+.cause__tag{margin-top:6px;font-weight:600;font-size:16px;color:var(--green-ink)}
+.cause__text{max-width:34em;margin-top:8px;font-size:clamp(16.5px,1.25vw,18px);line-height:1.5;text-wrap:pretty}
+@media (min-height:560px){
+	.giving__list{--peek:14px;--card:clamp(340px,50vh,480px);display:flex;flex-direction:column;gap:0;padding-block:var(--rest,0px)}
+	.cause{position:sticky;top:calc(var(--top,calc(112px + var(--wp-admin--admin-bar--height,0px))) + var(--i)*var(--peek));margin-bottom:calc((var(--n) - 1 - var(--i))*var(--peek));box-shadow:0 -14px 36px -24px rgba(0,42,55,.5);transform:scale(var(--scale,1));transform-origin:50% 0}
+	.cause+.cause{margin-top:calc(72px - (var(--n) - var(--i))*var(--peek))}
+}
+@media (min-width:992px) and (min-height:560px){
+	.js .giving__grid{align-items:start}
+	.js .giving__intro{position:sticky;top:var(--intro-top,122px)}
+	.js .giving__intro .reel{width:100%;max-height:max(220px,100dvh - 420px)}
+}
+@media (max-width:600px) and (min-height:560px){
+	.giving__list{--peek:9px;--card:max(330px,490px - 38vw)}
+	.cause{border-radius:24px}
+}
 
 /* Team on the About page */
 .team__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -1437,26 +1451,26 @@ a.label:hover{border-color:var(--green)}
 @keyframes popup-shade{from{opacity:0}}
 html:has(.popup[open]){overflow:hidden;scrollbar-gutter:stable}
 
-/* Quote request: a card in front of the page, a full sheet on phones */
-.quote{width:min(860px,100% - 48px);max-width:none;height:fit-content;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);margin:auto;padding:0;overflow:hidden;border:0;border-radius:28px;background:#fff;color:var(--text);box-shadow:0 40px 90px -20px rgba(0,0,0,.55)}
+/* Quote request: a compact card in front of the page, both steps the same size */
+.quote{width:min(500px,100% - 38px);max-width:none;height:min(757px,100vh - 32px);height:min(757px,100dvh - 32px);max-height:none;margin:auto;padding:0;overflow:hidden;border:0;border-radius:24px;background:#fff;color:var(--text);box-shadow:0 40px 90px -20px rgba(0,0,0,.55)}
 .quote[open]{display:flex;animation:popup-in .24s ease-out}
 .quote::backdrop{background:rgba(1,20,27,.78)}
 .quote[open]::backdrop{animation:popup-shade .2s}
 .quote.is-leaving,.quote.is-leaving::backdrop{opacity:0;transition:opacity .14s}
 html:has(.quote[open]){overflow:hidden;scrollbar-gutter:stable}
 .quote__form{display:flex;flex-direction:column;width:100%;min-height:0}
-.quote__scroll{flex:1 1 auto;min-height:0;padding:clamp(34px,4.6vw,48px) clamp(20px,6vw,68px) 30px;overflow-y:auto;overscroll-behavior:contain}
+.quote__scroll{flex:1 1 auto;min-height:0;padding:34px 30px 24px;overflow-y:auto;overscroll-behavior:contain}
 .quote__close{position:absolute;top:16px;right:16px;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--dark);cursor:pointer;transition:background-color .2s,color .2s}
 .quote__close:hover{background:var(--dark);color:#fff}
 .quote__head{text-align:center}
 .quote :is(.quote__head,.quote__step,.quote__done):focus{outline:0}
-.quote__eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;font:600 16px/1.4 var(--display);color:var(--eyebrow)}
+.quote__eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;padding-inline:40px;font:600 15px/1.4 var(--display);color:var(--eyebrow)}
 .quote__eyebrow::before,.quote__eyebrow::after{content:"";width:clamp(24px,6vw,46px);height:1px;background:currentColor;opacity:.55}
-.quote .headline{margin-top:10px;font-size:clamp(28px,3.4vw,42px);font-weight:600;line-height:1.1;letter-spacing:-.035em}
+.quote .headline{margin-top:8px;font-size:30px;font-weight:600;line-height:1.1;letter-spacing:-.035em}
 .quote .headline em{font-style:normal;color:var(--blue-ink)}
 @supports (background-clip:text) or (-webkit-background-clip:text){.quote .headline em{padding-block:.1em;margin-block:-.1em;background:linear-gradient(95deg,var(--blue-ink),var(--green-ink));-webkit-background-clip:text;background-clip:text;color:transparent}}
-.quote__text{max-width:520px;margin:12px auto 0;line-height:1.55;color:var(--muted)}
-.quote__steps{position:relative;display:flex;justify-content:space-between;max-width:400px;margin:28px auto;padding-bottom:14px}
+.quote__text{margin-top:10px;font-size:15px;line-height:1.55;color:var(--muted)}
+.quote__steps{position:relative;display:flex;justify-content:space-between;max-width:340px;margin:18px auto 22px;padding-bottom:10px}
 .quote__steps button{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:600 15px/1.2 var(--body);cursor:pointer}
 .quote__steps [aria-current]{color:var(--dark)}
 .quote__steps .is-done{color:var(--green-ink)}
@@ -1495,7 +1509,7 @@ html:has(.quote[open]){overflow:hidden;scrollbar-gutter:stable}
 .quote__consent a{color:var(--blue-ink);text-decoration:underline}
 .quote .field [aria-invalid]:not([type=radio],[type=checkbox]),.quote__phone:has([aria-invalid]),.quote__times:has([aria-invalid]) label{border-color:#c0392b}
 .field__error{margin:6px 0 0 6px;font-size:14px;line-height:1.4;color:#b3261e;animation:popup-shade .2s}
-.quote__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:16px clamp(20px,6vw,68px);border-top:1px solid var(--line);background:#fff}
+.quote__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:14px 30px;border-top:1px solid var(--line);background:#fff}
 .is-second .quote__foot{justify-content:space-between}
 .quote .btn{border-radius:50px}
 .quote .btn.btn--brand,.quote .btn.btn--brand:hover{background:linear-gradient(95deg,var(--primary),var(--green)) border-box}
@@ -1508,15 +1522,16 @@ html:has(.quote[open]){overflow:hidden;scrollbar-gutter:stable}
 .quote__done p{max-width:420px}
 .quote__tick{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--green));color:var(--night)}
 .is-sent :is(.quote__foot,.quote__steps,.quote__text){display:none}
+.quote.is-sent{height:fit-content;max-height:calc(100dvh - 32px)}
 @media (max-width:640px){
-	.quote{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0}
-	.quote__scroll{padding-top:30px}
-	.quote__close{top:10px;right:10px}
-	.quote__eyebrow{padding-inline:46px}
+	.quote{height:min(695px,100vh - 32px);height:min(695px,100dvh - 32px);border-radius:18px}
+	.quote__scroll{padding:28px 20px 22px}
+	.quote__close{top:12px;right:12px}
+	.quote .headline{font-size:24px}
+	.quote__text{font-size:14px}
 	.quote .field--half{width:100%}
-	.quote__steps{max-width:320px;margin-block:22px}
 	.quote__times>div{grid-template-columns:minmax(0,1fr)}
-	.quote__foot{padding-block:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+	.quote__foot{padding:12px 20px}
 	.quote__foot .btn--brand{flex:1;padding-inline:14px}
 	.quote__foot .btn--line{padding-inline:18px}
 }
