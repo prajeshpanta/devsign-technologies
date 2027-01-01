@@ -2,6 +2,13 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.20.0 - 2027-01-01
+
+- Popups have their own menu in the dashboard. Each one has a picture, a message or both, two buttons, the pages it is shown on, how often a visitor sees it and a last day. A preview shows drafts to editors only.
+- Several popups take turns, or follow each other (Site Settings → Popup).
+- The popup kept in the Site Settings becomes the first one of the list by itself.
+- Plugin 1.20.0.
+
 ## 2.19.2 - 2027-01-01
 
 - Dashboard: the lists of services and industries show the same icons as the website, and the edit screen names the icon that is used automatically.
