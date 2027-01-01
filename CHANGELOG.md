@@ -2,6 +2,11 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.18.0 - 2027-01-01
+
+- About page, "Giving back": the cards pile up one after another while the page scrolls, and the photos stay in view beside them.
+- Quote request popup: a compact card of 500 x 757 pixels, and a floating card on phones instead of the full screen.
+
 ## 2.17.0 - 2026-12-31
 
 - About page, "Giving back": several photos that change by themselves like a video, with captions, a progress line and a pause button. Photos: Site Settings > About page > Giving back: moving photos.

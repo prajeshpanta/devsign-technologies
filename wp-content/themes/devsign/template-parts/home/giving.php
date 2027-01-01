@@ -44,13 +44,13 @@ $photo  = devsign_image( devsign_option( 'giving_image' ), 'large', array( 'clas
 				<?php echo $photo; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<?php endif; ?>
 		</div>
-		<ul class="giving__list">
+		<ul class="giving__list" data-stack style="--n:<?php echo count( $items ); ?>">
 			<?php
-			foreach ( $items as $item ) :
-				$logo = devsign_image( $item['logo'] ?? 0, 'medium', array( 'alt' => '', 'sizes' => '116px' ) );
+			foreach ( array_values( $items ) as $i => $item ) :
+				$logo = devsign_image( $item['logo'] ?? 0, 'medium', array( 'alt' => '', 'sizes' => '260px' ) );
 				$link = devsign_url( $item['url'] ?? '' );
 				?>
-				<li class="cause" data-reveal>
+				<li class="cause" style="--i:<?php echo (int) $i; ?>">
 					<span class="cause__icon<?php echo $logo ? ' cause__icon--logo' : ''; ?>" aria-hidden="true"><?php echo $logo ? $logo : devsign_icon( empty( $item['icon'] ) ? 'handshake' : $item['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 					<div>
 						<h3 class="cause__name">

@@ -505,6 +505,64 @@
 			solutions.forEach( function ( card ) { middle.observe( card ); } );
 		}
 
+		/* Giving back: the cards pile up while the page scrolls (CSS). Here: where the pile rests, and the cards below getting a little smaller. */
+		const pile = document.querySelector( '[data-stack]' );
+		if ( pile ) {
+			const cards = Array.from( pile.children );
+			const intro = pile.parentElement.querySelector( '.giving__intro' );
+			let tops = [], starts = [], step = 1, queued = false;
+			const draw = function () {
+				queued = false;
+				const from = pile.getBoundingClientRect().top;
+				// How far each card has come over the one before: 0 to 1.
+				const come = cards.map( function ( card, i ) { return i ? Math.max( 0, Math.min( 1, 1 - ( from + starts[ i ] - tops[ i ] ) / step ) ) : 0; } );
+				let depth = 0;
+				for ( let i = cards.length - 1; i >= 0; i-- ) {
+					cards[ i ].style.setProperty( '--scale', ( 1 - depth * 0.025 ).toFixed( 4 ) );
+					depth += come[ i ];
+				}
+			};
+			const ask = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( draw ); } };
+			const measure = function () {
+				const styles = window.getComputedStyle( cards[ 0 ] );
+				if ( 'sticky' !== styles.position ) { starts = []; cards.forEach( function ( card ) { card.style.removeProperty( '--scale' ); } ); return; }
+				const peek = parseFloat( window.getComputedStyle( pile ).getPropertyValue( '--peek' ) );
+				const tall = cards[ cards.length - 1 ].offsetHeight + ( cards.length - 1 ) * peek;
+				if ( 'sticky' === window.getComputedStyle( intro ).position ) {
+					// Beside the photos: the pile rests at the middle of the left side. On low screens the left side moves up until its photos fit.
+					const bar = document.getElementById( 'wpadminbar' ), head = 112 + ( bar ? bar.offsetHeight : 0 );
+					const high = intro.offsetHeight, top = Math.min( head + 10, window.innerHeight - high - 20 );
+					const rest = Math.max( head, top + ( high - tall ) / 2 );
+					intro.style.setProperty( '--intro-top', top + 'px' );
+					pile.style.setProperty( '--top', rest + 'px' );
+					pile.style.setProperty( '--rest', Math.max( 0, top + high - rest - tall ) + 'px' );
+				} else {
+					pile.style.removeProperty( '--top' );
+					pile.style.removeProperty( '--rest' );
+				}
+				// Places of the cards in the page without the sticking.
+				let at = parseFloat( window.getComputedStyle( pile ).paddingTop );
+				starts = cards.map( function ( card ) {
+					const s = window.getComputedStyle( card ), start = at + parseFloat( s.marginTop );
+					at = start + card.offsetHeight + parseFloat( s.marginBottom );
+					return start;
+				} );
+				tops = cards.map( function ( card ) { return parseFloat( window.getComputedStyle( card ).top ); } );
+				step = cards[ 0 ].offsetHeight;
+				if ( ! reduced ) { ask(); }
+			};
+			const sizes = new ResizeObserver( measure );
+			[ intro ].concat( cards ).forEach( function ( el ) { sizes.observe( el ); } );
+			signal.addEventListener( 'abort', function () { sizes.disconnect(); } );
+			window.addEventListener( 'resize', measure, { signal: signal } );
+			if ( ! reduced ) { window.addEventListener( 'scroll', function () { if ( starts.length ) { ask(); } }, { passive: true, signal: signal } ); }
+			// With the keyboard, a covered card comes to the front.
+			pile.addEventListener( 'focusin', function ( e ) {
+				const i = cards.indexOf( e.target.closest( '.cause' ) );
+				if ( starts.length && e.target.matches( ':focus-visible' ) ) { window.scrollBy( { top: pile.getBoundingClientRect().top + starts[ i ] - tops[ i ], behavior: 'instant' } ); }
+			} );
+		}
+
 		/* Photos that change by themselves. The next photo is loaded first, so nothing flashes. */
 		const reel = document.querySelector( '[data-reel]' );
 		if ( reel ) {
