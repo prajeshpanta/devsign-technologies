@@ -524,8 +524,11 @@
 			};
 			const ask = function () { if ( ! queued ) { queued = true; window.requestAnimationFrame( draw ); } };
 			const measure = function () {
-				const styles = window.getComputedStyle( cards[ 0 ] );
-				if ( 'sticky' !== styles.position ) { starts = []; cards.forEach( function ( card ) { card.style.removeProperty( '--scale' ); } ); return; }
+				pile.classList.remove( 'is-flat' );
+				pile.style.removeProperty( '--card' );
+				if ( 'sticky' !== window.getComputedStyle( cards[ 0 ] ).position ) { starts = []; return; }
+				// All cards as tall as the one with the longest text, so nothing looks out below.
+				pile.style.setProperty( '--card', Math.max.apply( null, cards.map( function ( card ) { return card.offsetHeight; } ) ) + 'px' );
 				const peek = parseFloat( window.getComputedStyle( pile ).getPropertyValue( '--peek' ) );
 				const tall = cards[ cards.length - 1 ].offsetHeight + ( cards.length - 1 ) * peek;
 				if ( 'sticky' === window.getComputedStyle( intro ).position ) {
@@ -539,6 +542,14 @@
 				} else {
 					pile.style.removeProperty( '--top' );
 					pile.style.removeProperty( '--rest' );
+				}
+				// Too tall for this screen: the end of a text would stay hidden, so the cards stand in a list.
+				if ( parseFloat( window.getComputedStyle( cards[ cards.length - 1 ] ).top ) + cards[ 0 ].offsetHeight > window.innerHeight ) {
+					starts = [];
+					pile.classList.add( 'is-flat' );
+					pile.style.setProperty( '--card', '0px' );
+					pile.style.setProperty( '--rest', '0px' );
+					return;
 				}
 				// Places of the cards in the page without the sticking.
 				let at = parseFloat( window.getComputedStyle( pile ).paddingTop );

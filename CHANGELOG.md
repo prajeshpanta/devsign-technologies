@@ -2,6 +2,10 @@
 
 Versions follow the theme version. The plugin has its own version.
 
+## 2.18.1 - 2027-01-01
+
+- About page, "Giving back": all cards of the pile have the height of the longest text. Where a card would not fit on the screen, the cards stand in a list.
+
 ## 2.18.0 - 2027-01-01
 
 - About page, "Giving back": the cards pile up one after another while the page scrolls, and the photos stay in view beside them.
